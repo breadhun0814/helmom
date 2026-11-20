@@ -72,3 +72,6 @@ F4 캔 꾸러미: 빈 캔 2개 보충, 최대 5개.
 Assets, Packages, ProjectSettings는 Unity 프로젝트 원본입니다. Unity 6000.0.58f2로 이 폴더를 엽니다.
 실행용 ZIP은 GitHub Releases에서 내려받아 전체 압축을 푼 뒤 Sightline.exe를 실행합니다.
 Library, Build, 사용자 설정과 임시 검증 장치는 저장소에서 제외합니다.
+
+## 개발 인수인계
+[플레이 피드백·추격 규칙 변경·삼촌 집 및 4층 학교 후속 스토리](docs/HANDOFF.md)를 참고하세요. 이 문서는 미구현 요청과 향후 검증 기준을 기록합니다.
