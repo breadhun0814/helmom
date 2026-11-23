@@ -165,3 +165,5 @@
 위 항목을 제외한 사용자 요청은 이 문서의 구현 대상이며, 미확정 부분을 이유로 다른 작업까지 완료로 처리하거나 누락하지 않는다.
 
 학교 계단·교실·시설 최신 변경: [SCHOOL-RENOVATION-2026-11-23.md](SCHOOL-RENOVATION-2026-11-23.md)
+
+학교 추격 재검증 및 화장실 길찾기 수정: [SCHOOL-PURSUIT-VERIFICATION-2026-11-23.md](SCHOOL-PURSUIT-VERIFICATION-2026-11-23.md)

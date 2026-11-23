@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using static Sightline.District;
 namespace Sightline {
@@ -19,7 +19,7 @@ internal sealed partial class FollowupWorld {
  internal static Vector3 P(float x,int f,float z)=>new Vector3(SchoolX+x*SchoolScale,f*FloorHeight,z*SchoolScale);
  readonly Color wall=new Color(.83f,.84f,.79f),wood=new Color(.43f,.32f,.23f),metal=new Color(.25f,.31f,.30f);
  internal FollowupWorld(){House=new GameObject("삼촌 집 · 다음 날까지 머무는 공간");BuildParent=House.transform;BuildHouse();Uncle=Person("외삼촌",new Vector3(HouseX+1,0,2),new Color(.24f,.31f,.37f));Uncle.Root.SetParent(House.transform,true);BuildParent=null;House.SetActive(false);
- School=new GameObject("은하중학교 · 4층 후속 추격");BuildParent=School.transform;BuildSchool();Officer=Person("경찰관",Yard+new Vector3(-2,0,3),new Color(.12f,.19f,.3f));Officer.Root.SetParent(School.transform,true);Officer.Show(false);Teacher=Person("박은주",P(-36,3,12),new Color(.25f,.36f,.31f));Teacher.Root.SetParent(School.transform,true);Teacher.Pose(Teacher.Root.position,Vector3.back,0);Friend=Person("수업 중인 학생",P(-35.175f,3,6.9f),new Color(.25f,.29f,.34f));Friend.Root.name="윤민재";Friend.Root.SetParent(School.transform,true);Friend.Sit(true);BuildParent=null;School.SetActive(false);}
+ School=new GameObject("은하중학교 · 4층 후속 추격");BuildParent=School.transform;BuildSchool();ConnectBathroomPaths();Officer=Person("경찰관",Yard+new Vector3(-2,0,3),new Color(.12f,.19f,.3f));Officer.Root.SetParent(School.transform,true);Officer.Show(false);Teacher=Person("박은주",P(-36,3,12),new Color(.25f,.36f,.31f));Teacher.Root.SetParent(School.transform,true);Teacher.Pose(Teacher.Root.position,Vector3.back,0);Friend=Person("수업 중인 학생",P(-35.175f,3,6.9f),new Color(.25f,.29f,.34f));Friend.Root.name="윤민재";Friend.Root.SetParent(School.transform,true);Friend.Sit(true);BuildParent=null;School.SetActive(false);}
  Transform B(string n,Vector3 p,Vector3 size,int surface=0,int layer=8){if(School!=null&&BuildParent==School.transform){size.x*=SchoolScale;size.z*=SchoolScale;}var t=Box(n,p,size,wall,layer);if(School!=null&&BuildParent==School.transform)SchoolMaterials.Apply(t,surface==0?2:surface==1?1:surface==2?4:3);else StoryMaterials.Apply(t,surface);return t;}
  void Words(string text,Vector3 p,float scale=.055f,bool chalk=false){var g=new GameObject(text,typeof(TextMesh));g.transform.SetParent(BuildParent,true);g.transform.position=p;var m=g.GetComponent<TextMesh>();m.text=text;m.font=KoreanFont;m.fontSize=44;m.characterSize=scale;m.anchor=TextAnchor.MiddleCenter;m.color=chalk?new Color(.9f,.92f,.84f):new Color(.09f,.17f,.15f);g.GetComponent<Renderer>().sharedMaterial=WorldText;}
  void Frame(Vector3 p,float width=1.8f){B("출입문 문틀",p+new Vector3(-width/2,1.15f,0),new Vector3(.10f,2.3f,.16f),1);B("출입문 문틀",p+new Vector3(width/2,1.15f,0),new Vector3(.10f,2.3f,.16f),1);B("상부 문틀",p+Vector3.up*2.31f,new Vector3(width+.2f,.10f,.16f),1);}
