@@ -104,6 +104,7 @@ namespace Sightline
             public int SupplyPicked;
             public float[] Buffs;
             public float TrackingClock;
+            public int SchoolLayout,SchoolHideFixture=-1;public int[] SchoolFixtures;public bool SchoolHidden;
             public int Followup,FollowBeat,SchoolMask;public bool NewPhone;public int[] SchoolSites;public float QuietBuff,RevealBuff;
         }
 

@@ -33,6 +33,7 @@ namespace Sightline
                 "분식집 사장님"=>("SnackOwner",0,1.66f),
                 "단지 관리인"=>("EstateCaretaker",0,1.66f),
                 "윤민재"=>("Students",1,1.66f),
+                "이도윤"=>("Students",0,1.66f),
                 "수업 중인 학생"=>(variant%2==0?"StudentSeatedBoys":"StudentSeatedGirls",(variant/2)%2,1.22f),
                 _=>("",0,0f)
             };
