@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Sightline
@@ -15,10 +15,11 @@ namespace Sightline
         Quaternion heading;
         float speaking;
         bool seated;
+        readonly bool bakedSeated;
         float dread;
         internal void Mutation(int stage){dread=Mathf.Clamp01(stage/5f);visualRoot.localScale=stage>=4?Vector3.one*3:new Vector3(1+dread*.3f,1+dread*.2f,1+dread*.3f);}
 
-        internal Vector3 FaceFocus => visualRoot.position+Vector3.up*(height*visualRoot.localScale.y*.90f-(seated?height*.52f-.46f:0f));
+        internal Vector3 FaceFocus => visualRoot.position+Vector3.up*(height*visualRoot.localScale.y*.90f-(seated&&!bakedSeated?height*.52f-.46f:0f));
 
         internal static ClassicFigure Create(Transform root,string role,int variant)
         {
@@ -43,12 +44,12 @@ namespace Sightline
             if(maps==null) return null;
             var rest=FigureVolume.From(maps[row],meters);
             if(rest==null||rest.Mesh.vertexCount==0) return null;
-            return new ClassicFigure(root,rest,meters);
+            return new ClassicFigure(root,rest,meters,role=="수업 중인 학생");
         }
 
-        ClassicFigure(Transform root,FigureVolume.Pose rest,float height)
+        ClassicFigure(Transform root,FigureVolume.Pose rest,float height,bool bakedSeated)
         {
-            this.height=height;
+            this.height=height;this.bakedSeated=bakedSeated;
             var item=new GameObject("초기 디자인 입체 몸체",typeof(MeshRenderer),typeof(MeshFilter));
             visualRoot=item.transform;
             visualRoot.SetParent(root,false);
@@ -71,7 +72,7 @@ namespace Sightline
                 gesture.Tilt*.38f+Mathf.Sin(cycle)*walk*1.25f+dread*5);
             visualRoot.localPosition=Vector3.up*(Mathf.Sin(cycle*2)*walk*.012f);
             motion.SetFloat("_Walking",walk);
-            motion.SetFloat("_Seated",seated?1:0);
+            motion.SetFloat("_Seated",seated&&!bakedSeated?1:0);
             motion.SetFloat("_StepCycle",cycle);
             motion.SetVector("_Mouth",new Vector4(speaking,speech.Round,speech.Closed,0));
             motion.SetFloat("_Dread",dread);

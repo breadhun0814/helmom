@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Sightline
@@ -448,7 +448,7 @@ namespace Sightline
             InitializeTitle();
         }
 
-        void ToggleJournal(){journalOpen=!journalOpen;journalDismissed=!journalOpen;hud.StoryDocument(null);hud.Sketch(storyStage==StoryStage.Pursuit&&journalOpen,player.transform.position,routeUses);}
+        void ToggleJournal(){journalOpen=!journalOpen;journalDismissed=!journalOpen;hud.StoryDocument(null);hud.Sketch(followup==0&&storyStage==StoryStage.Pursuit&&journalOpen,player.transform.position,routeUses);}
 
         void Update()
         {

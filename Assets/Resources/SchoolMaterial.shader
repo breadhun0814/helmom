@@ -10,7 +10,7 @@ Shader "Sightline/SchoolMaterial" {
  float3 w=pow(abs(normalize(i.worldNormal)),6);w/=max(.001,w.x+w.y+w.z);float3 p=i.worldPos*_Scale;
  float3 c=tex2D(_MainTex,p.zy).rgb*w.x+tex2D(_MainTex,p.xz).rgb*w.y+tex2D(_MainTex,p.xy).rgb*w.z;
  float variation=sin(i.worldPos.x*2.17+i.worldPos.z*1.83)*sin(i.worldPos.z*3.11)*.016;
- float baseGrime=(1-smoothstep(.02,.65,i.worldPos.y))*.055;
+ float baseGrime=(1-smoothstep(.02,.65,fmod(max(0,i.worldPos.y),3.6)))*.055;
  o.Albedo=c*_Color.rgb*(1+variation-baseGrime);o.Metallic=0;o.Smoothness=saturate(_Glossiness+(c.r-c.g)*.25);o.Occlusion=1;o.Alpha=1;
  }
  ENDCG
