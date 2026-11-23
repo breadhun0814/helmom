@@ -104,6 +104,7 @@ namespace Sightline
             public int SupplyPicked;
             public float[] Buffs;
             public float TrackingClock;
+            public int Followup,FollowBeat,SchoolMask;public bool NewPhone;public int[] SchoolSites;public float QuietBuff,RevealBuff;
         }
 
         const string SaveKey="Sightline.Checkpoint.2";
@@ -135,6 +136,7 @@ namespace Sightline
             SaveReturnRun(snapshot);
             snapshot.QuickRetry=quickRetry;
             SaveSupplies(snapshot);
+            SaveFollowup(snapshot);
             PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(snapshot));
             PlayerPrefs.Save();
             return true;
@@ -198,6 +200,7 @@ namespace Sightline
                 RefreshStoryItems();
             }
             else ChangeStory(StoryStage.School);
+            RestoreFollowup(snapshot);
             aimPitch=pitch=snapshot.Pitch;
             return true;
         }
@@ -444,11 +447,15 @@ namespace Sightline
             InitializeTitle();
         }
 
+        void ToggleJournal(){journalOpen=!journalOpen;journalDismissed=!journalOpen;hud.StoryDocument(null);hud.Sketch(storyStage==StoryStage.Pursuit&&journalOpen,player.transform.position,routeUses);}
+
         void Update()
         {
             if(titleOpen){if(Input.GetKeyDown(KeyCode.Escape)&&pause.Open)SetPause(false);return;}
             if(Input.GetKeyDown(KeyCode.Escape)) { SetPause(!pause.Open); return; }
             if(pause.Open) return;
+            if(Input.GetKeyDown(KeyCode.J)) ToggleJournal();
+            if(FollowupFrame(Time.deltaTime))return;
             TickKeyHunt(Time.deltaTime);
             if(storyStage==StoryStage.Pursuit)
                 hud.Items(Input.GetKeyDown(KeyCode.Alpha1)?1:Input.GetKeyDown(KeyCode.Alpha2)?2:0);
@@ -473,7 +480,7 @@ namespace Sightline
             float dt = Time.deltaTime;
             if(StoryFrame(dt)) return;
             voice.Tick();
-            playerSteps.volume=motherSteps.volume=PauseMenu.EffectsVolume;
+            playerSteps.volume=PauseMenu.EffectsVolume*(quietBuff>0?.12f:1);motherSteps.volume=PauseMenu.EffectsVolume;
             currentTime += dt;
             graceTime -= dt;
             noticeTime -= dt;
@@ -498,7 +505,7 @@ namespace Sightline
 
             outsideLast = location;
             hud.ShowOutdoor();
-            if(storyReady) hud.StoryArea("토요일 오후 5:22 · 골목과 놀이터");
+            if(storyReady) hud.StoryArea("화요일 오후 5:22 · 골목과 놀이터");
             UpdateCarExit(dt,location);
             District.Cover nearby = cover ?? District.NearCover(location);
             bool closeToMinjae = FlatDistance(location,minjae.Root.position) < 2f &&
@@ -506,7 +513,7 @@ namespace Sightline
 
             if(storyReady && storyStage==StoryStage.Pursuit)
             {
-                if(Input.GetKeyDown(KeyCode.J)) journalOpen=!journalOpen;
+                
                 hud.StoryDocument(null);
                 hud.Sketch(journalOpen,location,routeUses);
             }
@@ -814,7 +821,7 @@ namespace Sightline
         }
 
         bool SeesPlayer(Vector3 position) =>
-            zone == Zone.Street && cover == null && exitCutscene <= 0f && CanSee(mother.Root.position,position,mode == Mode.Chase ? 19.5f : 14.5f);
+            zone == Zone.Street && cover == null && exitCutscene <= 0f && CanSee(mother.Root.position,position,mode == Mode.Chase ? 19.5f : quietBuff>0?6f:14.5f);
 
         bool NearCatch(Vector3 position) =>
             zone == Zone.Street && cover == null && CanSee(mother.Root.position,position,1.28f);

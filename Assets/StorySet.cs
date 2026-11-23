@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using static Sightline.District;
 using static Sightline.Chapter2;
@@ -25,7 +25,7 @@ namespace Sightline
             StartSet("school");
             SchoolInterior.Build();
             Box("학교 칠판",new Vector3(1200,1.65f,5.86f),new Vector3(4.8f,1.28f,.07f),new Color(.09f,.19f,.15f));
-            Text("진로 활동\n내가 해 보고 싶은 일\n월요일까지",new Vector3(1200,1.75f,5.80f),.043f,Quaternion.identity);
+            Text("진로 활동\n내가 해 보고 싶은 일\n목요일까지",new Vector3(1200,1.75f,5.80f),.043f,Quaternion.identity);
             Teacher=Person("박은주",new Vector3(1199.6f,0,4.95f),green);
             Teacher.Pose(Teacher.Root.position,Vector3.back,0);
             classroomChalk=Box("떨어지는 분필",new Vector3(1199.75f,1.1f,4.7f),
@@ -106,7 +106,7 @@ namespace Sightline
                 new Vector3(.22f,.08f,.17f),new Color(.16f,.19f,.18f));
             Paper("데스크 메모",DeskContact+new Vector3(-.24f,.92f,.53f),"이도윤\n수업 후 보호자 동행\n민재와 통화 원하지 않음");
             SetDesk(false);
-            uncle=Person("시설 직원",new Vector3(145,0,-1),green,17);
+            uncle=Person("외삼촌",new Vector3(145,0,-1),green,17);
             uncle.Show(false);
         }
 

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Sightline
@@ -16,14 +16,17 @@ namespace Sightline
         float speaking;
         bool seated;
         float dread;
-        internal void Mutation(int stage){dread=Mathf.Clamp01(stage/5f);visualRoot.localScale=new Vector3(1+dread*.3f,1+dread*.2f,1+dread*.3f);}
+        internal void Mutation(int stage){dread=Mathf.Clamp01(stage/5f);visualRoot.localScale=stage>=4?Vector3.one*3:new Vector3(1+dread*.3f,1+dread*.2f,1+dread*.3f);}
 
-        internal Vector3 FaceFocus => visualRoot.position+Vector3.up*(height*(1+dread*.2f)*.90f-(seated?height*.52f-.46f:0f));
+        internal Vector3 FaceFocus => visualRoot.position+Vector3.up*(height*visualRoot.localScale.y*.90f-(seated?height*.52f-.46f:0f));
 
         internal static ClassicFigure Create(Transform root,string role,int variant)
         {
             var (sheet,row,meters)=role is "건물 직원" or "시설 직원" ? StaffFigure(variant) : role switch
             {
+                "외삼촌"=>("UncleTurnaround",0,1.76f),
+                "경찰관"=>("PoliceTurnaround",0,1.75f),
+                "목격한 아이"=>("WitnessKids",variant%2,variant%2==0?1.38f:1.32f),
                 "한서진"=>("SeojinWatcher",0,1.66f),
                 "박은주"=>("StaffTurnaround3",0,1.64f),
                 "수학 선생님"=>("MathTeacher",1,1.66f),
@@ -34,7 +37,7 @@ namespace Sightline
                 _=>("",0,0f)
             };
             if(sheet.Length==0) return null;
-            int rows=sheet=="MarketEmployee"?1:sheet.StartsWith("StaffTurnaround")?4:2;
+            int rows=sheet=="PoliceTurnaround"||sheet=="UncleTurnaround"||sheet=="MarketEmployee"?1:sheet.StartsWith("StaffTurnaround")?4:2;
             var maps=Views(sheet,rows);
             if(maps==null) return null;
             var rest=FigureVolume.From(maps[row],meters);

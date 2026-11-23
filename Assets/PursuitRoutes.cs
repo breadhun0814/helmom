@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using static Sightline.Chapter2;
 
 namespace Sightline
@@ -33,7 +33,7 @@ namespace Sightline
         readonly int[] first;
         readonly float[] finish;
         float bodyRadius=.29f,bodyHeight=1.62f;
-        internal void BodySize(int stage){bodyRadius=.29f*(1+Mathf.Clamp01(stage/5f)*.3f);bodyHeight=1.62f*(1+Mathf.Clamp01(stage/5f)*.2f);}
+        internal void BodySize(int stage){bodyRadius=stage>=4?.86f:.29f*(1+Mathf.Clamp01(stage/5f)*.3f);bodyHeight=stage>=4?4.86f:1.62f*(1+Mathf.Clamp01(stage/5f)*.2f);}
         System.Collections.Generic.List<Vector3> recovery;int recoveryIndex,stalled;Vector3 observed,observedGoal,recoveryGoal;
         readonly System.Collections.Generic.Queue<Vector3> recentPositions=new System.Collections.Generic.Queue<Vector3>();
 

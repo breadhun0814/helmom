@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using static Sightline.Chapter2;
 using static Sightline.District;
 
@@ -33,7 +33,7 @@ namespace Sightline
             {
                 site.InteriorRoot=new GameObject(site.Name+" 실내");
                 BuildParent=site.InteriorRoot.transform;
-                try { Interior(site); }
+                try { Interior(site);InteriorDetails.Trim(site.Inside.x); }
                 finally { BuildParent=null; }
             }
             site.InteriorRoot.SetActive(true);
@@ -262,7 +262,7 @@ namespace Sightline
                 if(info.Kind==-1) continue;
                 else if(info.Kind==0 || info.Kind==3)
                 {
-                    SolidProps.GroceryShelf(x-5.1f,z,y);
+                    if(info.Kind==3)InteriorDetails.LaundryRack(x-5.1f,y,z);else InteriorDetails.StationeryShelf(x-5.1f,y,z);
                 }
                 else RoomBits(x-4.6f,y,z,info.Kind==4);
             }

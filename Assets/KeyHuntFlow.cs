@@ -38,9 +38,10 @@ public sealed partial class Chapter2 {
   string[] moments={"쇳소리가 골목에 울렸다. 멀리서 차 문이 잠긴다.","뒤에서 발소리가 세 번 따라왔다. 돌아보자 소리가 멎었다.","서진  도윤아, 거기 있었어?","가로등이 깜빡이고, 엄마가 마지막으로 본 곳을 향해 발걸음을 재촉한다.","마지막 열쇠가 맞물렸다. 은하분식 옆 통로를 열 수 있다. 엄마가 달려온다."};
   Announce(moments[count-1],4.2f);
   if(count==1){keyAudio.PlayOneShot(carDoor,.7f*PauseMenu.EffectsVolume);keyAudio.PlayOneShot(keyNoise,.35f*PauseMenu.EffectsVolume);}
-  if(count==2){StartCoroutine(BehindSteps(player.transform.position-player.transform.forward*2));Announce("똑같은 목소리가 다른 쪽에서 들린다. 엄마가 두 명이 됐다.",4);}
+  if(count==2){StartCoroutine(BehindSteps(player.transform.position-player.transform.forward*2));Announce("똑같은 목소리가 다른 쪽에서 들린다. 열쇠마다 다른 엄마가 나타난다.",4);}
+  if(count==3){Announce("바로 곁에서 문이 열린다. 약 5m 앞에 또 다른 엄마가 나타난다. 뛰어!",4);graceTime=Mathf.Max(graceTime,3);}
   if(count==3)keyAudio.PlayOneShot(Resources.Load<AudioClip>("Voices/v016"),PauseMenu.VoiceVolume);
-  if(count==4){StartCoroutine(FlickerWarning());Announce("또 다른 엄마가 나타났다. 이제 세 명이 길을 찾고 있다.",4);}
+  if(count==4){StartCoroutine(FlickerWarning());Announce("또 다른 엄마가 나타났다. 엄마들의 몸이 세 배로 커졌다. 큰길로 우회하자.",4);}
   if(count==5){StartCoroutine(UnlockAlarm());StartFinalReturn();}
   if(count==4&&cover==null){BeginChase(PursuitAnchor(),"가로등에서 전기 튀는 소리가 난다. 엄마가 열쇠 소리를 들었다.");graceTime=Mathf.Max(graceTime,2);}
  }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using static Sightline.Chapter2;
 
@@ -609,16 +609,18 @@ namespace Sightline
         }
         internal sealed class Actor
         {
+            static readonly System.Collections.Generic.List<Actor> crowd=new System.Collections.Generic.List<Actor>();
             internal readonly Transform Root;
             readonly Renderer[] renderers;
             readonly FigureRig rig;
             float walkingCycle, walkingIntensity, motion;
             DialogueVoice.Face speech;
             int appliedMutation;
-            internal void Mutation(int stage){stage=Mathf.Clamp(stage,0,5);if(stage==appliedMutation)return;float radius=.27f*(1+stage/5f*.3f),height=1.62f*(1+stage/5f*.2f);if(stage>appliedMutation&&Physics.CheckCapsule(Root.position+Vector3.up*(radius+.02f),Root.position+Vector3.up*(height-radius),radius,1<<ObstacleLayer,QueryTriggerInteraction.Ignore))return;appliedMutation=stage;rig.Mutation(stage);var body=Root.GetComponent<CapsuleCollider>();if(body!=null){body.radius=radius;body.height=height;body.center=Vector3.up*height*.5f;}}
+            internal void Mutation(int stage){stage=Mathf.Clamp(stage,0,5);if(stage==appliedMutation)return;float radius=stage>=4?.81f:.27f*(1+stage/5f*.3f),height=stage>=4?4.86f:1.62f*(1+stage/5f*.2f);if(stage>appliedMutation&&Physics.CheckCapsule(Root.position+Vector3.up*(radius+.02f),Root.position+Vector3.up*(height-radius),radius,1<<ObstacleLayer,QueryTriggerInteraction.Ignore))return;appliedMutation=stage;rig.Mutation(stage);var body=Root.GetComponent<CapsuleCollider>();if(body!=null){body.radius=radius;body.height=height;body.center=Vector3.up*height*.5f;}}
             internal Actor(Transform root,FigureRig rig)
             {
                 Root=root;
+                crowd.RemoveAll(a=>a.Root==null);crowd.Add(this);
                 this.rig=rig;
                 renderers=root.GetComponentsInChildren<Renderer>();
             }
@@ -627,7 +629,7 @@ namespace Sightline
             {
                 rig.SetSeated(seated);
                 var body=Root.GetComponent<CapsuleCollider>();
-                if(body!=null){body.height=seated?1.23f:1.62f;body.center=Vector3.up*body.height*.5f;}
+                if(body!=null){body.height=seated?1.23f:appliedMutation>=4?4.86f:1.62f*(1+appliedMutation/5f*.2f);body.center=Vector3.up*body.height*.5f;}
             }
             internal void Speech(DialogueVoice.Face expression) => speech = expression;
 
@@ -649,6 +651,7 @@ namespace Sightline
 
             }
 
+            bool CrowdClear(Vector3 p,float radius){foreach(var a in crowd){if(a==this||a.Root==null||!a.Root.gameObject.activeInHierarchy)continue;var c=a.Root.GetComponent<CapsuleCollider>();if(c==null||!c.enabled||Mathf.Abs(p.y-a.Root.position.y)>1.2f)continue;if(FlatDistance(p,a.Root.position)<radius+c.radius+.04f)return false;}return true;}
             internal bool MoveToward(Vector3 target,float speed,float dt)
             {
                 Vector3 old = Point(Root.position.x,Root.position.z);
@@ -657,6 +660,8 @@ namespace Sightline
                 Vector3 heading = next-old;
                 if (Physics.Raycast(next + Vector3.up*3,Vector3.down,out var floor,6,1<<GroundLayer))
                     next.y = floor.point.y;
+                var ownBody=Root.GetComponent<CapsuleCollider>();float ownRadius=ownBody!=null?ownBody.radius:.27f;
+                if(!CrowdClear(next,ownRadius)){Vector3 horizontal=next-Root.position;horizontal.y=0;Vector3 side=Vector3.Cross(Vector3.up,horizontal.normalized);bool detour=false;foreach(int sign in new[]{1,-1}){var p=Root.position+side*(sign*speed*dt);if(CrowdClear(p,ownRadius)&&WalkGrid.Floor(p,out var safe,ownRadius,ownBody!=null?ownBody.height:1.62f)&&WalkGrid.Link(Root.position,safe,ownRadius,ownBody!=null?ownBody.height:1.62f)){next=safe;detour=true;break;}}if(!detour){Pose(Root.position,heading,0);return false;}}
                 Vector3 travel=next-Root.position;
                 var capsule=Root.GetComponent<CapsuleCollider>();float radius=capsule!=null?capsule.radius:.27f,top=capsule!=null?capsule.height-radius:1.35f;
                 if(travel.sqrMagnitude>.000001f&&Physics.CapsuleCast(Root.position+Vector3.up*(radius+.02f),Root.position+Vector3.up*top,radius,travel.normalized,out _,travel.magnitude,1<<ObstacleLayer,QueryTriggerInteraction.Ignore)){

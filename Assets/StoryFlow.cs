@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -26,7 +26,7 @@ namespace Sightline
         int storyBeat;
         float storyInputDelay;
         bool storyReady, storyInjured, storyEscorted, storyGift, storyPhone=true;
-        bool journalOpen;
+        bool journalOpen,journalDismissed;
         string storySpoken="";
         StorySet storySet;
         string storySection=>storyStage switch
@@ -35,23 +35,22 @@ namespace Sightline
             StoryStage.DeskTalk=>"Desk", _=>storyStage.ToString()
         };
         bool ScriptedStory=>storyLines.ContainsKey(storySection);
-        bool StorySitting=>storyStage==StoryStage.School||storyStage==StoryStage.CarRide||
+        bool StorySitting=>followup==4||schoolHidden||storyStage==StoryStage.School||storyStage==StoryStage.CarRide||
             storyStage==StoryStage.Briefing||storyStage==StoryStage.FirstBreak||
             storyStage==StoryStage.AfterClass||storyStage==StoryStage.ReturnEnding||
-            storyStage==StoryStage.UncleEnding&&storyBeat>=10||
             storyStage==StoryStage.Reunion||storyStage==StoryStage.Decision||storyStage==StoryStage.TalkEnding;
         static readonly string[] StoryPlaces={
-            "금요일 · 은하중학교 3학년 1반","금요일 오후 4:10 · 조수석","금요일 저녁 · 도윤의 집",
-            "토요일 오후 4:43 · 등원길","토요일 오후 4:43 · 놀이터 앞",
-            "토요일 오후 4:49 · 학원 앞","토요일 오후 4:50 · 3강의실",
-            "토요일 오후 5:00 · 학원 복도","토요일 오후 5:00 · 데스크",
-            "토요일 오후 5:14 · 3강의실","토요일 오후 5:14 · 첫 일탈",
-            "토요일 오후 5:18 · 사물함","토요일 오후 5:19 · 학원 출입구",
-            "토요일 오후 5:20 · 백미러","토요일 오후 5:22 · 골목과 놀이터",
-            "토요일 오후 5:24 · 열린 조수석 문","토요일 오후 5:35 · 은하분식",
-            "토요일 오후 5:45 · 유리문 앞","월요일 오후 4:10 · 조수석",
-            "토요일 저녁 · 다른 번호","토요일 저녁 · 유리문 앞",
-            "월요일 · 다시 교실","월요일 저녁 · 식탁 앞","이야기 끝"
+            "월요일 · 은하중학교 3학년 1반","월요일 오후 4:10 · 조수석","월요일 저녁 · 도윤의 집",
+            "화요일 오후 4:43 · 등원길","화요일 오후 4:43 · 놀이터 앞",
+            "화요일 오후 4:49 · 학원 앞","화요일 오후 4:50 · 3강의실",
+            "화요일 오후 5:00 · 학원 복도","화요일 오후 5:00 · 데스크",
+            "화요일 오후 5:14 · 3강의실","화요일 오후 5:14 · 첫 일탈",
+            "화요일 오후 5:18 · 사물함","화요일 오후 5:19 · 학원 출입구",
+            "화요일 오후 5:20 · 백미러","화요일 오후 5:22 · 골목과 놀이터",
+            "화요일 오후 5:24 · 열린 조수석 문","화요일 오후 5:35 · 은하분식",
+            "화요일 오후 5:45 · 유리문 앞","목요일 오후 4:10 · 조수석",
+            "화요일 저녁 · 다른 번호","화요일 저녁 · 유리문 앞",
+            "목요일 · 다시 교실","목요일 저녁 · 식탁 앞","이야기 끝"
         };
 
         void StartStory()
@@ -92,7 +91,7 @@ namespace Sightline
             gaitSpeed=0;
             if(cover!=null) ExitCover();
             hud.StoryDocument(null);
-            journalOpen=false;
+            journalOpen=false;journalDismissed=false;
             PlaceStory(next);
             hud.Transition();
             RefreshStoryItems();
@@ -193,7 +192,7 @@ namespace Sightline
             voice.Tick();
             storyInputDelay=Mathf.Max(0,storyInputDelay-dt);
             UpdateLook(dt);
-            if(Input.GetKeyDown(KeyCode.J)) journalOpen=!journalOpen;
+            
             bool interact=Input.GetKeyDown(KeyCode.E)&&storyInputDelay<=0;
             if(journalOpen)
             {
@@ -267,7 +266,7 @@ namespace Sightline
                 }
                 if(near&&storySpoken==caption&&!storyLineStarted) PlayStoryVoice(caption);
                 string paper=StoryPaper();
-                hud.StoryDocument(paper);
+                hud.StoryDocument(journalDismissed?null:paper);
                 hud.ClearLandmarks();
                 if(chosenWalkBeat) hud.IndoorHint(eyes,row.Action,target+Vector3.up*.95f);
                 hud.Indoor(StoryPlaces[(int)storyStage],StoryObjective(),
@@ -286,6 +285,7 @@ namespace Sightline
                 storySet.Animate(voice,eyes.transform.position);
                 if(storyStage==StoryStage.Home&&storyBeat==2&&near) return true;
             }
+            if(!journalOpen&&!ScriptedStory)hud.StoryDocument(null);
             if(storyStage==StoryStage.Pencil&&!ScriptedStory) return true;
             RenderView(dt);
             return true;
@@ -301,7 +301,7 @@ namespace Sightline
         void StoryShot()
         {
             bool school=storyStage==StoryStage.ReturnEnding&&storyBeat==2||
-                storyStage==StoryStage.UncleEnding&&storyBeat>=10;
+                false;
             bool car=storyStage==StoryStage.ReturnEnding&&storyBeat>=3;
             if(school)
             {
@@ -367,7 +367,7 @@ namespace Sightline
                 case StoryStage.Confront: ChangeStory(StoryStage.Pursuit);break;
                 case StoryStage.Reunion: ChangeStory(StoryStage.Decision);break;
                 case StoryStage.ReturnEnding: FinishStory(1);break;
-                case StoryStage.UncleEnding: FinishStory(2);break;
+                case StoryStage.UncleEnding: BeginFollowup(1);break;
                 case StoryStage.TalkEnding: ChangeStory(StoryStage.AfterClass);break;
                 case StoryStage.AfterClass: ChangeStory(StoryStage.Pencil);break;
                 case StoryStage.Pencil: FinishStory(3);break;
@@ -393,8 +393,8 @@ namespace Sightline
             storyStage=StoryStage.Finished;
             mode=Mode.Ending;voice.Stop();hud.StoryDocument(null);LockMouse(false);
             string title=result==1?"오후 4시 10분":result==2?"마지막 갱신":"유리문 앞에서";
-            string text=result==1?"월요일. 희망 진로란에는 ‘의사’라고 썼다.\n뒷면에는 지워진 그림의 눌린 선만 남았다.\n\n서진  오늘 학교에서 무슨 일 있었어?\n도윤  아무 일 없었어.":
-                result==2?"월요일. 직업 이름은 아직 비워 뒀다.\n‘다음 칸이 궁금해지는 그림을 그리고 싶습니다.’\n\n담임  쉬는 시간에 이야기해 줄래?\n도윤  두 번째 쉬는 시간에 올게요.":
+            string text=result==1?"목요일. 희망 진로란에는 ‘의사’라고 썼다.\n뒷면에는 지워진 그림의 눌린 선만 남았다.\n\n서진  오늘 학교에서 무슨 일 있었어?\n도윤  아무 일 없었어.":
+                result==2?"목요일. 직업 이름은 아직 비워 뒀다.\n‘다음 칸이 궁금해지는 그림을 그리고 싶습니다.’\n\n담임  쉬는 시간에 이야기해 줄래?\n도윤  두 번째 쉬는 시간에 올게요.":
                 "상담 안내문은 아직 엄마 앞에 있다.\n\n서진  무슨 이야기인데?\n도윤은 첫 번째 칸부터 마지막 칸까지 설명한다.\n엄마는 이번에는 끝까지 기다린다.";
             hud.End(title,text);
         }
@@ -428,7 +428,7 @@ namespace Sightline
                     "활동지 뒷면\n\n① 선생님 손의 분필\n② 바닥에 닿는 분필\n③ 일제히 돌아보는 아이들\n④ 민재만 계속 잔다\n\n실제로는 민재가 깨서 공책을 거꾸로 폈다.";
             if(storyStage==StoryStage.ReturnEnding&&storyBeat==2)
                 return "진로 활동지\n\n희망 직업 — 의사\n\n뒷면의 그림은 지웠다.\n빛을 비추면 눌린 선만 남는다.";
-            if(storyStage==StoryStage.UncleEnding&&storyBeat>=10||storyStage==StoryStage.AfterClass)
+            if(false||storyStage==StoryStage.AfterClass)
                 return "진로 활동지\n\n희망 직업 — 아직 생각 중\n\n다음 칸에 무슨 일이 생길지 궁금해지는 그림을 그리고 싶습니다.";
             if(storyStage==StoryStage.CarRide&&storyBeat>=7)
                 return "초대장 뒷면\n\n학원 도착하면 문자\n수업 끝나고 은하분식\n여섯 시 반까지 귀가";
