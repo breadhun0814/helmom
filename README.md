@@ -88,3 +88,5 @@ J 활동지 닫기 수정, F5 녹음 미끼 / F6 소음 완충 패드 / F7 길�
 학교 시설 최신 변경: [보고서](docs/SCHOOL-RENOVATION-2026-11-23.md)
 
 최신 학교 시각 개선: [보고서](docs/SCHOOL-VISUAL-2026-11-23.md)
+
+학교 시각 재검증: [SCHOOL-AUDIT-2026-11-23.md](docs/SCHOOL-AUDIT-2026-11-23.md)
