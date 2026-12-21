@@ -7,6 +7,8 @@ namespace Sightline
         static Texture2D clothGrain,plaid;
         readonly Transform head;
         readonly ClassicFigure classic;
+        readonly Seojin4 seojin;
+        internal void Consultation(bool value)=>seojin?.Consultation(value);
         readonly Sleeve leftArm,rightArm;
         readonly WalkLeg leftLeg,rightLeg;
         readonly ClothLimb torso;
@@ -16,10 +18,18 @@ namespace Sightline
         Quaternion visualYaw;
         float walkBlend,lessonBlend,previousCycle;
         float menace;
-        internal void SetSeated(bool value) => classic?.SetSeated(value);
-        internal void Mutation(int stage)=>classic?.Mutation(stage);
+        internal void SetSeated(bool value) {classic?.SetSeated(value);seojin?.SetSeated(value);}
+        float fear;
+        internal void Mutation(int stage)
+        {
+            if(seojin!=null){seojin.Scale(stage);return;}
+            if(!winter){classic?.Mutation(stage);return;}
+            fear=Mathf.Clamp01(stage/5f);
+            garment.localScale=Vector3.Scale(new Vector3(1.09f,1,1.06f),
+                stage>=4?Vector3.one*3:new Vector3(1+fear*.3f,1+fear*.2f,1+fear*.3f));
+        }
         internal bool UnderPursuit { private get; set; }
-        internal Vector3 FaceFocus => classic!=null?classic.FaceFocus:head.position+Vector3.up*.005f;
+        internal Vector3 FaceFocus => seojin!=null?seojin.Focus:classic!=null&&!winter?classic.FaceFocus:head.position+Vector3.up*.005f;
         readonly float shoulder,hip;
         readonly HumanHead face;
         readonly string role;
@@ -29,8 +39,9 @@ namespace Sightline
         internal FigureRig(Transform root,string role,Color fabric,bool seated,int variant=0)
         {
             Root=root; this.role=role; this.seated=seated;
+            if(role=="한서진" && (seojin=Seojin4.Create(root))!=null)return;
             classic=ClassicFigure.Create(root,role,variant);
-            if(classic!=null) return;
+            if(classic!=null&&role!="한서진") return;
             winter=role=="한서진";
             bool girl=role=="수업 중인 학생"&&variant%2==1;
             habit=Mathf.Repeat(root.GetInstanceID()*.347f,6.283f);
@@ -51,7 +62,7 @@ namespace Sightline
             Material sleeveFabric=wool;
             if(winter)
             {
-                garment.localScale=new Vector3(1.24f,1f,1.21f);
+                Mutation(0);
                 var shader=Resources.Load<Shader>("QuiltedCoat");
                 wool=new Material(shader);
                 sleeveFabric=new Material(wool);
@@ -100,13 +111,19 @@ namespace Sightline
             head=new GameObject("독립 머리").transform;
             head.SetParent(upperBody,false);
             head.localPosition=new Vector3(0,shoulder+.182f,.007f);
-            if(winter) head.localScale=new Vector3(.87f,1f,.87f);
-            face=new HumanHead(head,role,variant);
+            if(winter) head.localScale=new Vector3(1.01f,1.045f,1f);
+            Material hands;
+            if(winter && classic!=null)
+            {
+                classic.AttachHead(head);
+                hands=Material(null,new Color(.73f,.56f,.47f));
+            }
+            else { face=new HumanHead(head,role,variant); hands=face.Skin; }
 
-            leftArm=new Sleeve(upperBody,-1,sleeveFabric,face.Skin,winter);
-            rightArm=new Sleeve(upperBody,1,sleeveFabric,face.Skin,winter);
-            leftLeg=new WalkLeg(garment,-1,pants,shoe,sole);
-            rightLeg=new WalkLeg(garment,1,pants,shoe,sole);
+            leftArm=new Sleeve(upperBody,-1,sleeveFabric,hands,winter);
+            rightArm=new Sleeve(upperBody,1,sleeveFabric,hands,winter);
+            leftLeg=new WalkLeg(garment,-1,pants,shoe,sole,winter);
+            rightLeg=new WalkLeg(garment,1,pants,shoe,sole,winter);
             Pose(0f,0f,0f,default);
         }
 
@@ -251,9 +268,10 @@ namespace Sightline
                     padded?4f:0f);
                 palm=Joint(root,"손과 손가락",Vector3.zero);
                 HumanHead.Hands(palm,side,hands);
+                if(padded) palm.localScale=new Vector3(.72f,.88f,.92f);
             }
 
-            internal void Pose(float shoulder,float swing,float talk,float phase,bool sitting,float writing,float cooking,SpeechGesture pose)
+            internal void Pose(float shoulder,float swing,float talk,float phase,bool sitting,float writing,float cooking,SpeechGesture pose,float run,float cycle)
             {
                 var start=new Vector3(side*(padded?.168f:.102f),shoulder-.063f,.015f);
                 var elbow=start+new Vector3(side*(padded?.105f:.075f),-.248f,swing*.215f);
@@ -272,6 +290,17 @@ namespace Sightline
                     elbow=Vector3.Lerp(elbow,raisedElbow,special);
                     hand=Vector3.Lerp(hand,raisedHand,special);
                 }
+                if(padded && !sitting)
+                {
+                    float weight=Mathf.SmoothStep(0,1,run);
+                    var arm=Sample(side<0?ChaseClip.LeftArm:ChaseClip.RightArm,cycle);
+                    var fore=Sample(side<0?ChaseClip.LeftForeArm:ChaseClip.RightForeArm,cycle);
+                    start.x=side*.203f;
+                    var movingElbow=start+arm*new Vector3(side*.068f,-.278f,0);
+                    var wrist=movingElbow+arm*fore*new Vector3(-side*.03f,-.248f,0);
+                    elbow=Vector3.Lerp(elbow,movingElbow,weight);
+                    hand=Vector3.Lerp(hand,wrist,weight);
+                }
                 bool gesturing=pose.Reach!=0f||pose.Lift!=0f;
                 float lead=side==1?1f:.17f;
                 elbow+=new Vector3(side*pose.Reach*.13f,pose.Lift*.22f,pose.Reach*.36f)*lead;
@@ -289,9 +318,17 @@ namespace Sightline
 
 
 
+        static Quaternion Sample(Quaternion[] keys,float radians)
+        {
+            float t=Mathf.Repeat(radians/(2*Mathf.PI),1)*keys.Length;
+            int i=Mathf.Min((int)t,keys.Length-1);
+            return Quaternion.Slerp(keys[i],keys[(i+1)%keys.Length],t-i);
+        }
+
         internal void Pose(float action,float walk,float cycle,DialogueVoice.Face speech)
         {
-            if(classic!=null)
+            if(seojin!=null){seojin.Animate(walk,cycle,speech,UnderPursuit);return;}
+            if(classic!=null&&!winter)
             {
                 classic.Animate(Root.rotation,walk,cycle,speech);
                 return;
@@ -301,7 +338,7 @@ namespace Sightline
             garment.rotation=visualYaw;
             float settle=1f-Mathf.Exp(-14f*dt);
             walkBlend=Mathf.Lerp(walkBlend,walk,settle);
-            previousCycle=Mathf.Lerp(previousCycle,cycle,settle);
+            previousCycle=winter?cycle:Mathf.Lerp(previousCycle,cycle,settle);
             walk=walkBlend;
             cycle=previousCycle;
             float stride=Mathf.Sin(cycle)*walk;
@@ -319,18 +356,27 @@ namespace Sightline
             float breath=Mathf.Sin(Time.time*1.88f+habit);
             upperBody.localPosition=new Vector3(.008f*Mathf.Sin(cycle)*walk,.004f*breath,0);
             upperBody.localRotation=Quaternion.Euler(lean*58f,.8f*Mathf.Sin(cycle)*walk,breath*.48f+stride*1.6f);
+            float runCycle=cycle+1.09f;
+            if(winter)
+            {
+                upperBody.localRotation=Quaternion.Slerp(Quaternion.identity,Sample(ChaseClip.Spine,runCycle),walk);
+                var pivot=Vector3.up*hip;
+                upperBody.localPosition+=pivot-upperBody.localRotation*pivot+Vector3.up*(.022f*walk*Mathf.Cos(2*cycle-1.5f));
+            }
             torso.Pose(new Vector3(0,shoulder+.071f,.015f),
                 new Vector3(0,(shoulder+hip)*.52f,.012f+breath*.004f),
-                new Vector3(0,hip-(winter?Mathf.Lerp(.38f,.28f,walk):.084f),winter?.052f+stride*.026f:-.014f));
-            leftArm.Pose(shoulder,-stride,talk*speechSwing,Time.time*5.8f,seated,writing,cooking,pose);
-            rightArm.Pose(shoulder,stride,talk*speechSwing,Time.time*5.8f,seated,writing,cooking,pose);
+                new Vector3(0,hip-(winter?Mathf.Lerp(.355f,.133f,walk):.084f),winter?.052f+stride*.026f:-.014f));
+            leftArm.Pose(shoulder,-stride,talk*speechSwing,Time.time*5.8f,seated,writing,cooking,pose,walk,runCycle);
+            rightArm.Pose(shoulder,stride,talk*speechSwing,Time.time*5.8f,seated,writing,cooking,pose,walk,runCycle);
             float speed=walk*4.85f;
             leftLeg.Pose(cycle/(2*Mathf.PI),speed,hip,Vector3.forward,seated,false);
             rightLeg.Pose(cycle/(2*Mathf.PI),speed,hip,Vector3.forward,seated,false);
             head.localRotation=Quaternion.Euler(gesture*3f+(seated?3f:0f)+breath+pose.Nod+menace*6.5f,
                 talk*speech.Character*3f+Mathf.Sin(Time.time*.73f+habit)*2.4f*(1f-menace*.82f),
                 gesture*speech.Character*2f+breath*.5f+pose.Tilt+menace*5.3f);
-            face.Express(speech,walk,menace);
+            if(winter) head.localRotation*=Quaternion.Slerp(Quaternion.identity,Sample(ChaseClip.Head,runCycle),walk);
+            if(face!=null) face.Express(speech,walk,menace);
+            else classic.Speak(speech,fear);
         }
     }
 }

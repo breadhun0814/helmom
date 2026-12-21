@@ -98,10 +98,12 @@ namespace Sightline
         readonly Transform shoe;
         readonly int side;
 
-        internal WalkLeg(Transform parent,int side,Material cloth,Material upper,Material sole)
+        readonly bool chase;
+        internal WalkLeg(Transform parent,int side,Material cloth,Material upper,Material sole,bool chase=false)
         {
             this.side=side;
-            trouser=new ClothLimb(parent,"연속된 바지 메시",cloth,Width,Depth);
+            this.chase=chase;
+            trouser=new ClothLimb(parent,"연속된 바지 메시",cloth,chase?new[]{.115f,.109f,.088f,.082f,.074f,.055f}:Width,chase?new[]{.121f,.114f,.093f,.085f,.073f,.059f}:Depth);
             shoe=new GameObject("입체 운동화").transform;
             shoe.SetParent(parent,false);
             // The outsole, upper, tongue, and laces all have depth.
@@ -154,31 +156,38 @@ namespace Sightline
             return go.transform;
         }
 
-        internal static float SwingPortion(float speed) => Mathf.Lerp(.46f,.63f,Mathf.InverseLerp(3.3f,6.2f,speed));
+        internal static float SwingPortion(float speed) => Mathf.Lerp(.46f,.63f,Mathf.InverseLerp(Chapter2.WalkPace,Chapter2.RunPace,speed));
 
         internal void Pose(float phase,float speed,float hipY,Vector3 direction,bool seated,bool airborne,
             Transform root=null)
         {
             float t=Mathf.Repeat(phase+(side>0?.5f:0),1f);
             float blend=Mathf.InverseLerp(.0f,2.1f,speed);
-            float run=Mathf.InverseLerp(3.3f,6.2f,speed);
+            float run=Mathf.InverseLerp(Chapter2.WalkPace,Chapter2.RunPace,speed);
             float swing=SwingPortion(speed);
             float arc=Mathf.Min(.54f,(1.23f+speed*.275f)*(1f-swing)*.5f)*blend;
 
+            if(chase) arc=Mathf.Min(.365f,arc);
             float progress=t<swing?t/swing:(t-swing)/(1f-swing);
             float shift=t<swing?Mathf.Lerp(-arc,arc,Mathf.SmoothStep(0,1,progress)):Mathf.Lerp(arc,-arc,progress);
             float lift=t<swing?Mathf.Sin(progress*Mathf.PI)*Mathf.Lerp(.10f,.265f,run)*blend:0;
+            if(chase && t<swing)
+            {
+                float recovery=Mathf.Sin(progress*Mathf.PI)*blend;
+                shift-=.14f*recovery;
+                lift+=.106f*recovery;
+            }
             if(airborne){shift=side*.095f;lift=side<0?.29f:.17f;}
             Vector3 foot=new Vector3(side*.117f, lift,.066f)+direction*shift;
             if(seated) foot=new Vector3(side*.116f,0f,.41f);
-            if(root!=null&&!airborne)
+            if(root!=null&&!airborne&&!seated)
             {
                 Vector3 world=root.TransformPoint(foot);
                 if(Physics.Raycast(world+Vector3.up*.43f,Vector3.down,out var hit,.95f,1<<9,
                     QueryTriggerInteraction.Ignore))
                     foot.y+=Mathf.Clamp(hit.point.y-root.position.y,-.23f,.25f);
             }
-            Vector3 hip=new Vector3(side*.092f,hipY,seated?.015f:-.032f);
+            Vector3 hip=new Vector3(side*.092f,hipY-(chase?.052f*blend:0),seated?-.024f:-.032f);
             Vector3 ankle=foot+new Vector3(0,.095f,-.022f);
             Vector3 along=ankle-hip;
             float length=Mathf.Max(.03f,along.magnitude);
@@ -189,7 +198,7 @@ namespace Sightline
             float d=Mathf.Min(length,thigh+calf-.006f);
             float k=(thigh*thigh-calf*calf+d*d)/(2*d);
             var knee=hip+axis*k+bend*Mathf.Sqrt(Mathf.Max(.0009f,thigh*thigh-k*k));
-            if(seated) knee=new Vector3(side*.104f,.453f,.36f);
+            if(seated) knee=new Vector3(side*.104f,.51f,.36f);
             trouser.Pose(hip,knee,ankle);
             shoe.localPosition=foot;
             shoe.localRotation=Quaternion.Euler(t<swing&&!seated?Mathf.Sin(progress*Mathf.PI)*-19f*blend:0,

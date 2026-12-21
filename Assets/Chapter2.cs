@@ -85,6 +85,8 @@ namespace Sightline
         [System.Serializable]
         sealed class SavePoint
         {
+            public bool HasWind,Winded;
+            public float Wind,Rest;
             public Zone Zone;
             public int Building=-1;
             public Vector3 Location, Mother, LastSeen;
@@ -123,7 +125,7 @@ namespace Sightline
 
         bool SaveGame()
         {
-            if(mode==Mode.Ending) return false;
+            if(mode==Mode.Ending||runAudit) return false;
             var snapshot=new SavePoint {
                 Zone=zone,Building=currentBuilding,Location=cover==null?player.transform.position:hiddenExit,
                 Mother=mother.Root.position,LastSeen=lastSeen,Yaw=yaw,Pitch=pitch,
@@ -133,6 +135,7 @@ namespace Sightline
                 Injured=storyInjured,Escorted=storyEscorted,Gift=storyGift,Phone=storyPhone,
                 KeySpawns=keyRun?.Spawns,KeyMask=keyRun?.Mask??0,AmbushStage=ambushStage,KeyLayout=3
             };
+            StoreWind(snapshot);
             SaveMotherMemory(snapshot);
             SaveReturnRun(snapshot);
             snapshot.QuickRetry=quickRetry;
@@ -189,6 +192,7 @@ namespace Sightline
                 storySpoken="";storyLineStarted=false;
                 player.enabled=false;player.transform.position=snapshot.Location;player.enabled=true;
                 yaw=aimYaw=snapshot.Yaw;
+                ResumeMeeting();
                 // Restore the search state after placing a story scene.
                 if(storyStage==StoryStage.Pursuit)
                 {
@@ -202,6 +206,7 @@ namespace Sightline
             }
             else ChangeStory(StoryStage.School);
             RestoreFollowup(snapshot);
+            RestoreWind(snapshot);
             aimPitch=pitch=snapshot.Pitch;
             return true;
         }
@@ -399,6 +404,10 @@ namespace Sightline
             CityDistrict.Build();
             StreetRefinement.Build();
             AcademyStreetscape.Build();
+            StreetFinish.Apply();
+            BlueHour.Reflect();
+            Physics.SyncTransforms();
+            PlaceNeighbors();
             Physics.SyncTransforms();
             routes = new PursuitRoutes();
             eyes = new GameObject("도윤의 시야").AddComponent<Camera>();
@@ -445,6 +454,25 @@ namespace Sightline
             eyeY = player.transform.position.y + 1.12f;
             LockMouse(true);
             RenderView(0f);
+            if(!viewerConsumed&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sedan-preview")>=0){
+                InitViewer();return;
+            }
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-character-preview")>=0)
+            {
+                BeginCastPreview();
+                return;
+            }
+#if HELMOM_QA
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-city-routes")>=0){
+                runAudit=true;Application.runInBackground=true;LockMouse(false);StartCoroutine(CityRouteAudit());return;
+            }
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-school-routes")>=0){
+                runAudit=true;Application.runInBackground=true;LockMouse(false);StartCoroutine(SchoolRouteAudit());return;
+            }
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-hunt-audit")>=0){
+                runAudit=true;Application.runInBackground=true;LockMouse(false);StartCoroutine(HuntAudit());return;
+            }
+#endif
             InitializeTitle();
         }
 
@@ -452,14 +480,15 @@ namespace Sightline
 
         void Update()
         {
+            if(viewingCar){ViewerFrame();return;}
+            if(castPreview){TickCastPreview();return;}
             if(titleOpen){if(Input.GetKeyDown(KeyCode.Escape)&&pause.Open)SetPause(false);return;}
             if(Input.GetKeyDown(KeyCode.Escape)) { SetPause(!pause.Open); return; }
             if(pause.Open) return;
             if(Input.GetKeyDown(KeyCode.J)) ToggleJournal();
+            AimBeam(InRun&&!journalOpen&&(SchoolRun?!schoolHidden:cover==null),Input.GetMouseButton(1),Time.deltaTime);
             if(FollowupFrame(Time.deltaTime))return;
             TickKeyHunt(Time.deltaTime);
-            if(storyStage==StoryStage.Pursuit)
-                hud.Items(Input.GetKeyDown(KeyCode.Alpha1)?1:Input.GetKeyDown(KeyCode.Alpha2)?2:0);
             if (Input.GetKeyDown(KeyCode.R))
             {
                 beginAfterReload=true; SceneManager.LoadScene("Chapter2");
@@ -486,7 +515,7 @@ namespace Sightline
             graceTime -= dt;
             noticeTime -= dt;
             UpdateLook(dt);
-            bool run = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            bool run = SprintKey;
             if (zone == Zone.Classroom && !rearEscaped && (Input.GetKeyDown(KeyCode.LeftControl) || Input.GetKeyDown(KeyCode.RightControl)))
             {
                 lessonSeated = !lessonSeated;
@@ -495,6 +524,7 @@ namespace Sightline
             }
             if (cover == null && (zone != Zone.Classroom || rearEscaped || !lessonSeated))
                 MovePlayer(dt,run);
+            else if(InRun)WindStep(dt,false,0);
             Vector3 location = player.transform.position;
             bool interact = Input.GetKeyDown(KeyCode.E);
             if (zone != Zone.Street)
@@ -547,7 +577,7 @@ namespace Sightline
             location = player.transform.position;
             if (exitCutscene <= 0f) MoveMother(location,dt);
             bool visible = SeesPlayer(location);
-            if (exitCutscene <= 0f) CheckSuspicious(location,run && gaitSpeed > 4.35f,dt);
+            if (exitCutscene <= 0f) CheckSuspicious(location,run && !winded && gaitSpeed > 4.35f,dt);
 
             if (mode == Mode.Chase && chaseTime > 1.0f && graceTime <= 0f && NearCatch(location))
             {
@@ -592,7 +622,7 @@ namespace Sightline
             hud.UpdateHud(goal,prompt,threat,line >= 0 ? Talk[line] : noticeTime > 0 ? notice : "",
                 pitch,gaitSpeed,stride,dt);
             hud.Landmarks(eyes,talked,pursued,nearby);
-            if(storyReady) hud.StoryChaseTarget(eyes);
+            if(storyReady) hud.StoryChaseTarget(eyes,keyRun!=null&&keyRun.Complete);
             hud.Hiding(cover?.Name,mode == Mode.Search,
                 FlatDistance(mother.Root.position,location),dt);
         }
@@ -795,7 +825,7 @@ namespace Sightline
                 motherLeftCar = true;
             Vector3 destination = mode == Mode.Watching ? (motherLeftCar ? WatchPost : Car) : lastSeen;
             if(mode==Mode.Search)destination=PersistentSearchPoint();
-            float speed = mode == Mode.Chase ? 5.65f : mode == Mode.Search ? 3.75f : 2.85f;
+            float speed = mode == Mode.Chase ? CityChasePace(keyRun?.Count??0) : mode == Mode.Search ? 3.75f : 2.85f;
             Vector3 old = mother.Root.position;
             if (FlatDistance(old,destination) < .28f)
             {
@@ -839,7 +869,17 @@ namespace Sightline
             bool back = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
             Vector3 input = Point((right ? 1 : 0) - (left ? 1 : 0),(forward ? 1 : 0) - (back ? 1 : 0));
             input = Quaternion.Euler(0,yaw,0) * Vector3.ClampMagnitude(input,1f);
-            float speed = zone == Zone.Classroom && !rearEscaped ? 1.58f : run ? 6.35f : 3.55f;
+#if HELMOM_QA
+            if(shootPace){DrivePlayer(dt,paceSprint,paceInput,false);return;}
+#endif
+            DrivePlayer(dt,run,input,Input.GetKeyDown(KeyCode.Space));
+        }
+
+        void DrivePlayer(float dt,bool run,Vector3 input,bool jump)
+        {
+            bool slow=zone==Zone.Classroom&&!rearEscaped;
+            bool sprint=run&&!slow&&!winded&&input.sqrMagnitude>.001f;
+            float speed=slow?1.58f:sprint?RunPace:WalkPace;
             if(speedBoost>0&&zone!=Zone.Classroom)speed*=1.25f;
             walkingVelocity = Vector3.MoveTowards(walkingVelocity,input*speed,21f*dt);
             Vector3 old = player.transform.position;
@@ -850,11 +890,12 @@ namespace Sightline
                 float xLimit=trial.z<19.8f?13f:54f;
                 if(old.z>=19.8f && trial.z<19.8f && Mathf.Abs(trial.x)>13f) trial.z=19.8f;
                 trial.x=Mathf.Clamp(trial.x,-xLimit,xLimit);            }
-            StepMovement(trial-old,dt,Input.GetKeyDown(KeyCode.Space) && (zone!=Zone.Classroom || rearEscaped));
+            StepMovement(trial-old,dt,jump && (zone!=Zone.Classroom || rearEscaped));
             Vector3 delta=player.transform.position-old;
             measuredVelocity=dt>.0001f?new Vector3(delta.x,0,delta.z)/dt:Vector3.zero;
             float actual = dt > .0001f ? FlatDistance(old,player.transform.position)/dt : 0;
             gaitSpeed = Mathf.MoveTowards(gaitSpeed,actual,26f*dt);
+            if(InRun)WindStep(dt,sprint,actual);
 
         }
 
@@ -866,6 +907,12 @@ namespace Sightline
             if(grounded && jump) fallSpeed=5.15f;
             if(!grounded&&jump&&jumpBoost>0&&!airJumpUsed){fallSpeed=5.5f;airJumpUsed=true;}
             fallSpeed=Mathf.Max(-14f,fallSpeed-16.2f*dt);
+            if(AtMeeting&&zone==Zone.Street){
+                var offset=player.transform.position-minjae.Root.position;offset.y=0;
+                var next=offset+horizontal;
+                if(next.sqrMagnitude<.94f*.94f&&next.sqrMagnitude<offset.sqrMagnitude)
+                    horizontal=next.normalized*Mathf.Min(.94f,offset.magnitude)-offset;
+            }
             var hit=player.Move(horizontal+Vector3.up*(fallSpeed*dt));
             if((hit&CollisionFlags.Above)!=0 && fallSpeed>0f) fallSpeed=0f;
         }
@@ -888,18 +935,23 @@ namespace Sightline
 
         void RenderView(float dt)
         {
+            bool crouched=cover!=null||SchoolRun&&schoolHidden;
+            if(crouched){
+                measuredVelocity=walkingVelocity=Vector3.zero;
+                gaitSpeed=0;
+            }
             player.transform.rotation=Quaternion.Euler(0,yaw,0);
             bool footfall=playerBody.UpdatePose(gaitSpeed,measuredVelocity,dt,
                 (zone==Zone.Classroom&&lessonSeated)||storyReady&&StorySitting,
-                player.enabled&&!player.isGrounded&&Mathf.Abs(fallSpeed)>2.5f,cover!=null);
+                player.enabled&&!player.isGrounded&&Mathf.Abs(fallSpeed)>2.5f,crouched,zone==Zone.Classroom && (lessonSeated||storyReady&&StorySitting));
             stride=playerBody.Cycle*2*Mathf.PI;
             if(footfall&&player.isGrounded) playerSteps.PlayOneShot(step,gaitSpeed>4f?.29f:.17f);
-            float pace = Mathf.InverseLerp(0f,6.35f,gaitSpeed);
-            float rush = Mathf.InverseLerp(3.55f,6.35f,gaitSpeed);
+            float pace = Mathf.InverseLerp(0f,RunPace,gaitSpeed);
+            float rush = Mathf.InverseLerp(WalkPace,RunPace,gaitSpeed);
             eyes.fieldOfView = Mathf.Lerp(eyes.fieldOfView,68+2*rush,1f-Mathf.Exp(-10f*dt));
             Vector3 at = player.transform.position;
-            eyeY = Mathf.SmoothDamp(eyeY,at.y+(cover != null ? .87f : (zone == Zone.Classroom && lessonSeated)||storyReady&&StorySitting ? 1.12f : 1.52f),
-                ref eyeYVelocity,cover == null ? .075f : .12f);
+            eyeY = Mathf.SmoothDamp(eyeY,at.y+(crouched ? .87f : (zone == Zone.Classroom && lessonSeated)||storyReady&&StorySitting ? 1.12f : 1.52f),
+                ref eyeYVelocity,!crouched ? .075f : .12f);
             at += player.transform.forward*(.13f*Mathf.InverseLerp(38f,83f,pitch));
             at.y = eyeY + Mathf.Sin(stride*2)*.016f*pace;
             eyes.transform.SetPositionAndRotation(at,Quaternion.Euler(pitch,yaw,Mathf.Sin(stride)*.33f*pace));

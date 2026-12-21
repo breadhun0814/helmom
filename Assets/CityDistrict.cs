@@ -33,7 +33,7 @@ namespace Sightline
             {
                 site.InteriorRoot=new GameObject(site.Name+" 실내");
                 BuildParent=site.InteriorRoot.transform;
-                try { Interior(site);InteriorDetails.Trim(site.Inside.x); }
+                try { Interior(site);InteriorDetails.Trim(site.Inside.x);LocalInteriors.Suspend(BuildParent);Physics.SyncTransforms();FloorFinish.Shade(BuildParent); }
                 finally { BuildParent=null; }
             }
             site.InteriorRoot.SetActive(true);
@@ -45,6 +45,8 @@ namespace Sightline
 
         internal static void Build()
         {
+            foreach(int edge in new[]{-1,1})
+                Ground("단지 외곽 연결 도로",edge*40.75f,33.54f,29.52f,27.94f,-1.411f,stone);
             Ground("북쪽 생활권 차도",0,86.5f,111,78,-1.405f,new Color(.23f,.28f,.29f));
             Ground("상가 중앙 보행로",0,83.25f,12,72.5f,-1.37f,stone);
             foreach(float x in new[]{-27f,27f})
@@ -56,10 +58,10 @@ namespace Sightline
                 Apartment("102동",Point(-8.66f,27f,-1.4f),1),
                 Apartment("103동",Point(9.56f,39.25f,-1.4f),2),
                 Apartment("104동",Point(-9.28f,39.8f,-1.4f),3),
-                Exterior("은하마트",-37,54,18,14,4,0),
-                Exterior("새빛 사무실",37,52,18,14,5,1),
+                Exterior("은하마트",-37,52.55f,18,11.1f,4,0),
+                Exterior("새빛 사무실",37,51.125f,18,12.25f,5,1),
                 Exterior("동네 도서관",-38,80,17,15,6,2),
-                Exterior("은하 보건의원",38,78,17,14,7,2),
+                Exterior("은하 보건의원",38,77.075f,17,12.15f,7,2),
                 Exterior("동네 세탁소",-38,105,17,14,8,3),
                 Exterior("가람 문구창고",37,105,18,14,9,0),
                 Exterior("수학 학원 별관",13,70,12,12,10,4),
@@ -71,9 +73,9 @@ namespace Sightline
                 Make("동쪽 상가",Point(11.8f,1.27f,0),16,0),
                 Make("건너편 상가",Point(.22f,-15.44f,0),17,1),
                 Exterior("은하중학교",38f,34.4f,25f,9.8f,18,5),
-                Exterior("은하 제과점",-37f,66.4f,13f,6.4f,19,6),
-                Exterior("모퉁이 카페",37f,65.7f,13f,6.4f,20,7),
-                Exterior("늘봄약국",37f,91.95f,12f,7f,21,8)
+                Exterior("은하 제과점",-37f,65.275f,13f,4.15f,19,6),
+                Exterior("모퉁이 카페",37f,64.275f,13f,3.55f,20,7),
+                Exterior("늘봄약국",37f,90.75f,12f,4.6f,21,8)
             };
 
             Ground("남쪽 상가 앞 인도",0,-14.42f,27,3.48f,-.025f,stone);
@@ -81,6 +83,14 @@ namespace Sightline
             {
                 var room=Buildings[i];
                 if(room.FromHall) continue;
+                if(i==15||i==16){
+                    int side=i==15?1:-1;
+                    var jamb=room.Entrance+Vector3.left*(.21f*side);
+                    EntranceDetails.ApartmentDoor(room.Name,jamb,side);
+                    Box("측면 출입구 차양",jamb+Vector3.up*2.363f,new Vector3(.871f,.181f,2.21f),trim);
+                    continue;
+                }
+                if(i==17){EntranceDetails.Sliding("은하빌딩 현관",Point(.0f,-15.69f,0),1.61f,true);continue;}
                 EntranceDetails.Sliding(room.Name+" 출입문",room.Entrance+Point(0,.22f,0),1.43f);
                 Sign(room.Name,room.Entrance+Point(0,.13f,2.39f),.198f,Color.white,trim,2.28f);
             }
@@ -107,7 +117,8 @@ namespace Sightline
             Vehicle(-28.1f,44f,-1.4f,new Color(.32f,.36f,.38f));
             Vehicle(25.5f,65f,-1.4f,new Color(.46f,.45f,.42f));
             Vehicle(-26f,100f,-1.4f,new Color(.26f,.31f,.32f));
-            Sign("은하 생활로 후문",Point(0,118.65f,.54f),.32f,Color.white,trim,4.28f);
+            UrbanEdge.North();
+            Sign("은하 생활로 후문",Point(0,118.65f,1.362f),.32f,Color.white,trim,4.28f);
             Box("후문 철제 울타리",Point(-8.3f,120.5f,-.45f),Point(14,.22f,1.9f),trim,ObstacleLayer);
             Box("후문 철제 울타리",Point(8.3f,120.5f,-.45f),Point(14,.22f,1.9f),trim,ObstacleLayer);
         }
@@ -115,14 +126,15 @@ namespace Sightline
         static BuildingInfo Apartment(string label,Vector3 door,int index)
         {
             int side=door.x<0?1:-1;
-            var panel=Box(label+" 현관 틀",door+Point(-side*.21f,0,1.03f),Point(.12f,1.55f,2.06f),trim);
-            Surf(panel,5,1,1);
-            Box(label+" 현관 처마",door+Point(-side*.23f,0,2.14f),Point(1.02f,2.35f,.13f),trim);
+            var at=door+new Vector3(-side*.21f,0,0);
+            EntranceDetails.ApartmentDoor(label,at,side);
+            Box(label+" 현관 처마",door+Point(-side*.23f,0,2.39f),Point(1.38f,2.64f,.13f),trim);
             return Make(label,door,index,-1);
         }
 
         static BuildingInfo Exterior(string label,float x,float z,float w,float d,int index,int kind)
         {
+            var displays=new WindowDisplay();
             int floors=kind>=6?1:3;
             float storeys=floors*3.15f;
             float start=z-d*.5f;
@@ -135,25 +147,54 @@ namespace Sightline
                 foreach(int side in new[]{-1,1})
                 {
                     float facade=z+side*d*.50f;
-                    Box("콘크리트 층 경계",Point(x,facade,y+.13f),Point(w+.16f,.20f,.18f),stone);
+                    if(floor==0&&side<0){
+                        foreach(float flank in new[]{-1,1})Box("현관 좌우 기단",Point(x+flank*(w*.25f+.61f),facade,y+.13f),Point(w*.5f-1.11f,.20f,.18f),stone);
+                    }else Box("콘크리트 층 경계",Point(x,facade,y+.13f),Point(w+.16f,.20f,.18f),stone);
                     for(int bay=-2;bay<=2;bay++)
                     {
                         if(floor==0&&bay==0&&side<0) continue;
                         float px=x+bay*w*.181f;
+                        if(floor==0&&side<0&&index!=18){
+                            float clear=w*.14f;
+                            if(Mathf.Abs(px-x)-clear*.5f<1.66f)
+                                px=x+Mathf.Sign(px-x)*(1.66f+clear*.5f);
+                            displays.Pane(px,y,facade,clear,index,bay);
+                            continue;
+                        }
                         var glass=Box("금속창과 깊은 유리",Point(px,facade,y+1.63f),
                             Point(w*.14f,.16f,floor==0?1.87f:1.50f),new Color(.24f,.35f,.37f));
+                        WindowLight.Fit(glass);
                         Box("창틀 아래 빗물 턱",Point(px,facade+side*.08f,y+.79f),Point(w*.146f,.25f,.071f),trim);
                         Box("유리창 가운데 세로살",Point(px,facade+side*.088f,y+1.64f),Point(.055f,.037f,1.52f),stone);
                     }
                 }
             }
             Box("옥상 파라펫",Point(x,z,-1.4f+storeys),Point(w+.23f,d+.12f,.32f),trim);
+            displays.Finish();
             float front=start-.055f;
             var portal=Point(x,front-.47f,-1.4f);
             Box(label+" 석재 현관 차양",Point(x,front-.52f,1.00f),Point(4.89f,1.6f,.14f),trim);
-            Box(label+" 현관 바닥",Point(x,front-.57f,-1.383f),Point(4.37f,1.49f,.045f),stone);
+            var pad=Box(label+" 현관 바닥",Point(x,front-.57f,-1.383f),Point(4.37f,1.49f,.045f),stone);
+            StreetFinish.Wrap(pad,"concrete_tiles_02",1.859f);
+            var mat=Box("논슬립 바닥",Point(x,front-.552f,-1.349f),Point(2.25f,.902f,.015f),trim);
+            InteriorFinish.Apply(mat,2);
+            EntranceDetails.Recess(shell,x,2.22f,2.35f,2.02f);
+            EntranceDetails.Foyer(label,Point(x,front,-1.37f),2.22f);
             EntranceDetails.Sliding(label+" 입구",Point(x,front,-1.37f),2.22f);
-            Sign(label,Point(x,front-.37f,1.27f),.31f,Color.white,trim,4.7f);
+            var shopColor=index switch{
+                19=>new Color(.382f,.207f,.129f),20=>new Color(.148f,.224f,.189f),
+                21 or 7=>new Color(.033f,.341f,.257f),4=>new Color(.577f,.124f,.064f),
+                6 or 18=>new Color(.171f,.265f,.337f),8=>new Color(.174f,.321f,.411f),_=>trim};
+            float canopy=index==5?2.369f:index==4?1.703f:1.382f;
+            Sign(index==4?"주 출 입 구":label,Point(x,front-canopy,1.049f),.267f,Color.white,shopColor,4.729f);
+            foreach(int side in new[]{-1,1}){
+                Box("현관 간판 테두리",Point(x,front-canopy-.054f,1.049f+.212f*side),Point(4.728f,.009f,.013f),stone);
+                Box("간판 끝 마개",Point(x+side*2.362f,front-canopy+.068f,1.049f),Point(.031f,.234f,.445f),shopColor);
+                if(index==5)Box("사무실 안내판 브래킷",Point(x+side*1.842f,front-canopy+.099f,1.289f),Point(.064f,.216f,.515f),trim);
+            }
+            CityArchitecture.Front(x,front,w,kind,index);
+            AlleyPaving.Run(x,front,w,index);
+            UrbanEdge.Flanks(x,z,w,d,floors,kind,index);
             return Make(label,portal,index,kind);
         }
 
@@ -193,21 +234,29 @@ namespace Sightline
                     var light=new GameObject(info.Name+" 실내 조명").AddComponent<Light>();
                     light.transform.SetParent(BuildParent,true);
                     light.type=LightType.Point;
-                    light.transform.position=Point(x-1.9f,z,y+2.61f);
-                    light.range=8.1f; light.intensity=.95f; light.color=new Color(1,.96f,.88f);
+                    light.transform.position=Point(x-1.9f,z,y+2.31f);
+                    light.range=8.1f; light.intensity=.68f; light.color=new Color(1,.96f,.88f);
                 }
-                Sign((floor+1)+"층  ·  "+info.Name,Point(x-2.8f,7.33f,y+2.13f),.24f,Color.white,trim,4.9f);
+                if(info.Kind<4&&info.Kind!=1&&info.SiteIndex!=7)Sign((floor+1)+"층  ·  "+info.Name,Point(x-2.8f,7.33f,y+2.13f),.24f,Color.white,trim,4.9f);
                 InteriorFitout(info,x,y,floor);
+                NeighborhoodFit.Dress(info);
                 if(info.Kind==1||info.Market)InteriorFinish.Ceiling(x,y);
             }
             Slab(x,0,w,d,levels*2.95f+.01f,ObstacleLayer);
             EntranceDetails.Sliding(info.Name+" 안쪽 출입문",Point(x,-7.47f),2.40f,true);
             Slab(x,-8.12f,2.54f,1.58f,0,porcelain:info.Market);
-            Box("현관 바람막이 외벽",Point(x,-8.87f,1.12f),Point(2.53f,.14f,2.23f),trim,ObstacleLayer);
+            var bulkhead=Box("현관 바람막이 외벽",Point(x,-8.87f,1.12f),Point(2.53f,.14f,2.23f),trim,ObstacleLayer);
+            bulkhead.GetComponent<Renderer>().enabled=false;
+            Box("전실 천장",Point(x,-8.16f,2.273f),Point(2.61f,1.54f,.141f),paper);
+            Vector3 outward=info.SiteIndex switch {
+                0 or 2 or 16 => Vector3.left, 1 or 3 or 15 => Vector3.right, 17 => Vector3.forward, _ => Vector3.back
+            };
+            StreetView.Exit(Point(x,-8.78f),info.Entrance+.17f*outward,outward,2.483f,2.24f);
             foreach(int side in new[]{-1,1})
                 Box("현관 바람막이 측벽",Point(x+side*1.27f,-8.19f,1.12f),
                     Point(.12f,1.36f,2.23f),paper,ObstacleLayer);
             Sign("나가는 곳",Point(x,-7.36f,2.49f),.22f,Color.white,trim,1.81f,true);
+            LobbyFinish.Add(info);
             if(info.Kind>=0)
                 info.Staff=Person(info.Kind%2==0?"건물 직원":"시설 직원",Point(x-3.15f,4.42f),
                     info.Kind%2==0?new Color(.26f,.32f,.39f):new Color(.31f,.31f,.28f),info.SiteIndex);
@@ -254,8 +303,10 @@ namespace Sightline
             if(info.Kind==5){NeighborhoodBlocks.SchoolFloor(x,y,floor);return;}
             if(info.Kind==1){NeighborhoodBlocks.OfficeFloor(x,y,floor);return;}
             if(info.Kind>=6){NeighborhoodBlocks.SmallShop(x,y,floor,info.Kind);return;}
-            if(info.Kind==-1) ApartmentUnits(x,y);
-            else Specials(info,x,y);
+            if(info.Kind==-1){ Residential.SuiteWing(x,info.SiteIndex);return; }
+            if(info.Kind==4){LocalInteriors.Academy(x);return;}
+            if(info.SiteIndex==7){LocalInteriors.Clinic(x);return;}
+            Specials(info,x,y);
             for(int i=0;i<3;i++)
             {
                 float z=-3.45f+i*3.38f;
@@ -287,44 +338,10 @@ namespace Sightline
                 Box("모니터",Point(x,z+.29f,y+1.05f),Point(.55f,.096f,.35f),trim);
         }
 
-        static void ApartmentUnits(float x,float y)
-        {
-            foreach(float z in new[]{-5.85f,-1.8f,2.25f,6.25f})
-            {
-                Surf(Box("세대와 복도 사이 벽",Point(x-4.23f,z,y+1.43f),Point(.18f,2.68f,2.86f),paper,ObstacleLayer),3,2,1);
-                Box("세대 사이 칸막이",Point(x-6.07f,z+1.34f,y+1.45f),Point(3.67f,.13f,2.90f),paper,ObstacleLayer);
-            }
-            for(int i=0;i<3;i++)
-            {
-                float z=-3.8f+i*4.05f;
-                var leaf=Box("열린 세대문",Point(x-4.69f,z-.57f,y+1.01f),Point(.86f,.09f,2.01f),walnut);
-                Surf(leaf,5,1,1);
-                Box("세대문 손잡이",Point(x-4.98f,z-.65f,y+1.01f),Point(.12f,.061f,.062f),trim);
-                Box("침대 기단",Point(x-6.72f,z+.78f,y+.24f),Point(1.31f,1.78f,.47f),walnut,ObstacleLayer);
-                Box("침대 매트리스",Point(x-6.72f,z+.77f,y+.50f),Point(1.27f,1.76f,.15f),paper);
-                Box("이불",Point(x-6.72f,z+.49f,y+.60f),Point(1.23f,1.14f,.065f),new Color(.39f,.52f,.48f));
-                Shape("베개",PrimitiveType.Sphere,Point(x-6.72f,z+1.39f,y+.615f),new Vector3(.54f,.113f,.35f),Color.white);
-                Box("낮은 신발장",Point(x-5.42f,z-1.04f,y+.37f),Point(.37f,.72f,.74f),walnut);
-            }
-        }
 
         static void Specials(BuildingInfo info,float x,float y)
         {
-            if(info.Name.Contains("의원"))
-            {
-                Box("진료대",Point(x-6.13f,3.9f,y+.75f),Point(.78f,1.86f,.15f),new Color(.52f,.68f,.66f));
-                DetailModels.ChairLegs(x-6.13f,3.9f,y,.69f,.30f,.67f);
-                Box("진료실 가림막",Point(x-7.15f,1.7f,y+1.02f),Point(.055f,1.5f,2f),paper);
-                Sign("접수 · 대기",Point(x-2.43f,6.94f,y+2.23f),.21f,Color.white,trim,2.22f);
-                for(int chair=0;chair<3;chair++)
-                {
-                    float px=x-2.79f+chair*.64f;
-                    Box("의원 대기실 의자",Point(px,5.73f,y+.43f),Point(.57f,.46f,.080f),trim);
-                    Box("의원 대기실 의자 등받이",Point(px,5.92f,y+.70f),Point(.54f,.065f,.45f),trim);
-                    DetailModels.ChairLegs(px,5.73f,y,.39f,.20f,.15f);
-                }
-            }
-            else if(info.Name.Contains("세탁"))
+            if(info.Name.Contains("세탁"))
             {
                 for(int k=0;k<3;k++)
                 {
@@ -345,71 +362,62 @@ namespace Sightline
                     NeighborhoodBlocks.Bookcase(x-6.23f,1.48f+i*3.15f,y);
                 }
             }
-            else if(info.Kind==4)
-            {
-                var board=Box("별관 칠판",Point(x-4f,7.25f,y+1.67f),Point(5.0f,.11f,1.48f),
-                    new Color(.17f,.30f,.24f));
-                if(PhotoArt.Academy[4]!=null)
-                    board.GetComponent<MeshRenderer>().sharedMaterial=TexturedMaterial(PhotoArt.Academy[4],Color.white);
-            }
         }
 
 
         static void Park()
         {
             Ground("북쪽 공원 산책 바닥",0,95.3f,39,34,-1.36f,stone);
-            for(int i=0;i<9;i++)
-            {
-                float z=82.1f+i*3.3f;
-                Tree(-10.1f,z,-1.36f,4.7f); Tree(11.6f,z+.73f,-1.36f,5.0f);
+            void Patch(string title,float x,float z,float w,float d,float height,string surface,float meters){
+                var slab=Box(title,Point(x,z,height-.037f),Point(w,d,.074f),stone,9);
+                StreetFinish.Wrap(slab,surface,meters);
             }
-            Sign("은하 근린공원",Point(0,79f,.70f),.27f,Color.white,trim,4.14f);
-            for(int i=0;i<4;i++)
-            {
-                float x=-7+i*4.7f;
-                Box("공원 평상",Point(x,95.9f,-.91f),Point(2.70f,1.43f,.113f),walnut,ObstacleLayer);
-                DetailModels.ChairLegs(x,95.9f,-1.36f,.39f,1.03f,.52f);
+            void Gate(string label,float x,float z,float w){
+                Sign(label,Point(x,z,1.30f),.246f,Color.white,trim,w);
+                for(int s=-1;s<=1;s+=2){
+                    float px=x+s*(w*.5f-.127f);
+                    var column=Box("공원 원목 문설주",Point(px,z+.088f,.006f),Point(.17f,.18f,2.727f),walnut,ObstacleLayer);
+                    StoryMaterials.Apply(column,1);
+                    Box("기둥 받침",Point(px,z+.088f,-1.19f),Point(.272f,.268f,.333f),stone,ObstacleLayer);
+                }
+                var beam=Box("공원 대문 머리판",Point(x,z+.024f,1.58f),Point(w+.177f,.362f,.122f),walnut);
+                StoryMaterials.Apply(beam,1);
             }
-            var trail=Box("공원 운동장 탄성포장",Point(4.4f,102f,-1.331f),Point(11.8f,9.9f,.034f),
-                new Color(.51f,.32f,.23f),9);
+            Gate("은하 근린공원",0,79,4.257f);Gate("북쪽 어린이 놀이터",4.4f,96.4f,4.26f);
+            Patch("산책로 석재",0,95.3f,3.727f,33.96f,-1.337f,"concrete_tiles_02",2.22f);
+            foreach(int side in new[]{-1,1}){
+                float tx=side<0?-10.1f:11.6f;
+                for(int j=0;j<9;j++){
+                    float z=82.1f+j*3.3f+(side>0?.73f:0);
+                    Tree(tx,z,-1.358f,4.34f+.382f*(j%4));
+                    if(j%3==0){
+                        SceneProps.Put("slatted-park-bench",Point(tx+side*1.85f,z,-1.332f),.891f,side*90,true);
+                        StreetTree.Hedge(new Vector3(tx,-1.049f,z+1.27f),new Vector3(1.14f,.565f,1.34f));
+                    }
+                }
+                Patch("가로수 녹지",tx,94.398f,2.24f,29.599f,-1.339f,"grass_path_2",2.47f);
+                Patch("잔디 쉼터",side*5.182f,87.691f,6.022f,12.88f,-1.337f,"grass_path_2",3.31f);
+                Patch("바깥 순환로",tx+side*2.7f,94.4f,3.059f,30.5f,-1.337f,"herringbone_pavement_02",2.867f);
+                for(int i=0;i<2;i++){
+                    float x=side*(4.238f+1.98f*i),z=84.285f+i*6.347f;
+                    SceneProps.Put("wooden-picnic-table",Point(x,z,-1.324f),.795f,side*(i==0?0:36),true);
+                    SceneProps.Put("instant-noodle-cup",Point(x,z,-.524f),.122f,19*i);
+                }
+            }
+            var trail=Box("공원 운동장 탄성포장",Point(4.4f,102f,-1.331f),Point(11.8f,9.9f,.034f),new Color(.51f,.32f,.23f),9);
             var tile=PhotoArt.Estate[5];
-            if(tile!=null)
-            {
-                var mat=TexturedMaterial(tile,Color.white);
-                mat.mainTextureScale=new Vector2(5.2f,4.1f);
+            if(tile!=null){
+                var mat=TexturedMaterial(tile,Color.white);mat.mainTextureScale=new Vector2(5.2f,4.1f);
                 trail.GetComponent<MeshRenderer>().sharedMaterial=mat;
             }
-            Sign("북쪽 어린이 놀이터",Point(4.4f,96.4f,.69f),.24f,Color.white,trim,4.2f);
-            ClimbingArea(6.15f,103.5f);
-            ClimbingArea(-4.5f,100.45f);
+            Patch("놀이마당 서쪽 잔디",-5.315f,102f,6.012f,11.21f,-1.33f,"grass_path_2",3.228f);
+            SceneProps.Put("playground-climbing-dome",Point(6.15f,102.78f,-1.31f),2.311f,24,true);
+            SceneProps.Put("playground-monkey-bars",Point(-4.5f,100.45f,-1.324f),2.15f,-15,true);
+            SceneProps.Put("playground-slide",Point(-5.7f,105.17f,-1.324f),2.316f,90,true);
+            SceneProps.Put("slatted-park-bench",Point(8.84f,99.27f,-1.309f),.871f,-90,true);
             PlaygroundEquipment.Rider(3.05f,104.1f,-1.31f);
             HideSet("북쪽 놀이터 장난감 보관실",10.8f,107.3f,-1);
             HideSet("운동장 옆 수거함",-10.6f,104.8f,1);
-        }
-
-        static void ClimbingArea(float x,float z)
-        {
-            float y=-1.34f;
-            var metal=new Color(.27f,.40f,.37f);
-            for(int i=0;i<4;i++)
-            {
-                float px=x+(i%2)*2.35f, pz=z+(i/2)*2.0f;
-                DetailModels.Tube("정글짐 기초 기둥",Point(px,pz,y),Point(px,pz,y+2.21f),.089f,metal,false);
-                Shape("정글짐 바닥 앵커",PrimitiveType.Cylinder,Point(px,pz,y+.024f),
-                    new Vector3(.24f,.021f,.24f),stone);
-                Shape("정글짐 기둥 둥근 마개",PrimitiveType.Sphere,Point(px,pz,y+2.211f),
-                    new Vector3(.092f,.044f,.092f),metal);
-            }
-            foreach(int i in new[]{0,1,2,3,4})
-            {
-                float row=z+i*.5f;
-                DetailModels.Tube("정글짐 매달리기 봉",Point(x,row,y+2.19f),Point(x+2.35f,row,y+2.19f),
-                    .048f,metal,false);
-                float step=y+.36f+i*.34f;
-                DetailModels.Tube("정글짐 올라가는 봉",Point(x,z,step),Point(x+2.35f,z,step),.048f,metal,false);
-            }
-            DetailModels.Tube("정글짐 상단 좌측 레일",Point(x,z,y+2.20f),Point(x,z+2f,y+2.20f),.066f,metal,false);
-            DetailModels.Tube("정글짐 상단 우측 레일",Point(x+2.35f,z,y+2.20f),Point(x+2.35f,z+2f,y+2.20f),.066f,metal,false);
         }
 
         static void HideSet(string name,float x,float z,int open)

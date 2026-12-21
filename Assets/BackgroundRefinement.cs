@@ -1,56 +1,112 @@
 using UnityEngine;
 using static Sightline.District;
 namespace Sightline {
-internal static class BackgroundRefinement {
+internal static partial class BackgroundRefinement {
+ static readonly Color chalk=new Color(.882f,.859f,.797f),iron=new Color(.207f,.217f,.22f),mid=new Color(.484f,.495f,.46f),teal=new Color(.169f,.274f,.249f);
+ static Vector3 H(float x,float y,float z)=>new Vector3(1250+x,y,z);
+ static Transform Panel(string n,Vector3 pos,Vector3 size,Color c,int layer=0){
+    var p=Box(n,pos,size,c,layer);
+    InteriorFinish.Round(p,.014f);return p;
+ }
+ static Transform Oak(string n,Vector3 pos,Vector3 size,int layer=0){
+    var p=Panel(n,pos,size,chalk,layer);StreetFinish.Veneer(p,"white_maple_veneer",1.39f);return p;
+ }
+ static void Bulb(Vector3 pos,float radius,float intensity,Color colour,bool shadows=false){
+    var t=new GameObject("주거 조명").AddComponent<Light>();
+    t.transform.SetParent(BuildParent,true);t.transform.position=pos;
+    t.type=LightType.Point;t.range=radius;t.color=colour;t.intensity=intensity;
+    if(shadows){t.shadows=LightShadows.Soft;t.shadowStrength=.64f;t.shadowBias=.017f;t.shadowNormalBias=.06f;t.renderMode=LightRenderMode.ForcePixel;}
+ }
+ static void Fixture(float x,float z,float w,float d,bool lit){
+    Panel("방등 몰딩",H(x,3.131f,z),new Vector3(w+.044f,.08f,d+.044f),mid);
+    var shade=Panel("방등 확산판",H(x,3.084f,z),new Vector3(w,.045f,d),chalk);
+    var mat=TexturedMaterial(null,chalk);
+    mat.EnableKeyword("_EMISSION");mat.SetColor("_EmissionColor",chalk*(lit?.62f:.105f));shade.GetComponent<Renderer>().sharedMaterial=mat;
+    if(lit)Bulb(H(x,2.88f,z),6.1f,.84f,new Color(1,.861f,.705f),true);
+ }
  internal static void Home(){
-  Color enamel=new Color(.82f,.83f,.79f),metal=new Color(.22f,.25f,.24f);
-  foreach(var renderer in BuildParent.GetComponentsInChildren<MeshRenderer>())if(renderer.name=="냉장고"){var mat=TexturedMaterial(null,enamel);mat.SetFloat("_Glossiness",.42f);renderer.sharedMaterial=mat;}
-  foreach(float x in new[]{1246.1f}){
-   Box("냉장실 냉동실 분리선",new Vector3(x,1.39f,3.432f),new Vector3(1.06f,.016f,.012f),metal);
-   foreach(float y in new[]{.98f,1.59f})Box("냉장고 세로 손잡이",new Vector3(x+.4f,y,3.4f),new Vector3(.04f,.29f,.045f),metal);
-  }
-  for(int i=0;i<5;i++){
-   float x=1247.06f+i*.51f;StoryMaterials.Apply(Box("주방 수납장 문짝",new Vector3(x,.46f,4.084f),new Vector3(.49f,.77f,.026f),enamel),0);
-   DetailModels.Tube("주방 손잡이",new Vector3(x-.12f,.7f,4.05f),new Vector3(x+.12f,.7f,4.05f),.014f,metal);
-  }
-  var fabric=new Material(StoryMaterials.Surface(3));fabric.SetColor("_Color",new Color(.43f,.47f,.44f));fabric.SetFloat("_Scale",2.8f);
-  Transform Cushion(string n,Vector3 p,Vector3 size){var t=Box(n,p,size,enamel);InteriorFinish.Apply(t,2);InteriorFinish.Round(t,.08f);return t;}
-  Cushion("거실 패브릭 소파 하부",new Vector3(1248,.26f,-4.18f),new Vector3(2.3f,.32f,.85f));
-  foreach(float x in new[]{1247.27f,1248f,1248.73f})Cushion("소파 등받이 쿠션",new Vector3(x,.77f,-4.48f),new Vector3(.7f,.59f,.21f)).rotation=Quaternion.Euler(-7,0,0);
-  foreach(float x in new[]{1247.27f,1248f,1248.73f})Cushion("소파 좌방석",new Vector3(x,.47f,-4.15f),new Vector3(.7f,.14f,.68f));
-  foreach(float x in new[]{1246.85f,1249.15f})Cushion("소파 팔걸이",new Vector3(x,.55f,-4.18f),new Vector3(.15f,.5f,.88f));
-  Cushion("침대 베개",new Vector3(1253,.74f,-4.13f),new Vector3(.7f,.16f,.4f));
-  var pillow=Cushion("소파 장식 쿠션",new Vector3(1247.12f,.72f,-4.12f),new Vector3(.36f,.34f,.14f));pillow.rotation=Quaternion.Euler(-12,0,-13);
-  InteriorFinish.Furniture("거실 러그",new Vector3(1248,.009f,-3.22f),new Vector3(2.85f,.018f,1.65f),2);
-  StoryMaterials.Apply(Box("거실 액자 프레임",new Vector3(1248,1.78f,-4.86f),new Vector3(1.15f,.73f,.035f),metal),1);
-  Box("거실 액자 매트",new Vector3(1248,1.78f,-4.832f),new Vector3(1.05f,.63f,.016f),enamel);
-  Box("액자 속 추상화",new Vector3(1248,1.78f,-4.819f),new Vector3(.73f,.4f,.007f),new Color(.37f,.43f,.36f));
-  var lampTable=Box("소파 옆 협탁",new Vector3(1246.22f,.34f,-4.05f),new Vector3(.48f,.68f,.48f),enamel);StoryMaterials.Apply(lampTable,1);InteriorFinish.Round(lampTable,.025f);
-  Shape("협탁 스탠드 받침",PrimitiveType.Cylinder,new Vector3(1246.22f,.7f,-4.05f),new Vector3(.21f,.015f,.21f),metal);
-  DetailModels.Tube("협탁 스탠드 기둥",new Vector3(1246.22f,.72f,-4.05f),new Vector3(1246.22f,1.05f,-4.05f),.025f,metal);
-  var shade=Shape("패브릭 스탠드 갓",PrimitiveType.Cylinder,new Vector3(1246.22f,1.12f,-4.05f),new Vector3(.28f,.15f,.28f),enamel);InteriorFinish.Apply(shade,2);
-  foreach(float x in new[]{1246f,1252f}){
-   Box("벽 콘센트 커버",new Vector3(x,.28f,4.84f),new Vector3(.11f,.15f,.02f),enamel);
-   foreach(float dx in new[]{-.02f,.02f})Box("콘센트 구멍",new Vector3(x+dx,.28f,4.826f),new Vector3(.009f,.025f,.003f),metal);
-  }
-  for(int i=0;i<4;i++){
-   float x=1247.1f+i*.58f;InteriorFinish.Furniture("주방 상부 수납장",new Vector3(x,1.95f,4.65f),new Vector3(.56f,.75f,.42f),3);
-   Box("주방 상부장 손잡이",new Vector3(x,1.64f,4.41f),new Vector3(.2f,.014f,.025f),metal);
-  }
-  for(int i=0;i<9;i++){
-   float x=1247.03f+i*.26f;Box("주방 벽 타일 줄눈",new Vector3(x,1.23f,4.88f),new Vector3(.005f,.58f,.008f),enamel);
-  }
-  var basin=Box("싱크볼 안쪽",new Vector3(1248.6f,.955f,4.4f),new Vector3(.45f,.012f,.35f),metal);InteriorFinish.Round(basin,.025f);
-  foreach(float side in new[]{-1f,1f})for(int fold=0;fold<5;fold++){
-   float x=1252+side*1.05f+(fold-2)*.045f;var curtain=Shape("거실 커튼 주름",PrimitiveType.Cylinder,new Vector3(x,1.8f,4.74f),new Vector3(.075f,.92f,.075f),enamel);InteriorFinish.Apply(curtain,2);
-  }
-  DetailModels.Tube("커튼 봉",new Vector3(1250.65f,2.76f,4.74f),new Vector3(1253.35f,2.76f,4.74f),.023f,metal);
-  foreach(var renderer in BuildParent.GetComponentsInChildren<MeshRenderer>()){
-   if(renderer.name.Contains("소파")||renderer.name=="침대 베개")continue;
-   if(renderer.name=="의자 좌판"||renderer.name=="의자 등받이"){InteriorFinish.Apply(renderer.transform,2);InteriorFinish.Round(renderer.transform,.025f);}
-   if(renderer.name.Contains("벽")&&!renderer.name.Contains("콘센트")&&!renderer.name.Contains("타일"))InteriorFinish.Apply(renderer.transform,3);
-  }
-  InteriorFinish.Lighting(1250,0,0,11,10,true);
+    foreach(var mesh in BuildParent.GetComponentsInChildren<MeshRenderer>()){
+        if(mesh.name.StartsWith("실내 측벽")||mesh.name.StartsWith("거실 창 주변")||mesh.name=="실내 앞뒤 벽")
+            StreetFinish.Wrap(mesh.transform,"beige_wall_001",2.72f);
+    }
+    Fixture(-2.03f,-2.54f,1.38f,.638f,true);
+    Fixture(-2.04f,3.48f,1.31f,.294f,true);
+    Fixture(3.44f,-2.08f,.72f,.72f,false);
+    Fixture(2.44f,2.386f,1.11f,.457f,false);
+    Bulb(H(2.072f,2.28f,3.89f),5.6f,.68f,new Color(.69f,.793f,1));
+    for(int s=-1;s<=1;s+=2){
+        Panel("천장 몰딩",H(5.382f*s,3.126f,0),new Vector3(.086f,.082f,9.89f),chalk);
+        Panel("천장 몰딩",H(0,3.126f,4.88f*s),new Vector3(10.79f,.082f,.085f),chalk);
+    }
+    Kitchen();
+    Living();
+    Bedroom();
+    Lookout();
+    HomeTrim();
+ }
+ static void Kitchen(){
+    SceneProps.Put("white-top-freezer-refrigerator",H(-3.952f,.002f,3.935f),1.975f,180,true);
+    SceneProps.Put("kitchen-gas-stove",H(-.41f,0,4.469f),.96f,180,true);
+    SceneProps.Put("stainless-steel-kitchen-sink",H(-1.427f,.757f,4.471f),.611f,180);
+    SceneProps.Put("toaster-oven",H(-2.915f,.939f,4.467f),.406f,180);
+    SceneProps.Put("electric-coffee-grinder",H(-2.32f,.939f,4.518f),.335f,161);
+    Panel("주방 걸레받이",H(-2.104f,.059f,4.537f),new Vector3(2.43f,.118f,.642f),iron);
+    Panel("주방 하부장",H(-2.104f,.429f,4.502f),new Vector3(2.493f,.657f,.748f),teal,8);
+    // Leave the bowl open through the stone and the top of the base cabinet.
+    Panel("조리대 좌측",H(-2.612f,.907f,4.48f),new Vector3(1.537f,.063f,.822f),chalk);
+    Panel("조리대 우측",H(-1.035f,.907f,4.48f),new Vector3(.415f,.063f,.822f),chalk);
+    foreach(float z in new[]{4.163f,4.798f})Panel("싱크볼 둘레",H(-1.543f,.907f,z),new Vector3(.607f,.063f,.19f),chalk);
+    for(int i=0;i<5;i++){
+        float x=-3.103f+i*.498f;
+        var front=Panel("수납 가구 무광 도어",H(x,.497f,4.108f),new Vector3(.489f,.78f,.034f),teal);
+        DetailModels.Tube("황동 손잡이",H(x-.113f,.803f,4.069f),H(x+.113f,.803f,4.069f),.017f,mid);
+        Panel("상부장 몸체",H(x,2.075f,4.729f),new Vector3(.495f,.865f,.374f),mid);
+        Oak("상부장 무늬목",H(x,2.075f,4.514f),new Vector3(.49f,.86f,.044f));
+        Panel("상부장 손잡이",H(x,1.709f,4.477f),new Vector3(.227f,.015f,.042f),iron);
+    }
+    Panel("타일 줄눈",H(-1.725f,1.298f,4.898f),new Vector3(3.321f,.842f,.018f),mid);
+    for(int row=0;row<4;row++)for(int col=0;col<11;col++)
+        Panel("주방 벽타일",H(-3.233f+col*.299f,1.026f+row*.177f,4.879f),new Vector3(.296f,.173f,.021f),chalk);
+    Box("간접 조명 바",H(-2.098f,1.636f,4.604f),new Vector3(2.244f,.02f,.044f),Color.white);
+    Bulb(H(-2.14f,1.509f,4.282f),2.22f,.527f,new Color(1,.798f,.546f));
+    Panel("스테인리스 레인지후드",H(-.404f,1.886f,4.631f),new Vector3(.79f,.103f,.548f),iron);
+    Panel("레인지후드 배기",H(-.405f,2.515f,4.733f),new Vector3(.362f,1.278f,.329f),mid);
+    SceneProps.Put("oak-dining-table",H(-2,.002f,1.441f),.765f,0,true);
+    foreach(float x in new[]{-2.412f,-1.579f}){
+        SceneProps.Put("wooden-dining-chair",H(x,0,.69f),.898f,x<-2?-8:4,true);
+        SceneProps.Put("wooden-dining-chair",H(x,0,2.13f),.898f,180,true);
+    }
+    SceneProps.Put("potted-pilea-plant",H(-1.48f,.768f,1.665f),.282f,19);
+    SceneProps.Put("crusty-bread-loaf",H(-2.492f,.782f,1.308f),.089f,27);
+    Shape("빵 접시",PrimitiveType.Cylinder,H(-2.486f,.776f,1.308f),new Vector3(.325f,.008f,.292f),chalk);
+    DetailModels.Tube("펜던트 조명 전선",H(-2,3.17f,1.44f),H(-2,2.095f,1.44f),.009f,iron);
+    var dome=Shape("유백색 식탁등",PrimitiveType.Sphere,H(-2,2.035f,1.44f),new Vector3(.381f,.326f,.381f),chalk);
+    var m=TexturedMaterial(null,chalk);m.EnableKeyword("_EMISSION");m.SetColor("_EmissionColor",new Color(.62f,.478f,.32f));dome.GetComponent<Renderer>().sharedMaterial=m;
+    Bulb(H(-2,1.799f,1.44f),2.542f,.636f,new Color(1,.78f,.524f));
+ }
+ static void Living(){
+    InteriorFinish.Furniture("직조 러그",H(-2,.013f,-3.126f),new Vector3(3.12f,.026f,1.818f),2);
+    SceneProps.Put("modern-gray-sofa",H(-2,0,-4.218f),.976f,0,true);
+    SceneProps.Put("tv-stand-cabinet",H(-2,.004f,-.48f),.587f,180,true);
+    SceneProps.Put("flat-screen-tv",H(-2,.597f,-.48f),.946f,0);
+    SceneProps.Put("potted-pilea-plant",H(-3.772f,0,-.625f),1.067f,42);
+    Oak("소파 옆 협탁",H(-3.733f,.288f,-4.027f),new Vector3(.615f,.572f,.564f),8);
+    SceneProps.Put("bedside-table-lamp",H(-3.736f,.575f,-4.024f),.531f);
+    Bulb(H(-3.72f,1.031f,-3.967f),2.119f,.58f,new Color(1,.729f,.461f));
+    Oak("거실 탁자",H(-2,.487f,-2.973f),new Vector3(1.274f,.058f,.581f),8);
+    foreach(float x in new[]{-2.54f,-1.46f})foreach(float z in new[]{-3.191f,-2.759f})
+        Oak("탁자 다리",H(x,.242f,z),new Vector3(.066f,.432f,.061f));
+    Panel("충전 중인 휴대폰",H(-2,.526f,-2.963f),new Vector3(.088f,.018f,.17f),iron);
+    Panel("잠금 화면",H(-2,.537f,-2.963f),new Vector3(.081f,.004f,.159f),new Color(.044f,.101f,.119f));
+    DetailModels.Tube("충전선",H(-2,.527f,-3.048f),H(-1.95f,.527f,-3.288f),.005f,chalk,false);
+    DetailModels.Tube("충전선",H(-1.95f,.527f,-3.288f),H(-1.85f,.051f,-3.357f),.005f,chalk,false);
+    SceneProps.Put("stack-of-books",H(-2.396f,.519f,-2.991f),.215f,11);
+    SceneProps.Put("wall-air-conditioner",H(-2,2.519f,-4.686f),.404f);
+    SceneProps.Put("wooden-shoe-cabinet",H(-5.073f,.002f,-1.651f),.983f,90,true);
+    SceneProps.Put("potted-pilea-plant",H(-5.063f,.99f,-2.103f),.377f,55);
+    Panel("현관 방화문",H(-5.39f,1.098f,-.061f),new Vector3(.066f,2.183f,1.101f),teal);
+    Panel("전자 도어록",H(-5.332f,1.079f,.336f),new Vector3(.074f,.315f,.1f),iron);
+    Panel("현관 손잡이",H(-5.26f,1.021f,.263f),new Vector3(.059f,.043f,.181f),mid);
  }
 }
 }

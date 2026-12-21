@@ -54,7 +54,7 @@ namespace Sightline
         readonly Text stairs;
         readonly Text car;
         readonly Dictionary<District.Cover,Text> hides = new Dictionary<District.Cover,Text>();
-        float phoneUntil;
+        float phoneRemaining;
         float phoneMotion;
         Color edgeColor = Color.clear;
 
@@ -73,12 +73,12 @@ namespace Sightline
             var left = new Vector2(0,1);
             var middle = new Vector2(.5f,1);
             var bottom = new Vector2(.5f,0);
-            area = Label(root,"장소와 시각","3강의실  ·  오후 4:24",left,new Vector2(127,-34),
-                new Vector2(207,23),15,pale,TextAnchor.MiddleLeft);
+            area = Label(root,"장소와 시각","3강의실  ·  오후 4:24",left,new Vector2(223,-34),
+                new Vector2(399,23),15,pale,TextAnchor.MiddleLeft);
             Label(root,"제목","헬맘",left,new Vector2(127,-63),
                 new Vector2(207,34),29,paper,TextAnchor.MiddleLeft,true);
-            goal = Label(root,"목표","문방구에서 민재 만나기",left,new Vector2(177,-103),
-                new Vector2(307,26),17,paper,TextAnchor.MiddleLeft);
+            goal = Label(root,"목표","문방구에서 민재 만나기",left,new Vector2(223,-103),
+                new Vector2(399,26),17,paper,TextAnchor.MiddleLeft);
 
             var attentionBand = Plate(root,"감시 상태",middle,new Vector2(0,-42),new Vector2(350,42),panel);
             keyPanel=Plate(root,"탈출 열쇠",new Vector2(1,1),new Vector2(-153,-51),new Vector2(260,72),panel);
@@ -100,16 +100,16 @@ namespace Sightline
             controls = Label(root,"조작","WASD 이동    마우스 시점    Shift 달리기    Space 점프    Esc 설정",bottom,
                 new Vector2(0,25),new Vector2(749,23),14,pale);
 
-            var hidePlate=Plate(root,"은신 중 상태",new Vector2(0,0),new Vector2(171,133),
-                new Vector2(294,86),new Color(.035f,.087f,.071f,.91f));
+            var hidePlate=Plate(root,"은신 중 상태",new Vector2(0,0),new Vector2(113,139),
+                new Vector2(194,108),new Color(.035f,.087f,.071f,.91f));
             hideCard=hidePlate.gameObject.AddComponent<CanvasGroup>();
             hideCard.alpha=0;
             Plate(hidePlate,"은신 상태 표시선",new Vector2(0,.5f),new Vector2(3,0),
                 new Vector2(3,77),green);
             hideLocation=Label(hidePlate,"은신처 이름","",new Vector2(.5f,.5f),new Vector2(0,16),
-                new Vector2(259,27),17,green,TextAnchor.MiddleLeft,true);
+                new Vector2(180,31),17,green,TextAnchor.MiddleLeft,true);
             hideAudio=Label(hidePlate,"은신 중 소리","",new Vector2(.5f,.5f),new Vector2(0,-15),
-                new Vector2(259,33),14,pale,TextAnchor.MiddleLeft);
+                new Vector2(180,53),14,pale,TextAnchor.MiddleLeft);
 
             phone = Plate(root,"도윤의 휴대폰",new Vector2(1,0),new Vector2(-132,-116),
                 new Vector2(195,207),new Color(.066f,.071f,.074f));
@@ -166,7 +166,7 @@ namespace Sightline
         {
             sender.text = from;
             message.text = text;
-            phoneUntil = Time.unscaledTime + 6.2f;
+            phoneRemaining = 6.2f;
         }
 
         internal void UpdateHud(string objective,string action,Threat current,string line,float pitch,float speed,float stride,float dt)
@@ -192,12 +192,13 @@ namespace Sightline
             edgeColor = Color.Lerp(edgeColor,edgeTarget,1-Mathf.Exp(-7*dt));
             edge.color = edgeColor;
 
-            bool raised = Input.GetKey(KeyCode.Tab) || current!=Threat.Hidden && Time.unscaledTime<phoneUntil;
+            bool raised = Input.GetKey(KeyCode.Tab) || current!=Threat.Hidden && phoneRemaining>0;
+            phoneRemaining=Mathf.Max(0,phoneRemaining-dt);
             phoneMotion = Mathf.MoveTowards(phoneMotion,raised ? 1f : 0f,dt*4.5f);
             float outAmount = Mathf.SmoothStep(0,1,phoneMotion);
             phoneGroup.alpha = outAmount;
-            phone.anchoredPosition = new Vector2(-122 + Mathf.Sin(stride)*speed*.9f,
-                Mathf.Lerp(-108,173,outAmount)+Mathf.Cos(stride*2)*speed*.55f);
+            phone.anchoredPosition = new Vector2(-116 + Mathf.Sin(stride)*speed*.9f,
+                Mathf.Lerp(177,189,outAmount)+Mathf.Cos(stride*2)*speed*.55f);
             phone.localRotation = Quaternion.Euler(0,0,Mathf.Sin(stride)*speed*.14f*outAmount);
 
             if (line.Length > 0) SetSubtitle(line);
@@ -209,6 +210,14 @@ namespace Sightline
                 speakerName.color=who=="서진"?amber:who=="도윤"||who=="민재"?green:pale;
                 int last=line.LastIndexOf('\n');subtitle.text=(last>=0?line.Substring(0,last+1):"")+words;
             }else{speakerName.text="상황 설명";speakerName.color=pale;subtitle.text=line;}
+            float content=Mathf.Clamp(Mathf.Ceil(subtitle.preferredHeight),29,94);
+            float height=content+49;
+            var plate=(RectTransform)subtitleGroup.transform;
+            plate.sizeDelta=new Vector2(846,height);
+            plate.anchoredPosition=new Vector2(0,77+height*.5f);
+            subtitle.rectTransform.sizeDelta=new Vector2(796,content+3);
+            subtitle.rectTransform.anchoredPosition=new Vector2(0,-13);
+
         }
 
         internal void Hiding(string place, bool searching, float distance, float dt)
@@ -278,6 +287,7 @@ namespace Sightline
 
         internal void Landmarks(Camera camera,bool talked,bool pursued,District.Cover nearby)
         {
+            drawn.Clear();
             Place(shop,camera,Chapter2.Shop+Vector3.up*2.05f,!talked);
             Place(car,camera,Chapter2.Car+Vector3.up*1.88f,talked);
             Place(academy,camera,Chapter2.AcademyDoor+Vector3.up*2.15f,Chapter2.FlatDistance(camera.transform.position,Chapter2.AcademyDoor)<8.5f);
@@ -285,13 +295,13 @@ namespace Sightline
             Place(estate,camera,Chapter2.Point(0,22f,1.85f),camera.transform.position.z>12f && camera.transform.position.z<23f);
             Place(lobby,camera,EstateExterior.LobbyDoor+Vector3.up*2.31f,Chapter2.FlatDistance(camera.transform.position,EstateExterior.LobbyDoor)<7f);
             Place(gate,camera,Chapter2.Gate+Vector3.up*.65f,pursued);
-            Place(alley,camera,Chapter2.Point(-5.55f,5.45f,1.16f),pursued && camera.transform.position.z<16f);
-            Place(stairs,camera,Chapter2.Point(4.0f,5.2f,1.16f),pursued && camera.transform.position.z<16f);
+            Place(alley,camera,Chapter2.Point(-5.55f,5.45f,1.16f),pursued && camera.transform.position.z<16f && Vector3.Dot(camera.transform.forward,Vector3.forward)>.1f);
+            Place(stairs,camera,Chapter2.Point(4.0f,5.2f,1.16f),pursued && camera.transform.position.z<16f && Vector3.Dot(camera.transform.forward,Vector3.forward)>.1f);
             foreach (var pair in hides)
             {
                 float distance = Chapter2.FlatDistance(camera.transform.position,pair.Key.Entry);
                 Place(pair.Value,camera,pair.Key.Entry + Vector3.up*1.35f,
-                    distance < (pursued ? 9.5f : 5.5f) && pair.Key != nearby);
+                    distance < (pursued ? 9.5f : 5.5f) && pair.Key != nearby && Vector3.Dot(camera.transform.forward,pair.Key.Entry-camera.transform.position)>0);
             }
         }
 
@@ -300,15 +310,15 @@ namespace Sightline
             if(slot<=0) return;
             for(int i=0;i<itemTiles.Length;i++)
                 itemTiles[i].color=i==slot-1?new Color(.23f,.48f,.38f,.9f):panel;
-            if(slot==1) phoneUntil=Time.unscaledTime+5.0f;
+            if(slot==1) phoneRemaining=5.0f;
         }
 
-        internal void StoryChaseTarget(Camera camera)
+        internal void StoryChaseTarget(Camera camera,bool keysReady)
         {
             shop.gameObject.SetActive(false);
             car.gameObject.SetActive(false);
             gate.gameObject.SetActive(false);
-            Place(snack,camera,Interiors.SnackEntrance+Vector3.up*2.10f,true);
+            Place(snack,camera,Interiors.SnackEntrance+Vector3.up*2.10f,keysReady);
         }
 
         internal void StoryArea(string text) => area.text=text;
@@ -326,8 +336,8 @@ namespace Sightline
 
         internal void StoryInventory(bool hasPhone,bool hasPaper,bool hasInvite,bool hasGift)
         {
-            string[] names={hasPhone?"1  휴대폰":"1  사물함",hasPaper?"2  활동지":"2  —",
-                hasInvite?"3  초대장":"3  —",hasGift?"4  선물":"4  —"};
+            string[] names={hasPhone?"휴대폰":"사물함",hasPaper?"활동지":"—",
+                hasInvite?"초대장":"—",hasGift?"선물":"—"};
             for(int i=0;i<4;i++) itemTiles[i].GetComponentInChildren<Text>().text=names[i];
         }
 
@@ -387,6 +397,7 @@ namespace Sightline
                 color,TextAnchor.MiddleCenter,true);
         }
 
+        readonly List<Vector2> drawn=new List<Vector2>(18);
         void Place(Text label,Camera camera,Vector3 world,bool show)
         {
             label.gameObject.SetActive(show);
@@ -402,9 +413,23 @@ namespace Sightline
             Vector2 bounds = root.rect.size*.5f;
             label.text = point.x < -bounds.x+84 ? "‹  "+label.name :
                 point.x > bounds.x-84 ? label.name+"  ›" : label.name;
-            label.rectTransform.anchoredPosition = new Vector2(
-                Mathf.Clamp(point.x,-bounds.x+84,bounds.x-84),
-                Mathf.Clamp(point.y,-bounds.y+157,bounds.y-105));
+            var spot = new Vector2(
+                Mathf.Clamp(point.x,-bounds.x+(bag!=null&&bag.gameObject.activeInHierarchy?388:103),bounds.x-103),
+                Mathf.Clamp(point.y,-bounds.y+(subtitleGroup.alpha>.05f?241:142),bounds.y-144));
+            bool extra=label!=indoorMarker&&label!=snack;
+            if(extra&&Mathf.Abs(spot.x)<134&&Mathf.Abs(spot.y)<122)
+                spot.y=133;
+            if(extra){
+                for(int n=0;n<8;n++){
+                    bool conflict=false;
+                    foreach(var old in drawn)if(Mathf.Abs(spot.y-old.y)<29&&Mathf.Abs(spot.x-old.x)<162){conflict=true;break;}
+                    if(!conflict)break;
+                    spot.y+=31;
+                    if(spot.y>bounds.y-132){label.gameObject.SetActive(false);return;}
+                }
+                drawn.Add(spot);
+            }
+            label.rectTransform.anchoredPosition=spot;
         }
 
         static RectTransform Plate(Transform parent,string name,Vector2 anchor,Vector2 pos,Vector2 size,Color color)

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using static Sightline.District;
 using static Sightline.Chapter2;
@@ -16,7 +16,7 @@ namespace Sightline
         readonly Dictionary<string,GameObject> sets=new Dictionary<string,GameObject>();
         readonly List<Transform> students=new List<Transform>();
         readonly Actor uncle;
-        readonly Transform classroomChalk,gift;
+        readonly Transform classroomChalk,gift,bow;
         float chalkStart=-100;
         readonly Color wood=new Color(.48f,.37f,.26f), wall=new Color(.84f,.83f,.77f), green=new Color(.25f,.36f,.31f);
 
@@ -42,61 +42,30 @@ namespace Sightline
                 Table(x,z,.73f,.8f,.54f);
                 Chair(x,z-.52f);
                 students.Add(SeatedStudent(new Vector3(x,0,z-.52f),row*4+col));
+                if((row+col)%2==1)ClassFurniture.PencilCase(new Vector3(x+.306f,.753f,z-.047f),row*4+col);
+                if(row==2&&col==1||row==1&&col==3)ClassFurniture.Drink(new Vector3(x-.283f,.753f,z+.18f),row+col);
+                if((row+col)%3==0)SceneProps.Put("school-backpack",new Vector3(x-.506f,.004f,z-.196f),.448f,124+col*19);
             }
             Table(1200.1f,-1f,.73f,.8f,.54f);
             Chair(1200.1f,-1.52f);
             Table(1201.75f,-1f,.73f,.8f,.54f);
             Chair(1201.75f,-1.52f);
+            ClassFurniture.PencilCase(new Vector3(1202.048f,.753f,-1.023f),6);
             Paper("진로 활동지",new Vector3(1200.1f,.77f,-1f),"내가 해 보고 싶은 일\n\n____________________");
             EndSet();
 
             StartSet("home");
             Room(1250,11,10);
-            Table(1248f,1.4f,.76f,2.2f,1.1f);
-            Chair(1248, .55f);
-            Paper("진학 상담 안내문",new Vector3(1247.6f,.80f,1.4f),"중3 의대 준비반\n학생 이도윤\n상담 예약 완료");
-            StoryMaterials.Apply(Box("도윤의 책상",new Vector3(1252.6f,.76f,-.1f),new Vector3(1.7f,.08f,.76f),wood),1);
-            DetailModels.ChairLegs(1252.6f,-.1f,0,.72f,.7f,.29f);
-            Chair(1252.6f,-.8f);
-            gift=Box("포장할 선물",new Vector3(1252.6f,.85f,-.12f),new Vector3(.38f,.045f,.28f),new Color(.64f,.47f,.32f));
-            Paper("네 컷과 샤프",new Vector3(1252.1f,.82f,-.13f),"민재에게\n빌려준 거 부러뜨려서 미안.");
-            Finish(Box("냉장고",new Vector3(1246.1f,1.02f,3.8f),new Vector3(1.1f,2.04f,.72f),wall),
-                PhotoArt.Surface.Shutter,1,1,wall);
-            RefrigeratorSchedule();
-            Table(1252f,3.8f,.8f,1.2f,.6f);
-            DetailModels.Tube("망원경 경통",new Vector3(1252f,1.25f,3.63f),new Vector3(1252f,1.4f,4.2f),.095f,new Color(.25f,.29f,.28f));
-            for(int side=-1;side<=1;side++)
-                DetailModels.Tube("망원경 삼각대",new Vector3(1252f,1.28f,3.75f),new Vector3(1252f+side*.23f,.82f,3.5f),.022f,wood);
-            Table(1248,-3.2f,.48f,1.4f,.65f);
-            Box("충전 중인 휴대폰",new Vector3(1248,.54f,-3.2f),new Vector3(.082f,.014f,.16f),new Color(.05f,.07f,.07f));
-            StoryMaterials.Apply(Box("침대",new Vector3(1253,.29f,-3.4f),new Vector3(1.4f,.55f,2.2f),wood),1);
-            Box("이불",new Vector3(1253,.6f,-3.35f),new Vector3(1.35f,.12f,1.65f),new Color(.37f,.49f,.48f));
-            StoryMaterials.Apply(Box("주방 하부장",new Vector3(1248.1f,.43f,4.42f),
-                new Vector3(2.6f,.86f,.64f),wall),0);
-            Box("주방 상판",new Vector3(1248.1f,.9f,4.42f),new Vector3(2.65f,.06f,.68f),new Color(.64f,.66f,.64f));
-            Box("싱크볼",new Vector3(1248.6f,.94f,4.4f),new Vector3(.52f,.025f,.42f),green);
-            DetailModels.Tube("싱크 수전",new Vector3(1248.6f,.95f,4.65f),new Vector3(1248.6f,1.15f,4.65f),.025f,green);
-            for(int shelf=0;shelf<3;shelf++)
-            {
-                StoryMaterials.Apply(Box("도윤의 책장",new Vector3(1254.7f,.4f+shelf*.5f,.2f),
-                    new Vector3(.38f,.045f,1.3f),wood),1);
-                for(int book=0;book<6;book++)
-                    Box("문제집",new Vector3(1254.7f,.57f+shelf*.5f,-.3f+book*.16f),
-                        new Vector3(.28f,.29f,.11f),book%2==0?green:wall);
-            }
-            Box("침실 가벽",new Vector3(1251.4f,1.5f,-3.3f),new Vector3(.12f,3f,2.65f),wall);
-
-            Box("거실 창틀 위",new Vector3(1252f,2.67f,4.82f),new Vector3(2.2f,.06f,.07f),wall);
-            Box("거실 창틀 아래",new Vector3(1252f,1.13f,4.82f),new Vector3(2.2f,.06f,.07f),wall);
             BackgroundRefinement.Home();
+            Paper("진학 상담 안내문",new Vector3(1247.72f,.778f,1.51f),"중3 의대 준비반\n학생 이도윤\n상담 예약 완료");
+            gift=Box("포장할 선물",new Vector3(1252.6f,.832f,-.12f),new Vector3(.38f,.045f,.28f),new Color(.64f,.47f,.32f));
+            bow=ParcelFinish.Tie(gift.position);
+            Paper("네 컷과 샤프",new Vector3(1252.1f,.811f,-.13f),"민재에게\n빌려준 거 부러뜨려서 미안.");
+            RefrigeratorSchedule();
             EndSet();
 
             StartSet("car");
             CarCabin.Build();
-            Finish(Box("학교 담장",new Vector3(1300,1f,7f),new Vector3(15f,2f,.4f),wall),
-                PhotoArt.Surface.Brick,4,1,Color.white);
-            Sign("은하중학교",new Vector3(1300,2.25f,6.72f),.32f,Color.white,green,4);
-            Paper("조수석 위 안내문",new Vector3(1300,.99f,1.2f),"학생 이도윤\n진학 상담 예약");
             EndSet();
 
             Clerk=Person("건물 직원",DeskContact+Vector3.forward*1.1f,green,10);
@@ -116,12 +85,17 @@ namespace Sightline
             sets.Add(name,item);
             BuildParent=item.transform;
         }
-        void EndSet(){BuildParent=null;}
+        void EndSet(){
+            Physics.SyncTransforms();
+            FloorFinish.Shade(BuildParent);
+            BuildParent=null;
+        }
         void Room(float x,float width,float depth)
         {
             bool home=x==1250;
             StoryMaterials.Apply(Box("실내 바닥",new Vector3(x,-.14f,0),
                 new Vector3(width,.28f,depth),wall,9),home?1:2);
+            if(home)StreetFinish.Wrap(BuildParent.Find("실내 바닥"),"laminate_floor_03",3.34f);
             foreach(int side in new[]{-1,1})
             {
                 StoryMaterials.Apply(Box("실내 측벽",new Vector3(x+side*width*.5f,1.6f,0),
@@ -130,8 +104,13 @@ namespace Sightline
                     foreach(var section in new[]{new Vector4(1247.7f,1.6f,6.4f,3.2f),new Vector4(1254.3f,1.6f,2.4f,3.2f),new Vector4(1252, .54f,2.2f,1.08f),new Vector4(1252,2.96f,2.2f,.48f)})
                         StoryMaterials.Apply(Box("거실 창 주변 벽",new Vector3(section.x,section.y,5),new Vector3(section.z,section.w,.15f),wall,ObstacleLayer),3);
                     var glazing=Box("거실 투명 창유리",new Vector3(1252,1.9f,4.9f),new Vector3(2.1f,1.5f,.02f),wall);glazing.GetComponent<Renderer>().sharedMaterial=new Material(Resources.Load<Shader>("SchoolGlass"));
-                    StoryMaterials.Apply(Box("창밖 맞은편 아파트",new Vector3(1254,4,15),new Vector3(8,8,3),wall),0);
-                    for(int row=0;row<3;row++)for(int col=0;col<4;col++)Box("맞은편 아파트 창",new Vector3(1251+col*1.8f,1.5f+row*2.2f,13.46f),new Vector3(1.1f,1.2f,.03f),green);
+                    SceneProps.Put("apartment-tower-block",new Vector3(1244.5f,-8.9f,25),27.8f,166);
+                    SceneProps.Put("modern-apartment-building",new Vector3(1262.3f,-8.9f,24),21.56f,196);
+                    SceneProps.Put("apartment-tower-block",new Vector3(1252.46f,-8.9f,40.3f),32.4f,189);
+                    var terrace=Box("발코니 외부 난간",new Vector3(1252,1.292f,5.629f),new Vector3(3.596f,.042f,.065f),green);
+                    for(int i=0;i<20;i++)Box("난간 세로대",new Vector3(1250.37f+i*.171f,.762f,5.629f),new Vector3(.018f,1.033f,.02f),green);
+                    StreetTree.Build(1248.75f,11.47f,-8.9f,11.588f);
+                    StreetTree.Build(1256.19f,13.613f,-8.9f,12.67f);
                 }else StoryMaterials.Apply(Box("실내 앞뒤 벽",new Vector3(x,1.6f,side*depth*.5f),new Vector3(width,3.2f,.15f),wall,ObstacleLayer),home?3:0);
                 Box("벽 하단 걸레받이",new Vector3(x+side*(width*.5f-.10f),.055f,0),
                     new Vector3(.04f,.11f,depth),home?wood:green);
@@ -146,6 +125,7 @@ namespace Sightline
                 }
             }
             StoryMaterials.Apply(Box("실내 천장",new Vector3(x,3.25f,0),new Vector3(width,.15f,depth),wall),0);
+            if(home)return;
             for(int i=-1;i<=1;i++)
             {
                 var panel=Box("형광등",new Vector3(x+i*2.4f,3.13f,.8f),new Vector3(1.35f,.04f,.22f),Color.white);
@@ -156,7 +136,7 @@ namespace Sightline
             var light=new GameObject("실내 간접 조명").AddComponent<Light>();
             light.transform.SetParent(BuildParent,false);
             light.transform.position=new Vector3(x,2.6f,0);
-            light.type=LightType.Point;light.range=10;light.intensity=1.7f;
+            light.type=LightType.Point;light.range=10;light.intensity=home?.285f:1.7f;
             light.color=home?new Color(1,.94f,.84f):new Color(.96f,.98f,1);
         }
         void Table(float x,float z,float height,float width,float depth)
@@ -175,13 +155,13 @@ namespace Sightline
         void Paper(string name,Vector3 p,string words)
         {
             Box(name,p,new Vector3(.27f,.008f,.34f),new Color(.92f,.90f,.81f));
-            Text(words,p+Vector3.up*.009f,.008f,Quaternion.Euler(90,0,0));
+            Text(words,p+Vector3.up*.005f,.0035f,Quaternion.Euler(90,0,0));
         }
         void RefrigeratorSchedule(){
-            var sheet=Box("냉장고에 자석으로 붙인 주간 일정표",new Vector3(1246.02f,.95f,3.426f),new Vector3(.48f,.68f,.003f),new Color(.93f,.92f,.86f));
-            foreach(float x in new[]{1245.84f,1246.20f})Shape("일정표 고정 자석",PrimitiveType.Sphere,new Vector3(x,1.245f,3.414f),new Vector3(.026f,.026f,.012f),green);
-            var print=new GameObject("주간 일정표 인쇄 글씨").AddComponent<TextMesh>();print.transform.SetParent(sheet,true);print.transform.position=new Vector3(1246.02f,.95f,3.418f);
-            print.font=KoreanFont;print.fontSize=64;print.characterSize=.01f;print.anchor=TextAnchor.MiddleCenter;print.alignment=TextAlignment.Left;print.lineSpacing=1.15f;print.color=new Color(.12f,.17f,.16f);
+            var sheet=Box("냉장고에 자석으로 붙인 주간 일정표",new Vector3(1246.02f,.95f,3.489f),new Vector3(.48f,.68f,.003f),new Color(.93f,.92f,.86f));
+            foreach(float x in new[]{1245.84f,1246.20f})Shape("일정표 고정 자석",PrimitiveType.Sphere,new Vector3(x,1.245f,3.481f),new Vector3(.026f,.026f,.012f),green);
+            var print=new GameObject("주간 일정표 인쇄 글씨").AddComponent<TextMesh>();print.transform.SetParent(sheet,true);print.transform.position=new Vector3(1246.02f,.95f,3.485f);
+            print.font=KoreanFont;print.fontSize=64;print.characterSize=.007f;print.anchor=TextAnchor.MiddleCenter;print.alignment=TextAlignment.Left;print.lineSpacing=1.15f;print.color=new Color(.12f,.17f,.16f);
             print.text="주간 일정표\n\n월  수학 · 영어\n화  수학 · 영어\n수  영어\n목  수학 · 영어\n금  수학\n토  수학 / 민재 생일";
             var renderer=print.GetComponent<MeshRenderer>();renderer.sharedMaterial=WorldText;
             var bounds=renderer.bounds;float scale=Mathf.Min(1,.405f/Mathf.Max(.001f,bounds.size.x),.56f/Mathf.Max(.001f,bounds.size.y));print.transform.localScale*=scale;
@@ -200,7 +180,7 @@ namespace Sightline
         {
             foreach(var pair in sets)pair.Value.SetActive(pair.Key==which);
             SetDesk(false);uncle.Show(false);
-            RenderSettings.ambientLight=which=="school"?new Color(.46f,.49f,.52f):new Color(.65f,.69f,.71f);
+            Daylight.Set(which=="home"?new Color(.394f,.415f,.44f):which=="school"?new Color(.46f,.49f,.52f):new Color(.65f,.69f,.71f));
             if(which=="school") chalkStart=Time.time;
         }
         internal void SetDesk(bool active)=>Clerk.Show(active);
@@ -212,7 +192,7 @@ namespace Sightline
         {
             if(room=="shop")return new Vector3(1350,0,.35f);
             if(beat==0)return new Vector3(1246.15f,0,2.85f);
-            if(beat==1)return new Vector3(1252.6f,0,-.8f);
+            if(beat==1)return new Vector3(1252.6f,0,-1.44f);
             if(beat==2||beat==3)return new Vector3(1252f,0,3.05f);
             return new Vector3(1248,0,-2.3f);
         }
@@ -222,11 +202,10 @@ namespace Sightline
         }
         internal void Beat(string stage,int step)
         {
-            if(stage=="Home"&&step>=1)
-            {
-                gift.localScale=new Vector3(.38f,.055f,.28f);
-                gift.GetComponent<MeshRenderer>().sharedMaterial=TexturedMaterial(
-                    PhotoArt.GetSurface(PhotoArt.Surface.Concrete),new Color(.69f,.51f,.34f));
+            if(stage=="Home"){
+                bool wrapped=step>=1;
+                bow.gameObject.SetActive(wrapped);
+                gift.localScale=new Vector3(.38f,wrapped?.055f:.045f,.28f);
             }
         }
 

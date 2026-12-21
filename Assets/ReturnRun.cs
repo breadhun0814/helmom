@@ -7,7 +7,7 @@ public sealed partial class Chapter2 {
  Vector3 lureTarget;AudioClip canClatter;
  void SaveReturnRun(SavePoint s){s.LureState=true;s.Cans=cans;s.LureUses=(int[])lureUses.Clone();s.FinalReturn=finalReturn;s.GuardRoute=guardRoute;s.ChosenRoute=chosenRoute;}
  void RestoreReturnRun(SavePoint s){
-  cans=s.LureState?Mathf.Clamp(s.Cans,0,3):3;lureUses=new int[3];if(s.LureUses!=null)for(int i=0;i<Mathf.Min(3,s.LureUses.Length);i++)lureUses[i]=Mathf.Clamp(s.LureUses[i],0,99);
+  cans=s.LureState?Mathf.Clamp(s.Cans,0,5):3;lureUses=new int[3];if(s.LureUses!=null)for(int i=0;i<Mathf.Min(3,s.LureUses.Length);i++)lureUses[i]=Mathf.Clamp(s.LureUses[i],0,99);
   finalReturn=s.FinalReturn&&keyRun!=null&&keyRun.Complete;guardRoute=finalReturn?Mathf.Clamp(s.GuardRoute,0,1):-1;chosenRoute=finalReturn?Mathf.Clamp(s.ChosenRoute,-1,1):-1;
   lureTime=lureCooldown=0;lurePending=false;returnLead=3;if(finalReturn){ambushStage=2;memoryInvestigating=false;}
  }
@@ -16,7 +16,7 @@ public sealed partial class Chapter2 {
   lureCooldown=Mathf.Max(0,lureCooldown-dt);
   if(!active){lureTime=0;hud.ReturnPlan(false,-1,-1,false,cans,0);return;}
   if(keyRun!=null&&keyRun.Complete&&!finalReturn)StartFinalReturn();
-  if(zone==Zone.Street&&Input.GetKeyDown(KeyCode.Q))ThrowCan();
+  if(!journalOpen&&zone==Zone.Street&&Input.GetKeyDown(KeyCode.Q))ThrowCan();
   if(finalReturn&&zone==Zone.Street&&cover==null){var p=player.transform.position;if(p.z>3&&p.z<11){int route=p.x< -2?0:p.x>2?1:-1;if(route>=0&&route!=chosenRoute){chosenRoute=route;Announce(route==guardRoute?"엄마가 지키는 길을 선택했다. 캔 소리로 유인하거나 J를 보고 다른 길로 돌아가자.":"스케치에서 찾은 반대쪽 우회로다. 이 길로 은하분식에 돌아가자.",3);}}}
   hud.ReturnPlan(true,finalReturn?guardRoute:-1,chosenRoute,lureTime>0,cans,lureCooldown);
  }
@@ -67,4 +67,3 @@ public sealed partial class Chapter2 {
  static AudioClip CanSound(){const int rate=22050;var data=new float[rate];for(int i=0;i<data.Length;i++){float t=i/(float)rate;float wave=Mathf.Sin(t*7280)+.55f*Mathf.Sin(t*11430);float envelope=Mathf.Exp(-t*32)+.7f*Mathf.Exp(-Mathf.Abs(t-.21f)*45)+.4f*Mathf.Exp(-Mathf.Abs(t-.44f)*48);data[i]=wave*envelope*.22f;}var clip=AudioClip.Create("빈 캔 세 번 구르는 소리",rate,1,rate,false);clip.SetData(data,0);return clip;}
 }
 }
-

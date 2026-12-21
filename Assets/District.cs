@@ -19,7 +19,6 @@ namespace Sightline
         static Font font;
         static Material worldText;
         static Material surface;
-        static Material treeMaterial;
 
         internal static Font KoreanFont
         {
@@ -57,20 +56,24 @@ namespace Sightline
             surface = Resources.Load<Material>("DistrictSurface");
             var sun = new GameObject("늦은 오후 빛").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1,.89f,.77f);
-            sun.intensity = .96f;
+            sun.color = new Color(1,.927f,.833f);
+            sun.intensity = 1.11f;
+            sun.shadowBias=.032f;
+            sun.shadowNormalBias=.28f;
+            if(QualitySettings.shadows!=ShadowQuality.Disable)QualitySettings.shadowDistance=58;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = .76f;
             sun.transform.rotation = Quaternion.Euler(48,-34,0);
             var sky = Resources.Load<Shader>("NeighborhoodSky");
             if (sky != null) RenderSettings.skybox = new Material(sky);
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(.65f,.69f,.71f);
+            Debug.Log("Helmom pipeline "+(UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline==null?"Built-in":"SRP"));
+            Daylight.Set(new Color(.65f,.69f,.71f));
             RenderSettings.fog = true;
             RenderSettings.fogColor = new Color(.57f,.62f,.64f);
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = 17;
             RenderSettings.fogEndDistance = 61;
+            BlueHour.Start(sun);
 
             Ground("남쪽 도로",0,-4,28,18,0,asphalt);
             Ground("낮은 지대",0,12.3f,28,14.6f,-1.4f,concrete);
@@ -89,10 +92,6 @@ namespace Sightline
 
             Building("수학 학원",-10.7f,-3.0f,6,3.5f,3.2f,0,new Color(.63f,.67f,.63f));
             Sign("수학 학원",Point(-10.5f,-4.78f,2.70f),.31f,cream,teal,4);
-            Box("학원 옆문",Point(-9,-4.79f,1.03f),Point(1.10f,.10f,2.05f),dark);
-            Finish(Box("문틀",Point(-9,-4.84f,1.0f),Point(1.04f,.065f,2.02f),dark), PhotoArt.Surface.Shutter, 1, 1, Color.white);
-            Box("옆문 유리",Point(-9,-4.85f,1.43f),Point(.76f,.03f,.68f),teal);
-            Box("출입등",Point(-9,-4.88f,2.15f),Point(.25f,.17f,.10f),new Color(.68f,.78f,.43f));
 
             Building("문방구",-0.05f,.28f,5.8f,3.1f,2.8f,0,cream);
             Box("문방구 유리창",Point(.45f,1.852f,1.36f),Point(3.42f,.04f,1.26f),new Color(.27f,.50f,.51f));
@@ -123,7 +122,6 @@ namespace Sightline
             Box("실외기 덮개",Point(-3.95f,8.5f,.23f),Point(.04f,.53f,.63f),concrete);
             Vehicle(-6.7f,11.8f,-1.4f,new Color(.44f,.49f,.50f));
             var familyCar = Vehicle(-9,-9,0,new Color(.25f,.29f,.32f));
-            BuildDriverDoor(familyCar);
             Vehicle(-11.7f,8.5f,-1.4f,new Color(.38f,.32f,.29f));
             Finish(Box("철문",Point(.4f,120.53f,-.38f),Point(3.7f,.23f,2.05f),teal,ObstacleLayer), PhotoArt.Surface.Shutter, 2f, 1f, Color.white);
             for (int i = 0; i < 10; i++)
@@ -233,9 +231,11 @@ namespace Sightline
         {
             var student=new GameObject("수업 중인 학생").transform;
             student.position=location;
+            if(BuildParent!=null)student.SetParent(BuildParent,true);
             var seatBody=student.gameObject.AddComponent<CapsuleCollider>(); seatBody.radius=.26f; seatBody.height=1.22f; seatBody.center=Vector3.up*.61f;
             seatedRigs[student]=new FigureRig(student,"수업 중인 학생",
                 variant%2==0?new Color(.22f,.28f,.34f):new Color(.38f,.40f,.42f),true,variant);
+            seatedRigs[student].Pose(0,0,0,default);
             return student;
         }
         internal static Actor AcademyTeacher(Vector3 location)
@@ -267,13 +267,10 @@ namespace Sightline
                 foreach (int level in new[] { 0, 1 })
                 {
                     float h = .8f + level * 2.15f;
-                    Box("옆 건물 창",Point(-13.231f,z,h),Point(.047f,1.64f,1.10f),teal);
-                    Box("맞은편 점포 창",Point(12.233f,z+4.6f,h),Point(.047f,1.85f,1.07f),dark);
+                    if(level>0||Mathf.Abs(z-.63f)>1.85f)Box("옆 건물 창",Point(-13.231f,z,h),Point(.047f,1.64f,1.10f),teal);
+                    if(level>0||Mathf.Abs(z+4.6f-1.27f)>1.99f)Box("맞은편 점포 창",Point(12.233f,z+4.6f,h),Point(.047f,1.85f,1.07f),dark);
                 }
-                float x = -12f + i*5.9f;
-                for (int level = 0; level < 3; level++)
-                    Box("대로 상가 창",Point(x,-15.98f,.57f + level*1.6f),
-                        Point(3.1f,.048f,.85f),teal);
+                if(i==0)Shopfront.Build();
             }
             for (int i = 0; i < 10; i++)
             {
@@ -350,11 +347,9 @@ namespace Sightline
 
         static void Playground()
         {
+            PlaygroundFinish.BackWall();
             PlaygroundEquipment.Swing(7.1f,11.88f,-1.37f,1,rust);
-            DetailModels.FinishDetail(Box("놀이터 벤치",Point(7.4f,14.5f,-.93f),Point(2.4f,.46f,.16f),
-                cream,ObstacleLayer),5,Color.white);
-            DetailModels.ChairLegs(7.4f,14.5f,-1.4f,.39f,.98f,.15f);
-            Box("벤치 등받이",Point(7.4f,14.71f,-.67f),Point(2.4f,.1f,.48f),rust);
+            SceneProps.Put("slatted-park-bench",Point(7.4f,14.5f,-1.367f),.865f,180,true);
         }
 
         internal static void Lamp(float x,float z,float y)
@@ -362,143 +357,24 @@ namespace Sightline
             DetailModels.Tube("가로등 기둥",Point(x,z,y),Point(x,z,y+3.1f),.095f,dark);
             Shape("가로등 하우징",PrimitiveType.Sphere,Point(x,z,y+3.14f),Point(.54f,.31f,.105f),dark);
             Shape("가로등 확산 유리",PrimitiveType.Sphere,Point(x,z,y+3.111f),Point(.44f,.245f,.063f),cream);
+            BlueHour.Register(Point(x,z,y+3.11f));
         }
 
 
 
         static Transform driverDoor;
-
-        static void BuildDriverDoor(Transform car)
-        {
-            driverDoor = new GameObject("운전석 문 경첩").transform;
-            driverDoor.SetParent(car,false);
-            driverDoor.localPosition = Point(.889f,.59f,.52f);
-            CarPart(driverDoor,"운전석 문 패널",PrimitiveType.Cube,Point(.021f,-.42f,.076f),
-                Point(.055f,.83f,.46f),new Color(.25f,.29f,.32f));
-            var window=CarPart(driverDoor,"운전석 유리",PrimitiveType.Cube,Point(-.176f,-.42f,.56f),
-                Point(.039f,.75f,.40f),new Color(.12f,.17f,.19f));
-            window.GetComponent<MeshRenderer>().sharedMaterial=TexturedMaterial(PhotoArt.Vehicle[1],new Color(.60f,.69f,.71f));
-            CarPart(driverDoor,"운전석 손잡이",PrimitiveType.Cube,Point(.059f,-.67f,.255f),
-                Point(.041f,.17f,.038f),new Color(.53f,.54f,.52f));
-        }
+        internal static Transform MainSedan=>driverDoor.parent;
 
         internal static void DriverDoor(float angle)
         {
-            if (driverDoor != null) driverDoor.localRotation = Quaternion.Euler(0,-angle,0);
+            if(driverDoor!=null)driverDoor.localRotation=Quaternion.Euler(0,-angle,0);
         }
 
-        internal static Transform Vehicle(float x, float z, float y, Color color)
+        internal static Transform Vehicle(float x,float z,float y,Color color)
         {
-            var car = new GameObject("주차된 소형 세단").transform;
-            car.position = Point(x,z,y);
-            var carMaps=PhotoArt.Vehicle;
-            var paint = TexturedMaterial(carMaps[0],Color.Lerp(color,Color.white,.56f));
-            paint.SetFloat("_Glossiness", .64f);
-            paint.SetFloat("_Metallic", .24f);
-            var glass = TexturedMaterial(carMaps[1],new Color(.60f,.69f,.71f));
-            glass.SetFloat("_Glossiness", .72f);
-            glass.SetFloat("_Metallic", .32f);
-            MeshShell(car, "둥근 차체", paint, new[] {
-                new Vector4(-1.89f,.66f,.35f,.61f), new Vector4(-1.73f,.88f,.29f,.76f),
-                new Vector4(-.93f,.93f,.27f,.84f), new Vector4(.83f,.92f,.27f,.80f),
-                new Vector4(1.69f,.87f,.29f,.68f), new Vector4(1.88f,.68f,.36f,.55f)
-            });
-            MeshShell(car, "앞뒤 유리와 측면 창", glass, new[] {
-                new Vector4(-1.21f,.70f,.74f,.84f), new Vector4(-.62f,.71f,.75f,1.37f),
-                new Vector4(.35f,.71f,.75f,1.42f), new Vector4(1.12f,.69f,.73f,.80f)
-            }, paint);
-            var obstacle = new GameObject("차량 충돌");
-            obstacle.transform.SetParent(car,false);
-            obstacle.layer = ObstacleLayer;
-            var box = obstacle.AddComponent<BoxCollider>();
-            box.center = Vector3.up * .45f;
-            box.size = new Vector3(1.83f,.74f,3.64f);
-
-
-            CarPart(car,"전면 공기흡입구",PrimitiveType.Cube,Point(0,1.86f,.47f),Point(1.07f,.055f,.14f),dark);
-            CarPart(car,"후면 번호판",PrimitiveType.Cube,Point(0,-1.884f,.47f),Point(.43f,.035f,.11f),cream);
-            CarPart(car,"전면 번호판",PrimitiveType.Cube,Point(0,1.89f,.36f),Point(.41f,.025f,.095f),cream);
-            var rubber = new Color(.037f,.037f,.041f);
-            var alloy = new Color(.48f,.49f,.50f);
-            foreach (int side in new[] { -1, 1 })
-            {
-                var lamp=CarPart(car,"전조등",PrimitiveType.Sphere,Point(side*.59f,1.78f,.625f),Point(.50f,.195f,.14f),cream);
-                lamp.GetComponent<MeshRenderer>().sharedMaterial=TexturedMaterial(carMaps[3],Color.white);
-                CarPart(car,"바퀴 위 펜더",PrimitiveType.Sphere,Point(side*.82f,1.175f,.54f),Point(.245f,.79f,.33f),color);
-                CarPart(car,"후미등",PrimitiveType.Sphere,Point(side*.59f,-1.80f,.62f),Point(.45f,.15f,.16f),new Color(.51f,.077f,.051f));
-                CarPart(car,"사이드미러",PrimitiveType.Sphere,Point(side*.92f,.66f,.94f),Point(.31f,.20f,.15f),color);
-                CarPart(car,"유리창 기둥",PrimitiveType.Cube,Point(side*.71f,-.15f,1.12f),Point(.052f,.07f,.52f),dark);
-                foreach (float end in new[] { -1.19f, 1.13f })
-                {
-                    var wheel = CarPart(car,"고무 타이어",PrimitiveType.Cylinder,Point(side*.82f,end,.315f),
-                        new Vector3(.635f,.113f,.635f),rubber);
-                    wheel.localRotation = Quaternion.Euler(0,0,90);
-                    wheel.GetComponent<MeshRenderer>().sharedMaterial=TexturedMaterial(carMaps[2],new Color(.41f,.43f,.45f));
-                    var rim = CarPart(car,"알루미늄 휠",PrimitiveType.Cylinder,Point(side*.943f,end,.315f),
-                        new Vector3(.39f,.011f,.39f),alloy);
-                    rim.localRotation = Quaternion.Euler(0,0,90);
-                    for (int spoke = 0; spoke < 5; spoke++)
-                    {
-                        var spokeAngle = spoke * 72f;
-                        var insert = CarPart(car,"휠 스포크",PrimitiveType.Cube,Point(side*.955f,end,.315f),
-                            Point(.012f,.35f,.023f),rubber);
-                        insert.localRotation = Quaternion.Euler(spokeAngle,0,0);
-                    }
-                }
-                CarPart(car,"앞문 손잡이",PrimitiveType.Cube,Point(side*.919f,.12f,.76f),Point(.025f,.17f,.032f),alloy);
-                CarPart(car,"뒷문 손잡이",PrimitiveType.Cube,Point(side*.918f,-.74f,.77f),Point(.025f,.16f,.029f),alloy);
-            }
+            var car=FamilySedan.Make(Point(x,z,y),color,out var hinge);
+            if(x==-9 && z==-9){driverDoor=hinge;RunningLights.Fit(car);}
             return car;
-        }
-
-        static Transform CarPart(Transform parent,string name,PrimitiveType primitive,Vector3 local,Vector3 size,Color color)
-        {
-            var part = Shape(name,primitive,local,size,color);
-            part.SetParent(parent,false);
-            return part;
-        }
-
-        // Each ring describes the width and shoulder heights across the sedan.
-        static void MeshShell(Transform parent,string name,Material shellMaterial,Vector4[] rings,Material roofPaint = null)
-        {
-            const int sides = 8;
-            var vertices = new Vector3[rings.Length*sides];
-            var uv = new Vector2[vertices.Length];
-            var faces = new List<int>();
-            var roof = new List<int>();
-            for (int i = 0; i < rings.Length; i++)
-            {
-                Vector4 r = rings[i];
-                float width = r.y, low = r.z, high = r.w, z = r.x;
-                var corners = new[] {
-                    Point(-width*.76f,z,low), Point(width*.76f,z,low),
-                    Point(width,z,Mathf.Lerp(low,high,.2f)), Point(width*.985f,z,Mathf.Lerp(low,high,.7f)),
-                    Point(width*.79f,z,high), Point(-width*.79f,z,high),
-                    Point(-width*.985f,z,Mathf.Lerp(low,high,.7f)), Point(-width,z,Mathf.Lerp(low,high,.2f))
-                };
-                for (int j = 0; j < sides; j++)
-                {
-                    int a = i*sides+j, b = i*sides+(j+1)%sides;
-                    vertices[a] = corners[j];
-                    uv[a]=new Vector2((float)i/(rings.Length-1), corners[j].y*1.23f);
-                    if (i == 0) continue;
-                    var partFaces = roofPaint != null && i == 2 && j == 4 ? roof : faces;
-                    partFaces.AddRange(new[] { a,b-sides,b, a,a-sides,b-sides });
-                }
-            }
-            int last = (rings.Length-1)*sides;
-            for (int j = 1; j < sides-1; j++)
-                faces.AddRange(new[] { 0,j+1,j, last,last+j,last+j+1 });
-            var mesh = new Mesh { name=name, vertices=vertices, uv=uv, subMeshCount = roofPaint == null ? 1 : 2 };
-            mesh.SetTriangles(faces,0);
-            if (roofPaint != null) mesh.SetTriangles(roof,1);
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            var item = new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));
-            item.transform.SetParent(parent,false);
-            item.GetComponent<MeshFilter>().sharedMesh = mesh;
-            item.GetComponent<MeshRenderer>().sharedMaterials = roofPaint == null
-                ? new[] { shellMaterial } : new[] { shellMaterial, roofPaint };
         }
 
         internal static void Ground(string name, float x, float z, float width, float depth, float y, Color color)
@@ -538,7 +414,23 @@ namespace Sightline
             Finish(wall, kind, width / 2.8f, height / 2.35f, new Color(.92f,.92f,.89f));
             var roof = Box(name+" 지붕",Point(x,z,ground+height),Point(width+.12f,depth+.12f,.12f),dark);
             Finish(roof, PhotoArt.Surface.Asphalt, width / 2.5f, depth / 2.5f, new Color(.77f,.79f,.77f));
-            Finish(Box("석재 건물 기단",Point(x,z,ground+.22f),Point(width+.035f,depth+.035f,.42f),dark),PhotoArt.Surface.Concrete,width/1.6f,1f,new Color(.58f,.60f,.58f));
+            var baseWall=Box("석재 건물 기단",Point(x,z,ground+.22f),Point(width+.035f,depth+.035f,.42f),dark);
+            Finish(baseWall,PhotoArt.Surface.Concrete,width/1.6f,1f,new Color(.58f,.60f,.58f));
+            void Lobby(float cx,float cz,float w,bool reverse=false){
+                EntranceDetails.Recess(wall,cx,w,2.335f-ground,2.421f,reverse);
+                EntranceDetails.Recess(baseWall,cx,w,1,2.44f,reverse);
+                EntranceDetails.Foyer(name,new Vector3(cx,0,cz),w,reverse);
+            }
+            if(name=="수학 학원")Lobby(-9,-5.025f,1.57f);
+            if(name=="분식집")Lobby(7.18f,-7.56f,1.36f);
+            if(name=="문방구")Lobby(.11f,-1.46f,1.43f);
+            if(name=="상가 뒤편")Lobby(.17f,4.89f,1.43f);
+            if(name=="큰길 맞은편 상가")Lobby(0,-15.69f,1.61f,true);
+            if(name=="서쪽 저층 주택"||name=="동쪽 상가"){
+                int side=x<0?1:-1;
+                float center=x<0?.63f:1.27f;
+                EntranceDetails.SideCut(wall,center,0,1.821f,side,false);
+            }
         }
 
         static void ShopWindow()
@@ -613,16 +505,26 @@ namespace Sightline
             internal readonly Transform Root;
             readonly Renderer[] renderers;
             readonly FigureRig rig;
+            internal void Consultation(bool value)=>rig.Consultation(value);
             float walkingCycle, walkingIntensity, motion;
             DialogueVoice.Face speech;
             int appliedMutation;
+            readonly Transform footShadow;
+            internal float BeamHeight=>appliedMutation>=4?2.4f:1.15f;
             internal void Mutation(int stage){stage=Mathf.Clamp(stage,0,5);if(stage==appliedMutation)return;float radius=stage>=4?.81f:.27f*(1+stage/5f*.3f),height=stage>=4?4.86f:1.62f*(1+stage/5f*.2f);if(stage>appliedMutation&&Physics.CheckCapsule(Root.position+Vector3.up*(radius+.02f),Root.position+Vector3.up*(height-radius),radius,1<<ObstacleLayer,QueryTriggerInteraction.Ignore))return;appliedMutation=stage;rig.Mutation(stage);var body=Root.GetComponent<CapsuleCollider>();if(body!=null){body.radius=radius;body.height=height;body.center=Vector3.up*height*.5f;}}
             internal Actor(Transform root,FigureRig rig)
             {
                 Root=root;
                 crowd.RemoveAll(a=>a.Root==null);crowd.Add(this);
                 this.rig=rig;
+                if(root.name=="한서진")footShadow=ContactPatch.Create(root);
                 renderers=root.GetComponentsInChildren<Renderer>();
+            }
+
+            internal void SchoolStride(float distance,float dt){
+                float speed=distance/Mathf.Max(dt,.0001f);
+                walkingCycle+=distance*(2*Mathf.PI/(1.23f+.275f*speed));
+                walkingIntensity=Mathf.Clamp01(speed/4.75f);
             }
 
             internal void Sit(bool seated)
@@ -645,7 +547,9 @@ namespace Sightline
             internal void Pose(Vector3 position, Vector3 heading, float motion)
             {
                 Root.position = position;
+                heading.y = 0;
                 if (heading.sqrMagnitude > .001f) Root.rotation = Quaternion.LookRotation(heading);
+                ContactPatch.Align(footShadow,position,appliedMutation);
                 this.motion = motion;
                 walkingIntensity = 0f;
 

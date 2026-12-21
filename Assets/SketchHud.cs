@@ -4,11 +4,9 @@ internal sealed partial class DemoHud {
  RectTransform sketchPanel,sketchDot;UnityEngine.UI.Text sketchHint;
  RectTransform keyNotePanel;UnityEngine.UI.Text keyNoteText;string keyNoteContent;
  internal void KeyNotes(string text){keyNoteContent=text;}
- RectTransform returnPanel;UnityEngine.UI.Text canHint,guardMark;int sketchGuard=-1,sketchChoice=-1;bool sketchDistracted;
+ UnityEngine.UI.Text guardMark;int sketchGuard=-1,sketchChoice=-1;bool sketchDistracted;
  internal void ReturnPlan(bool active,int guard,int choice,bool distracted,int ammo,float cooldown){
   sketchGuard=guard;sketchChoice=choice;sketchDistracted=distracted;
-  if(returnPanel==null&&active){returnPanel=Plate(root,"소리 유인 도구",new Vector2(1,0),new Vector2(-165,103),new Vector2(282,60),panel);canHint=Label(returnPanel,"빈 캔 수량","",new Vector2(.5f,.5f),Vector2.zero,new Vector2(264,54),15,paper);}
-  if(returnPanel!=null){returnPanel.gameObject.SetActive(active);canHint.text="Q  빈 캔 던지기 · "+ammo+" / 3\n"+(cooldown>0?"다음 투척까지 "+Mathf.CeilToInt(cooldown)+"초":distracted?"엄마가 소리를 조사 중":guard>=0?"마지막 귀환 · J 스케치 확인":"엄마의 시야 밖에서 사용");}
  }
  internal void Sketch(bool show,Vector3 position,int[] uses){
   if(keyNotePanel==null&&show&&!string.IsNullOrEmpty(keyNoteContent)){keyNotePanel=Plate(root,"흩어진 열쇠 수첩",new Vector2(0,.5f),new Vector2(248,-5),new Vector2(444,360),new Color(.91f,.89f,.81f,.98f));keyNoteText=Label(keyNotePanel,"장소 메모","",new Vector2(.5f,.5f),Vector2.zero,new Vector2(404,324),18,new Color(.16f,.22f,.21f),TextAnchor.UpperLeft);keyNoteText.GetComponent<UnityEngine.UI.Outline>().effectColor=Color.clear;}

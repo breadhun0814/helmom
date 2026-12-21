@@ -4,7 +4,7 @@ using static Sightline.District;
 
 namespace Sightline
 {
-    internal static class EntranceDetails
+    internal static partial class EntranceDetails
     {
         static readonly Color frame=new Color(.23f,.25f,.26f),trim=new Color(.50f,.52f,.52f);
         static readonly Color wood=new Color(.55f,.41f,.29f);
@@ -28,24 +28,8 @@ namespace Sightline
 
         internal static void Wooden(string name,Vector3 floor)
         {
-            Frame(name,floor,1.19f,false);
-            foreach(int side in new[]{-1,1})
-            {
-                Box("목재 문 가장자리",floor+Point(side*.452f,0,1.005f),Point(.244f,.060f,2f),wood);
-                Box("상하 문짝 가로대",floor+Point(0,0,1.005f+side*.873f),Point(.71f,.060f,.262f),wood);
-            }
-            Box("문짝 하부 목재",floor+Point(0,0,.62f),Point(.714f,.060f,1.12f),wood);
-            GlassPanel("강의실 도어 관찰창",floor+Point(0,0,1.46f),Point(.697f,.026f,.59f));
-            Box("문 유리 고정 몰딩",floor+Point(0,.035f,1.16f),Point(.70f,.024f,.04f),trim);
-            foreach(int face in new[]{-1,1})
-            {
-                DetailModels.Tube("레버 손잡이",floor+Point(.42f,face*.092f,.97f),
-                    floor+Point(.25f,face*.092f,.97f),.024f,trim);
-                Box("레버 장착 로제트",floor+Point(.42f,face*.041f,.97f),Point(.055f,.023f,.075f),trim);
-            }
-            for(int hinge=0;hinge<3;hinge++)
-                DetailModels.Tube("문틀 경첩",floor+Point(-.555f,.039f,.24f+hinge*.73f),
-                    floor+Point(-.555f,.039f,.33f+hinge*.73f),.032f,trim);
+            if(name=="엘리베이터"){Lift(floor);return;}
+            ClassroomDoor(name,floor);
         }
 
         internal static void Frame(string name,Vector3 floor,float width,bool automatic,bool sideWall=false)
@@ -61,9 +45,34 @@ namespace Sightline
                 Box("출입 감지 센서",Offset(0,-.096f,height-.046f),Size(.22f,.035f,.063f),Color.black);
         }
 
-        internal static void Sliding(string name,Vector3 floor,float width,bool animate=false)
+        internal static void ApartmentDoor(string label,Vector3 at,int side){
+            Frame(label,at,1.77f,true,true);
+            Passage(label,at,side,label.EndsWith("동"),label.Contains("상가"));
+            foreach(int half in new[]{-1,1}){
+                var leaf=new GameObject(label+" 공동현관 자동문").transform;
+                leaf.SetParent(BuildParent,true);
+                leaf.position=at;
+                void Part(string name,float x,float y,float z,float w,float h,float d,Color c){
+                    var item=Box(name,at+new Vector3(x,y,z+half*.444f),new Vector3(w,h,d),c);
+                    item.SetParent(leaf,true);
+                    if(name=="공동현관 복층 유리")item.GetComponent<Renderer>().sharedMaterial=Glass;
+                }
+                Part("공동현관 복층 유리",0,1.094f,0,.041f,2.154f,.846f,new Color(.157f,.249f,.272f));
+                Part("유리 띠",0,1,0,.056f,.062f,.856f,trim);
+                foreach(int dir in new[]{-1,1}){
+                    Part("세로 프레임",0,1.09f,.425f*dir,.072f,2.147f,.04f,frame);
+                    Part("상하 프레임",0,1.09f+dir*1.042f,0,.076f,.075f,.874f,frame);
+                }
+                leaf.gameObject.AddComponent<SlidingLeaf>().StartAt(at,half*.81f,true);
+            }
+            Box("공동현관 호출기",at+new Vector3(side*.113f,1.276f,1.053f),new Vector3(.091f,.378f,.18f),frame);
+            Box("호출기 표시창",at+new Vector3(side*.161f,1.356f,1.053f),new Vector3(.018f,.126f,.153f),new Color(.22f,.68f,.55f));
+            for(int n=0;n<4;n++)Box("호출 키패드",at+new Vector3(side*.163f,1.14f+n*.038f,1.053f),new Vector3(.012f,.023f,.134f),trim);
+        }
+        internal static void Sliding(string name,Vector3 floor,float width,bool animate=true)
         {
             Frame(name,floor,width,true);
+            Track(floor,width);
             for(int side=-1;side<=1;side+=2)
             {
                 float x=side*width*.25f;
@@ -83,7 +92,16 @@ namespace Sightline
                     Part("양개 문 알루미늄 세로살",x+edge*(width*.25f-.028f),0,1.08f,.051f,.059f,2.15f,frame);
                     Part("양개 문 알루미늄 가로살",x,0,1.08f+edge*1.05f,width*.5f-.022f,.058f,.063f,frame);
                 }
-                Part("유리 시인성 띠",x,.021f,1.035f,width*.5f-.076f,.006f,.044f,trim);
+                foreach(float face in new[]{-1f,1f}){
+                    Part("안전 띠",x,.015f*face,1.044f,width*.5f-.066f,.003f,.071f,opal);
+                    Part("로고 띠",x,.016f*face,1.104f,width*.5f-.066f,.003f,.009f,Accent(name));
+                    Part("강화유리 하부 보호판",x,.023f*face,.119f,width*.5f-.061f,.014f,.126f,trim);
+                    Part("하부 마감 띠",x,.032f*face,.166f,width*.5f-.067f,.004f,.011f,frame);
+                    var badge=Part("방향 표식",side*.137f,.019f*face,1.044f,.113f,.004f,.059f,Accent(name));
+                    foreach(int dir in new[]{-1,1})
+                        Part("자동문 화살표",side*.14f,.023f*face,1.044f+dir*.009f,.031f,.003f,.008f,opal).rotation=Quaternion.Euler(0,0,-dir*side*37);
+                }
+                Part("방풍 고무",side*.005f,0,1.092f,.009f,.063f,2.091f,seal);
                 Part("미닫이 바닥 가이드",x,0,.03f,width*.5f-.052f,.083f,.045f,trim);
                 if(animate) leaf.gameObject.AddComponent<SlidingLeaf>().StartAt(floor,side*(width*.5f-.11f));
             }
@@ -93,15 +111,30 @@ namespace Sightline
     internal sealed class SlidingLeaf : MonoBehaviour
     {
         Vector3 closed;
-        float travel;
-        internal void StartAt(Vector3 origin,float distance){closed=origin;travel=distance;}
+        float travel;bool lateral;float hold,progress;
+#if HELMOM_QA
+        internal Vector3 ClosedPoint=>closed;
+        internal float Fraction=>Mathf.SmoothStep(0,1,progress);
+#endif
+        Vector3 previousEye;
+        float lastSpeed;
+        internal void StartAt(Vector3 origin,float distance,bool alongZ=false){closed=origin;travel=distance;lateral=alongZ;}
         void Update()
         {
             var eye=Camera.main;
-            bool close=eye!=null&&Mathf.Abs(eye.transform.position.x-closed.x)<1.45f&&
-                Mathf.Abs(eye.transform.position.z-closed.z)<1.52f&&Mathf.Abs(eye.transform.position.y-closed.y)<2.5f;
-            var target=closed+Vector3.right*(close?travel:0);
-            transform.position=Vector3.MoveTowards(transform.position,target,Time.deltaTime*1.6f);
+            Vector3 distance=eye!=null?eye.transform.position-closed:Vector3.up*10;
+            var now=eye!=null?eye.transform.position:previousEye;
+            var stride=now-previousEye;
+            previousEye=now;
+            float longitudinal=lateral?distance.x:distance.z;
+            float speed=stride.sqrMagnitude<.64f?Mathf.Clamp(-Mathf.Sign(longitudinal)*(lateral?stride.x:stride.z)/Mathf.Max(.001f,Time.deltaTime),0,7):0;
+            lastSpeed=Mathf.Max(speed,lastSpeed-Time.deltaTime*17);
+            float trigger=Mathf.Max(1.838f,.46f+lastSpeed*.409f);
+            bool close=Mathf.Abs(lateral?distance.z:distance.x)<1.28f&&
+                Mathf.Abs(lateral?distance.x:distance.z)<trigger&&Mathf.Abs(distance.y)<2.5f;
+            if(close)hold=.605f;else hold=Mathf.Max(0,hold-Time.deltaTime);
+            progress=Mathf.MoveTowards(progress,hold>0?1:0,Time.deltaTime*(hold>0?2.345f:1.45f));
+            transform.position=closed+(lateral?Vector3.forward:Vector3.right)*(travel*Mathf.SmoothStep(0,1,progress));
         }
     }
 }

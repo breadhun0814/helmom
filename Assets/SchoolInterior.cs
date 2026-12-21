@@ -4,7 +4,10 @@ namespace Sightline {
 internal static class SchoolInterior {
  static readonly Color ivory=new Color(.85f,.84f,.78f), steel=new Color(.34f,.38f,.36f), oak=new Color(.62f,.48f,.29f);
  static Transform Part(string n,Vector3 p,Vector3 s,Color c,int material=-1){var t=Box(n,p,s,c);if(material>=0)SchoolMaterials.Apply(t,material==0?2:material==1?1:4);else if(c==steel)SchoolMaterials.Apply(t,3);if(n.Contains("상판")||n.Contains("합판")||n.Contains("테두리")){t.GetComponent<MeshFilter>().sharedMesh=Rounded(s,.008f);t.localScale=Vector3.one;var collider=t.GetComponent<BoxCollider>();if(collider!=null)collider.size=s;}return t;}
+ static readonly System.Collections.Generic.Dictionary<(Vector3,float),Mesh> roundedCache=new System.Collections.Generic.Dictionary<(Vector3,float),Mesh>();
  internal static Mesh Rounded(Vector3 size,float radius){
+  var key=(size,radius);
+  if(roundedCache.TryGetValue(key,out var cached))return cached;
   var vertices=new System.Collections.Generic.List<Vector3>();var normals=new System.Collections.Generic.List<Vector3>();var indices=new System.Collections.Generic.List<int>();var uv=new System.Collections.Generic.List<Vector2>();
   Vector3 h=size*.5f;radius=Mathf.Min(radius,Mathf.Min(h.x,Mathf.Min(h.y,h.z))*.8f);Vector3 core=h-Vector3.one*radius;
   float Coord(int i,float half){float[] values={-half,-half+radius,-half+2*radius,0,half-2*radius,half-radius,half};return values[i];}
@@ -17,7 +20,7 @@ internal static class SchoolInterior {
    }
    for(int y=0;y<6;y++)for(int x=0;x<6;x++){int i=start+y*7+x;if(sign>0)indices.AddRange(new[]{i,i+1,i+8,i,i+8,i+7});else indices.AddRange(new[]{i,i+8,i+1,i,i+7,i+8});}
   }
-  var mesh=new Mesh{name="모서리를 둥글린 교실 가구"};mesh.SetVertices(vertices);mesh.SetNormals(normals);mesh.SetUVs(0,uv);mesh.SetTriangles(indices,0);mesh.RecalculateBounds();return mesh;
+  var mesh=new Mesh{name="모서리를 둥글린 교실 가구"};mesh.SetVertices(vertices);mesh.SetNormals(normals);mesh.SetUVs(0,uv);mesh.SetTriangles(indices,0);mesh.RecalculateBounds();roundedCache[key]=mesh;return mesh;
  }
  static void Glass(string name,Vector3 p,Vector3 s){var t=Part(name,p,s,Color.white);var m=new Material(Resources.Load<Shader>("SchoolGlass"));m.color=new Color(.65f,.78f,.82f,.16f);t.GetComponent<Renderer>().sharedMaterial=m;}
  internal static void Build(){
@@ -118,32 +121,32 @@ internal static class SchoolInterior {
    foreach(float front in new[]{-1f,1f})Part("책상 고무 발캡",new Vector3(legX,.035f,z+front*d*.45f),new Vector3(.06f,.055f,.075f),new Color(.1f,.11f,.1f));
    Part("책상 상판 지지대",new Vector3(legX,h-.04f,z),new Vector3(.036f,.036f,d-.04f),steel);
   }
-  Part("책상 하부 책받침 바닥",new Vector3(x,h-.15f,z+.035f),new Vector3(w-.15f,.018f,d-.11f),steel);
+  Part("책상 하부 책받침 바닥",new Vector3(x,h-.127f,z+.112f),new Vector3(w-.15f,.018f,d-.31f),steel);
   Part("책상 책받침 앞판",new Vector3(x,h-.1f,z+d*.5f-.04f),new Vector3(w-.15f,.09f,.018f),steel);
   Pipe("책상 하부 가로 보강대",new Vector3(x-w*.5f+.09f,.29f,z+.12f),new Vector3(x+w*.5f-.09f,.29f,z+.12f),.028f);
-  if(x<1199&&z<3){
+  if(z<3 && !(Mathf.Abs(x-1200.1f)<.02f&&z<-.9f)){
    var book=Part("수업 중 펼쳐둔 교과서",new Vector3(x-.06f,h+.035f,z+.02f),new Vector3(.31f,.013f,.22f),new Color(.83f,.82f,.72f));
    book.rotation=Quaternion.Euler(0,Mathf.Sin(x*5+z)*7,0);
    Part("교과서 제본선",new Vector3(x-.06f,h+.043f,z+.02f),new Vector3(.002f,.002f,.21f),steel);
    for(int line=0;line<7;line++)Part("교과서 인쇄",new Vector3(x-.14f,h+.044f,z-.05f+line*.019f),new Vector3(.09f,.001f,.002f),steel);
-   Pipe("책상 위 연필",new Vector3(x+.17f,h+.035f,z-.08f),new Vector3(x+.21f,h+.035f,z+.09f),.006f);
+   Pipe("책상 위 연필",new Vector3(x+.147f,h+.026f,z-.08f),new Vector3(x+.182f,h+.026f,z+.09f),.006f);
   }
  }
  internal static void Chair(float x,float z){
-  var seat=Part("성형 플라스틱 의자 좌판",new Vector3(x,.44f,z),new Vector3(.44f,.035f,.42f),ivory);seat.GetComponent<MeshFilter>().sharedMesh=Rounded(new Vector3(.44f,.035f,.42f),.014f);seat.localScale=Vector3.one;seat.GetComponent<BoxCollider>().size=new Vector3(.44f,.035f,.42f);SchoolMaterials.Apply(seat,3);
+  var seat=Part("성형 플라스틱 의자 좌판",new Vector3(x,.445f,z-.024f),new Vector3(.445f,.035f,.366f),ivory);seat.GetComponent<MeshFilter>().sharedMesh=Rounded(new Vector3(.445f,.035f,.366f),.014f);seat.localScale=Vector3.one;seat.GetComponent<BoxCollider>().size=new Vector3(.445f,.035f,.366f);SchoolMaterials.Apply(seat,3);
   // Separate slats form real ventilation slots, visible from both sides.
   foreach(float y in new[]{.64f,.87f}){
-   var rail=Part("의자 등받이 곡면 테두리",new Vector3(x,y,z-.32f),new Vector3(.44f,.045f,.035f),ivory);SchoolMaterials.Apply(rail,3);
+   var rail=Part("의자 등받이 곡면 테두리",new Vector3(x,y,z-.265f),new Vector3(.44f,.045f,.035f),ivory);SchoolMaterials.Apply(rail,3);
   }
   for(int i=0;i<11;i++){
-   float offset=-.2f+i*.04f;var slat=Part("의자 등받이 통풍살",new Vector3(x+offset,.755f,z-.32f+offset*offset*.8f),new Vector3(.025f,.2f,.03f),ivory);SchoolMaterials.Apply(slat,3);
+   float offset=-.2f+i*.04f;var slat=Part("의자 등받이 통풍살",new Vector3(x+offset,.755f,z-.265f+offset*offset*.41f),new Vector3(.025f,.2f,.03f),ivory);SchoolMaterials.Apply(slat,3);
   }
   foreach(float side in new[]{-1f,1f}){
    var foot=new Vector3(x+side*.19f,.035f,z);
    Pipe("의자 T형 받침",foot+Vector3.back*.23f,foot+Vector3.forward*.23f,.035f);
    Pipe("의자 높이 조절 기둥",foot,new Vector3(x+side*.17f,.42f,z),.034f);
    foreach(float front in new[]{-1f,1f})Part("의자 고무 발캡",foot+Vector3.forward*front*.23f,new Vector3(.05f,.05f,.075f),new Color(.1f,.11f,.1f));
-   Pipe("의자 등받이 프레임",new Vector3(x+side*.18f,.41f,z),new Vector3(x+side*.18f,.85f,z-.35f),.025f);
+   Pipe("의자 등받이 프레임",new Vector3(x+side*.18f,.41f,z-.18f),new Vector3(x+side*.18f,.85f,z-.286f),.025f);
   }
  }
 }

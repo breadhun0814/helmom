@@ -12,8 +12,8 @@ public sealed partial class Chapter2 {
  case SchoolFixtureKind.Flush:SchoolNoise(a.At,7);Announce("물 내리는 소리가 화장실에 울린다.",3);break;
  case SchoolFixtureKind.Light:a.On=!a.On;followWorld.UpdateFixtureLight(a);AudioSource.PlayClipAtPoint(FacilitySound(3),a.At,.2f*PauseMenu.EffectsVolume);Announce(a.Label+" · "+(a.On?"켜짐":"꺼짐"),2);break;
  case SchoolFixtureKind.Alarm:SchoolNoise(a.At,10,true);Announce(a.Note+" 소리가 나는 동안 다른 계단으로 돌아가자.",4);break;
- case SchoolFixtureKind.Supply:if(a.Used){Announce("이미 챙긴 보급함이다.",2);return true;}a.Used=true;cans=Mathf.Min(5,cans+2);schoolGrace=Mathf.Max(schoolGrace,3);Announce("빈 캔 두 개와 응급용품을 챙겼다. 잠깐 숨을 돌릴 수 있다.",3);break;
- case SchoolFixtureKind.Cooler:if(a.Time>0){Announce("물을 마신 뒤 잠시 기다리자.",2);return true;}a.Time=30;speedBoost=6;Announce("물을 마시고 숨을 골랐다. 6초 동안 발걸음이 빨라진다.",3);break;
+ case SchoolFixtureKind.Supply:if(a.Used){Announce("이미 챙긴 보급함이다.",2);return true;}a.Used=true;Give(5);cans=Mathf.Min(5,cans+2);schoolGrace=Mathf.Max(schoolGrace,3);Announce("빈 캔과 소음 완충 패드을 챙겼다. 잠깐 숨을 돌릴 수 있다.",3);break;
+ case SchoolFixtureKind.Cooler:if(a.Time>0){Announce(Mathf.CeilToInt(a.Time)+"초 뒤에 다시 마실 수 있다.",2);return true;}a.Time=30;CatchBreath(.5f);speedBoost=Mathf.Max(6,speedBoost);Announce("물을 마시고 숨을 골랐다. 6초 동안 발걸음이 빨라진다.",3);break;
  case SchoolFixtureKind.Read:Announce(a.Note,6);break;
  }SaveGame();return true;}
 }

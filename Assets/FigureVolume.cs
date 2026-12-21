@@ -48,7 +48,7 @@ namespace Sightline
             new Vector3Int(0,0,1),new Vector3Int(1,0,1),new Vector3Int(1,1,1),new Vector3Int(0,1,1)
         };
 
-        internal static Pose From(Texture2D[] maps,float height)
+        internal static Pose From(Texture2D[] maps,float height,string model=null)
         {
             if (maps==null || maps.Length<4 || maps[0]==null || maps[1]==null || maps[2]==null || maps[3]==null)
                 return null;
@@ -59,7 +59,7 @@ namespace Sightline
             var photos=new Photo[4];
             for(int i=0;i<4;i++) photos[i]=new Photo(maps[i],height);
             var pose=new Pose();
-            pose.Mesh=MakeMesh(photos,height);
+            pose.Mesh=LoadCast(model,height,photos[0].Span,photos[1].Span) ?? MakeMesh(photos,height);
             pose.Surface=new Material(shader);
             pose.Surface.SetTexture("_Front",maps[0]);
             pose.Surface.SetTexture("_Right",maps[1]);
@@ -69,6 +69,68 @@ namespace Sightline
             pose.Surface.SetFloat("_Height",height);
             poses.Add(maps,pose);
             return pose;
+        }
+
+        static Mesh LoadCast(string key,float height,float width,float depth)
+        {
+            if(string.IsNullOrEmpty(key)) return null;
+            string path=System.IO.Path.Combine(Application.streamingAssetsPath,"Cast",key+".bytes");
+            if(!System.IO.File.Exists(path))return null;
+            using var input=new System.IO.BinaryReader(new System.IO.MemoryStream(System.IO.File.ReadAllBytes(path)));
+            int n=input.ReadInt32(), count=input.ReadInt32();
+            float sx=width/input.ReadSingle(),sz=depth/input.ReadSingle();
+            if(n<=0||n>65535||count<=0||count%3!=0||16L+20L*n+4L*count!=input.BaseStream.Length)return null;
+            var v=new Vector3[n];var uv=new Vector2[n];var indices=new int[count];
+            for(int i=0;i<n;i++){
+                v[i]=new Vector3(input.ReadSingle()*sx,input.ReadSingle()*height,input.ReadSingle()*sz);
+                uv[i]=new Vector2(input.ReadSingle(),input.ReadSingle()*sz);
+            }
+            for(int i=0;i<count;i++) indices[i]=input.ReadInt32();
+            var mesh=new Mesh{name="Cast "+key,vertices=v,uv=uv,triangles=indices};
+            mesh.RecalculateNormals();
+            if(!key.StartsWith("StudentSeated")){
+                var normal=mesh.normals;
+                var meshOriginal=mesh.normals;
+                bool apron=key=="SnackOwner0";
+                for(int i=0;i<n;i++){
+                    float h=v[i].y/height, x=v[i].x, z=v[i].z-uv[i].y;
+                    float ax=Mathf.Abs(x);
+                    if(h>.802f){
+                        float strength=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.802f,.85f,h));
+                        float hair=apron?.017f:key=="StaffTurnaround30"?.008f:.018f;
+                        uv[i].y-=strength*hair;
+                        uv[i].x+=strength*(apron?.11f:key=="StaffTurnaround30"?-.09f:.07f);
+                        continue;
+                    }
+                    if(h<.085f)continue;
+                    // Keep the texture selection stable across seams, folds and the inside leg.
+                    float weight=Mathf.InverseLerp(.09f,.17f,h)*Mathf.InverseLerp(.81f,.77f,h);
+                    float limb=apron?.207f:width*.407f;
+                    float edge=Mathf.InverseLerp(limb*.77f,limb,ax);
+                    float front=z;
+                    if(apron && h>.32f)front=v[i].z+.026f;
+                    if(ax<.059f&&h<.51f){
+                        normal[i]=new Vector3(0,0,z<0?-1:1);
+                    }else if(h>.398f||apron&&h>.31f){
+                        var contour=new Vector3(Mathf.Sign(x)*edge*.082f,0,front).normalized;
+                        normal[i]=Vector3.Lerp(normal[i],contour,weight*.86f).normalized;
+                    }
+                    if(h<.48f&&ax<limb*.89f&&apron)uv[i].x=.85f;
+                    if(!apron&&h<.51f&&ax>.09f)
+                        normal[i]=meshOriginal[i];
+                    if(apron&&x<-.153f&&h>.402f&&h<.72f){
+                        float border=h<.56f?.025f:.002f;
+                        float side=Mathf.InverseLerp(border-.025f,border+.025f,v[i].z);
+                        normal[i]=Vector3.Lerp(Vector3.left,Vector3.forward,side).normalized;
+                        if(v[i].z<-.098f)normal[i]=Vector3.back;
+                        uv[i].x=.86f;
+                    }
+                }
+                mesh.normals=normal;
+                mesh.uv=uv;
+            }
+            Debug.Log("Cast loaded "+key);
+            return mesh;
         }
 
         static Mesh MakeMesh(Photo[] photos,float height)

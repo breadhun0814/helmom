@@ -31,7 +31,11 @@ namespace Sightline
 
         internal static void Build()
         {
-            CreateAcademy();
+            var previous=BuildParent;
+            var wing=new GameObject("학원 실내").transform;
+            wing.SetParent(previous,true);BuildParent=wing;
+            try{CreateAcademy();Physics.SyncTransforms();FloorFinish.Shade(wing);}
+            finally{BuildParent=previous;}
             AcademyFront();
             CreateSnackShop();
             Lobby();
@@ -68,9 +72,9 @@ namespace Sightline
                 float attention=at.sqrMagnitude>.01f ?
                     Mathf.Clamp(Vector3.SignedAngle(Vector3.forward,at,Vector3.up),-48f,48f) : 0f;
                 float speaking=face.Speaking ? 1f : 0f;
-                float yaw=Mathf.Lerp(ambient,attention,speaking*.76f);
+                float yaw=Mathf.Lerp(ambient,attention,speaking*.085f);
                 student.localRotation=Quaternion.RotateTowards(student.localRotation,
-                    Quaternion.Euler(Mathf.Sin(Time.time*3.3f)*face.Emphasis*2f,yaw,0),170f*Time.deltaTime);
+                    Quaternion.Euler(Mathf.Sin(Time.time*3.3f)*face.Emphasis*.4f,yaw,0),170f*Time.deltaTime);
             }
         }
 
@@ -122,8 +126,8 @@ namespace Sightline
             Room("자습실",107.30f,5.3f,9.0f,PhotoArt.Surface.Plaster,rightOpening:-1.31f);
             EntranceDetails.Frame("2강의실",Point(116.45f,1.62f),1.18f,false,true);
             EntranceDetails.Frame("자습실",Point(109.95f,-1.31f),1.18f,false,true);
-            Poster(116.35f,1.62f,2.30f,"2강의실",-90f);
-            Poster(110.05f,-1.31f,2.30f,"자습실",90f);
+            AcademyFinish.SideDoor("2강의실",1,1.62f);
+            AcademyFinish.SideDoor("자습실",-1,-1.31f);
             AcademyExtraRooms();
             var board = Box("칠판",Point(100.05f,5.43f,1.69f),Point(5.75f,.16f,1.65f),
                 new Color(.10f,.205f,.165f));
@@ -138,12 +142,15 @@ namespace Sightline
 
             Box("교탁 상판",Point(97.42f,4.1f,1.01f),Point(1.05f,.53f,.11f),timber,ObstacleLayer);
             Box("교탁",Point(97.42f,4.1f,.50f),Point(.88f,.48f,1f),dark,ObstacleLayer);
+            SceneProps.Put("open-laptop-computer",new Vector3(97.309f,1.069f,4.1f),.309f,-7);
+            SceneProps.Put("stack-of-books",new Vector3(97.734f,1.069f,4.15f),.167f,-5);
+            SceneProps.Put("wall-air-conditioner",new Vector3(103.346f,2.277f,5.223f),.388f,180);
             BorderDoor("강의실 뒷문",Point(103.10f,-5.45f,1.02f),true);
             Sign("강의실 뒷문",Point(103.10f,-5.38f,2.28f),.18f,Color.white,dark,1.56f,true);
             BorderDoor("3강의실",Point(112,4.99f,1.02f),false);
             BorderDoor("학원 출입구",Point(114.20f,-4.94f,1.02f),true);
-            Sign("중3 수학 · 3강의실",Point(112,4.915f,2.23f),.19f,Color.white,dark,2.43f);
-            Sign("학원 출입구",Point(114.20f,-4.87f,2.24f),.21f,Color.white,dark,1.57f,true);
+            Sign("중3 수학 · 3강의실",Point(112,4.813f,2.373f),.19f,Color.white,dark,2.43f);
+            Sign("학원 출입구",Point(114.20f,-4.759f,2.533f),.21f,Color.white,dark,1.57f,true);
 
             studentsInSeats.Clear();
             classContactPositions.Clear();
@@ -155,25 +162,23 @@ namespace Sightline
                 bool playerSeat = col == 0 && row == 0;
                 DeskSet(x,z,playerSeat);
                 if (playerSeat) continue;
-                classContactPositions.Add(Point(x,z-.69f,.02f));
-                studentsInSeats.Add(SeatedStudent(Point(x,z-.69f,.006f),ClassLooks[studentsInSeats.Count]));
+                classContactPositions.Add(Point(x,z-.64f,.02f));
+                studentsInSeats.Add(SeatedStudent(Point(x,z-.64f,0f),ClassLooks[studentsInSeats.Count]));
             }
             teacher = AcademyTeacher(Point(100.6f,4.88f));
-            DepthWindow(104.27f,2.53f,2.38f,PhotoArt.Academy[1]);
-            DepthWindow(104.27f,-.72f,2.38f,PhotoArt.Academy[1]);
-            Poster(96.07f,1.1f,1.80f,"수학 학원",-90f);
-            Poster(115.57f,.8f,1.74f,"수강 안내",90f);
+            TutorFinish.Classroom();
+            AcademyFinish.Lobby();
             if (PhotoArt.Academy[3] != null) PhotoPlane("학원 수업 시간표",Point(111.1f,4.943f,1.66f),PhotoArt.Academy[3],.74f,false,.84f);
         }
 
         static void DeskSet(float x,float z,bool playerSeat)
         {
-            var deskTop=Box("학생 책상 상판",Point(x,z,.741f),Point(1.14f,.59f,.038f),timber,ObstacleLayer);SchoolMaterials.Apply(deskTop,1);InteriorFinish.Round(deskTop,.018f);
+            var deskTop=Box("학생 책상 상판",Point(x,z,.741f),Point(1.14f,.59f,.038f),timber,ObstacleLayer);InteriorFinish.Round(deskTop,.018f);StreetFinish.Veneer(deskTop,"white_maple_veneer",1.672f);
             var book=Box("문제집",Point(x+.21f,z+.07f,.781f),Point(.29f,.25f,.024f),plaster);
-            book.rotation=Quaternion.Euler(0,175f,0);
+            book.rotation=Quaternion.Euler(0,177f+7f*Mathf.Sin(9*x+z),0);
             DetailModels.FinishDetail(book,1,Color.white);
             var note=Box("노트",Point(x-.23f,z-.05f,.779f),Point(.28f,.23f,.022f),plaster);
-            note.rotation=Quaternion.Euler(0,188f,0);
+            note.rotation=Quaternion.Euler(0,182f+6f*Mathf.Cos(x+z*5),0);
             DetailModels.FinishDetail(note,0,Color.white);
             Box("샤프",Point(x+.05f,z-.13f,.787f),Point(.14f,.015f,.015f),dark).rotation =
                 Quaternion.Euler(0,22,0);
@@ -181,16 +186,7 @@ namespace Sightline
             foreach (int end in new[]{ -1, 1 })
                 DetailModels.Tube("책상 다리",Point(x+side*.48f,z+end*.23f,.015f),
                     Point(x+side*.48f,z+end*.23f,.72f),.039f,steel);
-            var seat = Box("의자 좌판",Point(x,z-.65f,.45f),Point(.43f,.40f,.065f),dark,
-                playerSeat ? 0 : ObstacleLayer);
-            InteriorFinish.Apply(seat,0);InteriorFinish.Round(seat,.025f);
-            var backRest=Box("의자 등받이",Point(x,z-.85f,.67f),Point(.43f,.072f,.33f),dark);
-            backRest.rotation=Quaternion.Euler(-5,0,0);
-            InteriorFinish.Apply(backRest,0);InteriorFinish.Round(backRest,.025f);
-            DetailModels.ChairLegs(x,z-.65f,0,.425f,.162f,.15f);
-            foreach (int side in new[]{-1,1})
-                DetailModels.Tube("의자 등받이 연결대",Point(x+side*.16f,z-.82f,.40f),
-                    Point(x+side*.16f,z-.855f,.70f),.027f,steel);
+            ClassFurniture.Academy(x,z,playerSeat);
         }
 
         static void AcademyFront()
@@ -215,7 +211,7 @@ namespace Sightline
             }
             foreach(float x in new[]{-12.64f,-10.89f})
             {
-                Box("학원 1층 창 안쪽 판",Point(x,-4.923f,1.235f),Point(1.55f,.072f,2.03f),dark);
+                WindowLight.Fit(Box("학원 1층 창 안쪽 판",Point(x,-4.923f,1.235f),Point(1.55f,.072f,2.03f),dark),true);
                 EntranceDetails.GlassPanel("학원 1층 진입 홀 유리",Point(x,-4.975f,1.235f),Point(1.50f,.017f,1.99f));
                 foreach(int side in new[]{-1,1})
                     Box("학원 1층 창호",Point(x+side*.76f,-4.99f,1.235f),Point(.060f,.060f,2.08f),steel);
@@ -241,7 +237,7 @@ namespace Sightline
                     PhotoArt.Venue[0],.80f,false,.80f,-90);
             }            DetailModels.Tube("돌출 간판 고정대",Point(5.13f,-7.44f,2.47f),Point(5.13f,-7.72f,2.47f),.041f,steel);
             DetailModels.Tube("돌출 간판 고정대",Point(9.26f,-7.44f,2.47f),Point(9.26f,-7.72f,2.47f),.041f,steel);
-            Sign("영업 중",Point(7.51f,-7.568f,1.51f),.115f,Color.white,new Color(.42f,.16f,.14f),.44f);
+            Sign("영업 중",Point(6.21f,-7.591f,1.514f),.115f,Color.white,new Color(.42f,.16f,.14f),.44f);
             Box("분식집 적갈색 차양",Point(7.2f,-7.77f,2.18f),Point(5.03f,.776f,.109f),
                 new Color(.49f,.18f,.14f));
             BorderDoor("분식집 출입문",Point(7.18f,-7.47f,1.02f),false);
@@ -458,8 +454,8 @@ namespace Sightline
                 Box("자습 칸막이",Point(x-.55f,z,.955f),Point(.043f,.55f,.40f),timber);
                 Box("자습 칸막이 뒤판",Point(x,z+.27f,.96f),Point(1.12f,.042f,.40f),timber);
             }
-            Box("교실 시간표 게시판",Point(113.3f,4.90f,1.55f),Point(.82f,.055f,.62f),timber);
-            SignOnBoard("2강의실  수학\n자습실  조용히",Point(113.3f,4.862f,1.55f),.15f);
+            Box("교실 시간표 게시판",Point(114.184f,4.90f,1.55f),Point(1.145f,.055f,.607f),dark);
+            SignOnBoard("2강의실  수학\n자습실  조용히",Point(114.184f,4.862f,1.55f),.116f);
         }
 
         static void Room(string name,float x,float width,float depth,PhotoArt.Surface surface,
@@ -471,6 +467,9 @@ namespace Sightline
             bool academyRoom = name == "3강의실" || name == "학원 복도" || name == "2강의실" || name == "자습실";
             if (academyRoom) surface = PhotoArt.Surface.Plaster;
             bool snackRoom = name == "은하 분식 홀";
+            float Portal(int side)=>side<0?name switch{
+                "3강의실"=>103.1f,"학원 복도"=>114.2f,"은하 분식 홀"=>143.4f,"101동 공동현관"=>168.4f,_=>float.NaN
+            }:name=="학원 복도"?112:float.NaN;
             foreach (int side in new[]{ -1, 1 })
             {
                 void WallFinish(Transform piece,float length)
@@ -494,6 +493,21 @@ namespace Sightline
                     WallFinish(Box(name+" 출입구 상인방",Point(wx,opening,2.52f),
                         Point(wall,half*2,.88f),plaster,ObstacleLayer),half*2);
                 }
+                float entry=Portal(side);
+                if(!float.IsNaN(entry)){
+                    bool wooden=entry==103.1f||entry==112f;
+                    float w=wooden?1.19f:1.36f,top=wooden?2.065f:2.224f;
+                    float line=side*depth*.5f;
+                    foreach(int dir in new[]{-1,1}){
+                        float edge=x+dir*width*.5f, jamb=entry+dir*w*.5f;
+                        float span=Mathf.Abs(edge-jamb);
+                        WallFinish(Box(name+" 출입구 벽",Point((edge+jamb)*.5f,line,1.48f),Point(span,wall,2.96f),plaster,ObstacleLayer),span);
+                        Box("걸레받이",Point((edge+jamb)*.5f,line-side*.1f,.063f),Point(span,.052f,.111f),dark);
+                    }
+                    WallFinish(Box(name+" 인방",Point(entry,line,(top+2.96f)*.5f),Point(w,wall,2.96f-top),plaster,ObstacleLayer),w);
+                    EntranceDetails.ReturnHall(Point(entry,line),side,w,wooden);
+                    continue;
+                }
                 WallFinish(Box(name+" 벽",Point(x,side*depth*.5f,1.48f),
                     Point(width,wall,2.96f),plaster,ObstacleLayer),width);
             }
@@ -514,16 +528,26 @@ namespace Sightline
             {
                 Box("천장 모서리 몰딩",Point(x+edge*(width*.5f-.14f),0,2.856f),
                     Point(.18f,depth,.097f),plaster);
-                Box("바닥 모서리 몰딩",Point(x,edge*(depth*.5f-.1f),.063f),
+                if(float.IsNaN(Portal(edge)))Box("바닥 모서리 몰딩",Point(x,edge*(depth*.5f-.1f),.063f),
                     Point(width,.052f,.111f),dark);
             }
             Box(name+" 천장",Point(x,0,2.98f),Point(width,depth,.14f),plaster,ObstacleLayer);
             for (int i=0; i<3; i++)
             {
                 float z = -depth*.32f+i*depth*.32f;
-                Box("형광등",Point(x,z,2.89f),Point(2.24f,.26f,.065f),Color.white);
+                var fixture=Box("형광등 하우징",Point(x,z,2.871f),Point(2.24f,.277f,.073f),steel);
+                InteriorFinish.Round(fixture,.012f);
+                var led=Box("확산 커버",Point(x,z,2.828f),Point(2.193f,.238f,.034f),Color.white);
+                var mat=TexturedMaterial(null,Color.white);
+                mat.EnableKeyword("_EMISSION");mat.SetColor("_EmissionColor",new Color(.901f,.907f,.858f));
+                led.GetComponent<Renderer>().sharedMaterial=mat;
                 var light = new GameObject("실내 조명").AddComponent<Light>();
+                light.transform.SetParent(BuildParent,true);
                 light.type = LightType.Point;
+                if(name=="3강의실"&&i==1){
+                    light.shadows=LightShadows.Soft;light.shadowBias=.017f;light.shadowNormalBias=.05f;
+                    light.shadowStrength=.63f;light.renderMode=LightRenderMode.ForcePixel;
+                }
                 light.transform.position = Point(x,z,2.67f);
                 light.color = new Color(1f,.97f,.88f);
                 light.intensity = 1.1f;

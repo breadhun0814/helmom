@@ -1,0 +1,546 @@
+[pace.log]
+PASS clear space around friend
+PASS walk from spawn to friend (4.72, -1.29, 14.15)
+PASS friend gap 0.93967
+PASS no sitting or jump
+PASS faces approach (-1.00, 0.00, 0.00)
+PASS faces approach (0.00, 0.00, -1.00)
+PASS faces approach (0.00, 0.00, 1.00)
+PASS legacy save
+PASS conversation advanced 6
+PASS waypoint (3.96, 0.00, 12.00) player (3.97, -1.29, 12.12)
+PASS waypoint (3.96, 0.00, 9.86) player (3.96, -1.29, 10.00)
+PASS waypoint (3.96, 0.00, 4.42) player (3.96, 0.11, 4.52)
+PASS waypoint (3.95, 0.00, -2.90) player (3.95, 0.11, -2.76)
+PASS waypoint (2.90, 0.00, -5.50) player (2.93, 0.13, -5.41)
+PASS waypoint (-5.80, 0.00, -5.65) player (-5.70, 0.13, -5.65)
+PASS waypoint (-8.75, 0.00, -5.83) player (-8.64, 0.08, -5.82)
+PASS arrived at academy
+PASS exhaustion 30
+PASS walking rest 30 0.1764706
+PASS resume after 30% 30
+PASS rest to full 30
+PASS exhaustion 60
+PASS walking rest 60 0.1764707
+PASS resume after 30% 60
+PASS rest to full 60
+PASS exhaustion 120
+PASS walking rest 120 0.1764705
+PASS resume after 30% 120
+PASS rest to full 120
+PASS city pace at 0 keys 4.69
+PASS city pace at 1 keys 4.78
+PASS city pace at 2 keys 4.87
+PASS city pace at 3 keys 4.96
+PASS city pace at 4 keys 5.05
+PASS city pace at 5 keys 5.14
+PASS walk 3.100002
+PASS sprint 5.599995 wind 0.7499967
+PASS forced walk 2.63269 wind 0
+PASS old save defaults
+PASS fatigue saved
+PASS stationary with shift 0.1444444
+PASS blocked wall 0.5888889
+PASS drink refills
+PASS phone visible above stamina
+PHONE POSITION (-116.00, 189.00) alpha 1
+PASS cover stops and recovers
+PASS street retry
+PASS school HUD
+PASS cooler and stall exist
+PASS drink from cooler
+PASS cooler prevents repeat
+PASS cooler reset
+PASS cooler saved 24
+PASS cooler usable again
+PASS locked stall breathing 0.4554094
+PASS crouch height 0.8700001
+PASS left stall
+PASS school retry
+PACE COMPLETE
+[friend.log]
+WAITING (4.97, -1.37, 13.15) size 1.62 facing (-0.38, 0.00, 0.92)
+TALKING (4.97, -1.37, 13.15) head (4.97, 0.12, 13.15) size 1.62 facing (-0.38, 0.00, 0.92)
+FRIEND COMPLETE
+[city.log]
+CITY PASS hide 설비함 뒤 at (-5.85, 0.08, -2.38) goal (-5.90, 0.04, -2.30)
+CITY PASS enter 설비함 뒤
+CITY PASS leave 설비함 뒤
+CITY PASS hide 골목 창고 at (-6.80, -0.55, 7.13) goal (-6.82, -0.76, 7.15)
+CITY PASS enter 골목 창고
+CITY PASS leave 골목 창고
+CITY PASS hide 놀이터 관리함 at (7.73, -1.29, 15.45) goal (7.75, -1.32, 15.45)
+CITY PASS enter 놀이터 관리함
+CITY PASS leave 놀이터 관리함
+CITY PASS hide 놀이터 놀이집 at (5.94, -1.28, 30.07) goal (5.96, -1.37, 30.10)
+CITY PASS enter 놀이터 놀이집
+CITY PASS leave 놀이터 놀이집
+CITY PASS hide 미끄럼틀 아래 at (1.36, -1.28, 36.01) goal (1.38, -1.36, 36.04)
+CITY PASS enter 미끄럼틀 아래
+CITY PASS leave 미끄럼틀 아래
+CITY PASS hide 학원 옆 분리수거함 at (10.01, 0.08, -1.93) goal (10.08, 0.04, -1.90)
+CITY PASS enter 학원 옆 분리수거함
+CITY PASS leave 학원 옆 분리수거함
+CITY PASS hide 단지 분리수거장 at (4.88, -1.28, 38.23) goal (4.83, -1.35, 38.30)
+CITY PASS enter 단지 분리수거장
+CITY PASS leave 단지 분리수거장
+CITY PASS hide 놀이터 수풀 at (-4.38, -1.28, 34.29) goal (-4.44, -1.37, 34.30)
+CITY PASS enter 놀이터 수풀
+CITY PASS leave 놀이터 수풀
+CITY PASS hide 104동 화단 수풀 at (-6.20, -1.28, 43.59) goal (-6.24, -1.36, 43.65)
+CITY PASS enter 104동 화단 수풀
+CITY PASS leave 104동 화단 수풀
+CITY PASS hide 북쪽 놀이터 장난감 보관실 at (9.84, -1.28, 107.26) goal (9.92, -1.37, 107.30)
+CITY PASS enter 북쪽 놀이터 장난감 보관실
+CITY PASS leave 북쪽 놀이터 장난감 보관실
+CITY PASS hide 운동장 옆 수거함 at (-9.70, -1.26, 104.79) goal (-9.72, -1.37, 104.80)
+CITY PASS enter 운동장 옆 수거함
+CITY PASS leave 운동장 옆 수거함
+CITY PASS hide 마트 옆 폐지 보관함 at (-23.62, -1.33, 56.91) goal (-23.62, -1.37, 57.00)
+CITY PASS enter 마트 옆 폐지 보관함
+CITY PASS leave 마트 옆 폐지 보관함
+CITY PASS hide 사무실 자전거 보관소 at (23.87, -1.33, 56.49) goal (23.92, -1.37, 56.50)
+CITY PASS enter 사무실 자전거 보관소
+CITY PASS leave 사무실 자전거 보관소
+CITY PASS hide 도서관 뒤 분리수거함 at (-35.66, -1.33, 88.98) goal (-35.72, -1.37, 89.00)
+CITY PASS enter 도서관 뒤 분리수거함
+CITY PASS leave 도서관 뒤 분리수거함
+CITY PASS hide 세탁소 옆 세탁물 수거함 at (-25.21, -1.29, 105.98) goal (-25.18, -1.37, 106.00)
+CITY PASS enter 세탁소 옆 세탁물 수거함
+CITY PASS leave 세탁소 옆 세탁물 수거함
+CITY PASS hide 보건의원 환기실 옆 at (27.02, -1.29, 83.60) goal (27.02, -1.37, 83.70)
+CITY PASS enter 보건의원 환기실 옆
+CITY PASS leave 보건의원 환기실 옆
+CITY PASS hide 북쪽 공원 나무 뒤 at (-13.98, -1.26, 96.41) goal (-14.02, -1.37, 96.50)
+CITY PASS enter 북쪽 공원 나무 뒤
+CITY PASS leave 북쪽 공원 나무 뒤
+CITY PASS north gate at (0.02, -1.29, 119.02) goal (0.05, -1.40, 119.05)
+CITY PASS residential approach 0/0 at (218.62, 0.08, -5.02) goal (218.55, 0.04, -5.00)
+CITY PASS residential door 0/0 at (216.65, 0.08, -5.00) goal (216.56, 0.04, -5.00)
+CITY PASS residential return 0/0 at (218.78, 0.08, -5.00) goal (218.88, 0.04, -5.00)
+CITY PASS residential approach 0/1 at (218.58, 0.08, -0.11) goal (218.55, 0.04, -0.02)
+CITY PASS residential door 0/1 at (216.61, 0.08, -0.03) goal (216.56, 0.04, -0.02)
+CITY PASS residential return 0/1 at (218.83, 0.08, -0.02) goal (218.88, 0.04, -0.02)
+CITY PASS residential approach 0/2 at (218.56, 0.08, 4.94) goal (218.55, 0.04, 4.96)
+CITY PASS residential door 0/2 at (216.59, 0.08, 4.96) goal (216.56, 0.04, 4.96)
+CITY PASS residential return 0/2 at (218.80, 0.08, 4.96) goal (218.88, 0.04, 4.96)
+CITY PASS residential approach 1/0 at (247.62, 0.08, -5.02) goal (247.55, 0.04, -5.00)
+CITY PASS residential door 1/0 at (245.65, 0.08, -5.00) goal (245.56, 0.04, -5.00)
+CITY PASS residential return 1/0 at (247.78, 0.08, -5.00) goal (247.88, 0.04, -5.00)
+CITY PASS residential approach 1/1 at (247.58, 0.08, -0.11) goal (247.55, 0.04, -0.02)
+CITY PASS residential door 1/1 at (245.61, 0.08, -0.03) goal (245.56, 0.04, -0.02)
+CITY PASS residential return 1/1 at (247.83, 0.08, -0.02) goal (247.88, 0.04, -0.02)
+CITY PASS residential approach 1/2 at (247.56, 0.08, 4.94) goal (247.55, 0.04, 4.96)
+CITY PASS residential door 1/2 at (245.59, 0.08, 4.96) goal (245.56, 0.04, 4.96)
+CITY PASS residential return 1/2 at (247.80, 0.08, 4.96) goal (247.88, 0.04, 4.96)
+CITY PASS residential approach 2/0 at (276.62, 0.08, -5.02) goal (276.55, 0.04, -5.00)
+CITY PASS residential door 2/0 at (274.65, 0.08, -5.00) goal (274.56, 0.04, -5.00)
+CITY PASS residential return 2/0 at (276.78, 0.08, -5.00) goal (276.88, 0.04, -5.00)
+CITY PASS residential approach 2/1 at (276.58, 0.08, -0.11) goal (276.55, 0.04, -0.02)
+CITY PASS residential door 2/1 at (274.61, 0.08, -0.03) goal (274.56, 0.04, -0.02)
+CITY PASS residential return 2/1 at (276.83, 0.08, -0.02) goal (276.88, 0.04, -0.02)
+CITY PASS residential approach 2/2 at (276.56, 0.08, 4.94) goal (276.55, 0.04, 4.96)
+CITY PASS residential door 2/2 at (274.59, 0.08, 4.96) goal (274.56, 0.04, 4.96)
+CITY PASS residential return 2/2 at (276.80, 0.08, 4.96) goal (276.88, 0.04, 4.96)
+CITY PASS residential approach 3/0 at (305.62, 0.08, -5.02) goal (305.55, 0.04, -5.00)
+CITY PASS residential door 3/0 at (303.65, 0.08, -5.00) goal (303.56, 0.04, -5.00)
+CITY PASS residential return 3/0 at (305.78, 0.08, -5.00) goal (305.88, 0.04, -5.00)
+CITY PASS residential approach 3/1 at (305.58, 0.08, -0.11) goal (305.55, 0.04, -0.02)
+CITY PASS residential door 3/1 at (303.61, 0.08, -0.03) goal (303.56, 0.04, -0.02)
+CITY PASS residential return 3/1 at (305.83, 0.08, -0.02) goal (305.88, 0.04, -0.02)
+CITY PASS residential approach 3/2 at (305.56, 0.08, 4.94) goal (305.55, 0.04, 4.96)
+CITY PASS residential door 3/2 at (303.59, 0.08, 4.96) goal (303.56, 0.04, 4.96)
+CITY PASS residential return 3/2 at (305.80, 0.08, 4.96) goal (305.88, 0.04, 4.96)
+CITY PASS key 0 at (-4.80, -1.32, 16.63) goal (-4.80, -1.40, 16.70)
+CITY PASS collect 0
+CITY PASS key 1 at (-0.04, -1.29, 23.54) goal (0.00, -1.37, 23.60)
+CITY PASS collect 1
+CITY PASS key 2 at (-0.04, -1.27, 34.46) goal (0.00, -1.35, 34.50)
+CITY PASS collect 2
+CITY PASS key 3 at (-0.03, -1.27, 44.02) goal (0.00, -1.35, 44.10)
+CITY PASS collect 3
+CITY PASS key 4 at (8.60, -1.27, 43.49) goal (8.65, -1.35, 43.50)
+CITY PASS collect 4
+CITY PASS front 101동 at (8.54, -1.27, 27.13) goal (8.55, -1.40, 27.15)
+CITY PASS key 5 at (228.53, 0.08, 2.92) goal (228.60, 0.00, 2.90)
+CITY PASS collect 5
+CITY PASS exit 101동 at (222.03, 0.08, -6.93) goal (222.00, 0.03, -7.01)
+CITY PASS front 102동 at (-8.66, -1.27, 26.91) goal (-8.66, -1.40, 27.00)
+CITY PASS key 6 at (248.03, 0.08, 2.84) goal (248.00, 0.00, 2.90)
+CITY PASS collect 6
+CITY PASS exit 102동 at (250.94, 0.08, -6.99) goal (251.00, 0.03, -7.01)
+CITY PASS front 103동 at (9.55, -1.32, 39.22) goal (9.56, -1.40, 39.25)
+CITY PASS key 7 at (285.34, 0.08, 2.91) goal (285.40, 0.00, 2.90)
+CITY PASS collect 7
+CITY PASS exit 103동 at (280.03, 0.08, -6.98) goal (280.00, 0.03, -7.01)
+CITY PASS front 104동 at (-9.27, -1.27, 39.71) goal (-9.28, -1.40, 39.80)
+CITY PASS key 8 at (307.22, 0.08, 2.87) goal (307.20, 0.00, 2.90)
+CITY PASS collect 8
+CITY PASS exit 104동 at (309.02, 0.08, -6.92) goal (309.00, 0.03, -7.01)
+CITY PASS front 수학 학원 별관 at (12.98, -1.33, 63.43) goal (13.00, -1.40, 63.48)
+CITY PASS key 9 at (511.40, 0.08, 2.86) goal (511.40, 0.00, 2.90)
+CITY PASS collect 9
+CITY PASS exit 수학 학원 별관 at (512.00, 0.08, -6.98) goal (512.00, 0.03, -7.01)
+CITY PASS front 은하마트 at (-36.95, -1.33, 46.40) goal (-37.00, -1.40, 46.48)
+CITY PASS key 10 at (343.31, 0.08, 2.90) goal (343.40, 0.00, 2.90)
+CITY PASS collect 10
+CITY PASS exit 은하마트 at (338.05, 0.08, -6.95) goal (338.00, 0.03, -7.01)
+CITY PASS front 동네 도서관 at (-37.96, -1.33, 71.98) goal (-38.00, -1.40, 71.98)
+CITY PASS key 11 at (401.92, 0.08, 2.30) goal (402.00, 0.00, 2.30)
+CITY PASS collect 11
+CITY PASS exit 동네 도서관 at (396.03, 0.08, -6.92) goal (396.00, 0.03, -7.01)
+CITY PASS front 동네 세탁소 at (-37.97, -1.33, 97.44) goal (-38.00, -1.40, 97.48)
+CITY PASS key 12 at (448.01, 0.08, 2.26) goal (448.00, 0.00, 2.30)
+CITY PASS collect 12
+CITY PASS exit 동네 세탁소 at (453.95, 0.08, -6.94) goal (454.00, 0.03, -7.01)
+CITY PASS front 은하 제과점 at (-36.94, -1.33, 62.62) goal (-37.00, -1.40, 62.68)
+CITY PASS key 13 at (779.59, 0.08, 1.63) goal (779.60, 0.00, 1.70)
+CITY PASS collect 13
+CITY PASS exit 은하 제과점 at (773.08, 0.08, -6.98) goal (773.00, 0.03, -7.01)
+CITY PASS front 늘봄약국 at (36.96, -1.33, 87.87) goal (37.00, -1.40, 87.93)
+CITY PASS key 14 at (826.25, 0.08, 2.91) goal (826.20, 0.00, 2.90)
+CITY PASS collect 14
+CITY PASS exit 늘봄약국 at (830.96, 0.08, -6.96) goal (831.00, 0.03, -7.01)
+CITY PASS front 새빛 사무실 at (36.94, -1.33, 44.54) goal (37.00, -1.40, 44.48)
+CITY PASS key 15 at (362.83, 0.08, 2.30) goal (362.80, 0.00, 2.30)
+CITY PASS collect 15
+CITY PASS exit 새빛 사무실 at (366.97, 0.08, -6.98) goal (367.00, 0.03, -7.01)
+CITY PASS front 은하 보건의원 at (37.92, -1.33, 70.42) goal (38.00, -1.40, 70.48)
+CITY PASS key 16 at (418.47, 0.08, -0.12) goal (418.40, 0.00, -0.10)
+CITY PASS collect 16
+CITY PASS exit 은하 보건의원 at (424.99, 0.08, -6.92) goal (425.00, 0.03, -7.01)
+CITY PASS front 가람 문구창고 at (36.94, -1.33, 97.45) goal (37.00, -1.40, 97.48)
+CITY PASS key 17 at (486.54, 0.08, 2.90) goal (486.60, 0.00, 2.90)
+CITY PASS collect 17
+CITY PASS exit 가람 문구창고 at (483.03, 0.08, -6.99) goal (483.00, 0.03, -7.01)
+CITY PASS front 은하중학교 at (37.97, -1.28, 28.95) goal (38.00, -1.40, 28.98)
+CITY PASS key 18 at (746.38, 0.08, 2.87) goal (746.40, 0.00, 2.90)
+CITY PASS collect 18
+CITY PASS exit 은하중학교 at (744.08, 0.08, -6.99) goal (744.00, 0.03, -7.01)
+CITY PASS front 모퉁이 카페 at (36.97, -1.33, 61.91) goal (37.00, -1.40, 61.98)
+CITY PASS key 19 at (806.17, 0.08, 2.30) goal (806.20, 0.00, 2.30)
+CITY PASS collect 19
+CITY PASS exit 모퉁이 카페 at (802.03, 0.08, -6.98) goal (802.00, 0.03, -7.01)
+CITY PASS key 20 at (-0.06, -1.29, 55.94) goal (0.00, -1.37, 56.00)
+CITY PASS collect 20
+CITY PASS key 21 at (-24.99, -1.29, 71.97) goal (-25.00, -1.37, 72.00)
+CITY PASS collect 21
+CITY PASS key 22 at (24.94, -1.29, 87.95) goal (25.00, -1.37, 88.00)
+CITY PASS collect 22
+CITY PASS key 23 at (-0.03, -1.23, 103.97) goal (0.00, -1.31, 104.00)
+CITY PASS collect 23
+CITY PASS key 24 at (-24.99, -1.29, 111.97) goal (-25.00, -1.37, 112.00)
+CITY PASS collect 24
+CITY PASS academy entrance 2강의실 at (-8.85, 0.13, -5.36) goal (-9.00, 0.00, -5.00)
+CITY PASS hall 2강의실 at (115.75, 0.08, 1.54) goal (115.80, 0.04, 1.62)
+CITY PASS key 25 at (120.57, 0.08, 3.36) goal (120.63, 0.00, 3.39)
+CITY PASS collect 25
+CITY PASS exit 2강의실 at (114.20, 0.08, -4.16) goal (114.18, 0.03, -4.17)
+CITY PASS academy entrance 자습실 at (-8.85, 0.13, -5.36) goal (-9.00, 0.00, -5.00)
+CITY PASS hall 자습실 at (110.62, 0.08, -1.32) goal (110.58, 0.04, -1.31)
+CITY PASS key 26 at (108.42, 0.08, 3.33) goal (108.40, 0.00, 3.42)
+CITY PASS collect 26
+CITY PASS exit 자습실 at (114.13, 0.08, -4.14) goal (114.18, 0.03, -4.17)
+CITY PASS front 은하 문방구 at (0.06, 0.08, -1.73) goal (0.11, 0.00, -1.68)
+CITY PASS key 27 at (592.46, 0.08, 2.91) goal (592.40, 0.00, 2.90)
+CITY PASS collect 27
+CITY PASS exit 은하 문방구 at (598.97, 0.08, -6.93) goal (599.00, 0.03, -7.01)
+CITY PASS front 배송 사무실 at (0.14, 0.08, 4.65) goal (0.17, 0.00, 4.67)
+CITY PASS key 28 at (632.76, 0.08, 2.21) goal (632.80, 0.00, 2.30)
+CITY PASS collect 28
+CITY PASS exit 배송 사무실 at (628.08, 0.08, -6.95) goal (628.00, 0.03, -7.01)
+CITY PASS front 서쪽 주택 at (-12.73, 0.08, 0.61) goal (-12.78, 0.00, 0.63)
+CITY PASS key 29 at (661.76, 0.08, 2.91) goal (661.80, 0.00, 2.90)
+CITY PASS collect 29
+CITY PASS exit 서쪽 주택 at (657.03, 0.08, -6.98) goal (657.00, 0.03, -7.01)
+CITY PASS front 동쪽 상가 at (11.76, 0.08, 1.26) goal (11.80, 0.00, 1.27)
+CITY PASS key 30 at (680.09, 0.08, 1.06) goal (680.00, 0.00, 1.10)
+CITY PASS collect 30
+CITY PASS exit 동쪽 상가 at (685.99, 0.08, -6.99) goal (686.00, 0.03, -7.01)
+CITY PASS front 건너편 상가 at (0.20, 0.05, -15.43) goal (0.22, 0.00, -15.44)
+CITY PASS key 31 at (709.68, 0.08, 2.90) goal (709.60, 0.00, 2.90)
+CITY PASS collect 31
+CITY PASS exit 건너편 상가 at (714.94, 0.08, -6.94) goal (715.00, 0.03, -7.01)
+CITY PASS key spread 500/500
+CITY PASS escape classroom through lobby at (114.16, 0.08, -4.12) goal (114.18, 0.03, -4.17)
+CITY PASS reach reception phone at (113.75, 0.08, -1.30) goal (113.75, 0.03, -1.26)
+CITY PASS in range to speak to clerk
+CITY PASS reach new phone at (1501.95, 0.08, 1.82) goal (1502.00, 0.03, 1.84)
+CITY PASS phone in interaction range
+CITY PASS phone does not move player
+CITY PASS phone pickup
+CITY PASS walk to bedroom at (1497.69, 0.08, 2.52) goal (1497.69, 0.03, 2.58)
+CITY PASS bed in interaction range
+CITY COMPLETE 208 pass 0 fail
+[school.log]
+ROUTE PASS migrate older school saves
+ROUTE PASS school layouts 250
+ROUTE PASS 급식실문 in ticks 141 end (1760.00, 0.00, 6.38) target (1760.00, 0.00, 7.15)
+ROUTE PASS 급식실문 out ticks 68 end (1760.00, 0.00, 3.07) target (1760.00, 0.00, 2.36)
+ROUTE PASS 교무실문 in ticks 141 end (1780.00, 0.00, 6.38) target (1780.00, 0.00, 7.15)
+ROUTE PASS 교무실문 out ticks 68 end (1780.00, 0.00, 3.07) target (1780.00, 0.00, 2.36)
+ROUTE PASS 보건실문 in ticks 141 end (1800.00, 0.00, 6.38) target (1800.00, 0.00, 7.15)
+ROUTE PASS 보건실문 out ticks 68 end (1800.00, 0.00, 3.07) target (1800.00, 0.00, 2.36)
+ROUTE PASS 교장실문 in ticks 141 end (1820.00, 0.00, 6.38) target (1820.00, 0.00, 7.15)
+ROUTE PASS 교장실문 out ticks 68 end (1820.00, 0.00, 3.07) target (1820.00, 0.00, 2.36)
+ROUTE PASS 화장실문 in ticks 141 end (1840.00, 0.00, 6.38) target (1840.00, 0.00, 7.15)
+ROUTE PASS 화장실문 out ticks 152 end (1840.00, 0.00, 3.07) target (1840.00, 0.00, 2.36)
+ROUTE PASS 과학실문 in ticks 141 end (1760.00, 3.60, 6.38) target (1760.00, 3.60, 7.15)
+ROUTE PASS 과학실문 out ticks 68 end (1760.00, 3.60, 3.07) target (1760.00, 3.60, 2.36)
+ROUTE PASS 도서실문 in ticks 141 end (1780.00, 3.60, 6.38) target (1780.00, 3.60, 7.15)
+ROUTE PASS 도서실문 out ticks 68 end (1780.00, 3.60, 3.07) target (1780.00, 3.60, 2.36)
+ROUTE PASS 컴퓨터실문 in ticks 141 end (1800.00, 3.60, 6.38) target (1800.00, 3.60, 7.15)
+ROUTE PASS 컴퓨터실문 out ticks 68 end (1800.00, 3.60, 3.07) target (1800.00, 3.60, 2.36)
+ROUTE PASS 음악실문 in ticks 141 end (1820.00, 3.60, 6.38) target (1820.00, 3.60, 7.15)
+ROUTE PASS 음악실문 out ticks 68 end (1820.00, 3.60, 3.07) target (1820.00, 3.60, 2.36)
+ROUTE PASS 화장실문 in ticks 141 end (1840.00, 3.60, 6.38) target (1840.00, 3.60, 7.15)
+ROUTE PASS 화장실문 out ticks 152 end (1840.00, 3.60, 3.07) target (1840.00, 3.60, 2.36)
+ROUTE PASS 3학년 1반 앞문 in ticks 64 end (1751.45, 7.20, 6.38) target (1751.45, 7.20, 7.15)
+ROUTE PASS 3학년 1반 앞문 out ticks 64 end (1751.45, 7.20, 3.07) target (1751.45, 7.20, 2.36)
+ROUTE PASS 3학년 1반 뒷문 in ticks 64 end (1768.55, 7.20, 6.38) target (1768.55, 7.20, 7.15)
+ROUTE PASS 3학년 1반 뒷문 out ticks 64 end (1768.55, 7.20, 3.07) target (1768.55, 7.20, 2.36)
+ROUTE PASS 3학년 2반 앞문 in ticks 64 end (1771.45, 7.20, 6.38) target (1771.45, 7.20, 7.15)
+ROUTE PASS 3학년 2반 앞문 out ticks 64 end (1771.45, 7.20, 3.07) target (1771.45, 7.20, 2.36)
+ROUTE PASS 3학년 2반 뒷문 in ticks 64 end (1788.55, 7.20, 6.38) target (1788.55, 7.20, 7.15)
+ROUTE PASS 3학년 2반 뒷문 out ticks 64 end (1788.55, 7.20, 3.07) target (1788.55, 7.20, 2.36)
+ROUTE PASS 미술실문 in ticks 141 end (1800.00, 7.20, 6.38) target (1800.00, 7.20, 7.15)
+ROUTE PASS 미술실문 out ticks 68 end (1800.00, 7.20, 3.07) target (1800.00, 7.20, 2.36)
+ROUTE PASS 교사 연구실문 in ticks 141 end (1820.00, 7.20, 6.38) target (1820.00, 7.20, 7.15)
+ROUTE PASS 교사 연구실문 out ticks 68 end (1820.00, 7.20, 3.07) target (1820.00, 7.20, 2.36)
+ROUTE PASS 화장실문 in ticks 141 end (1840.00, 7.20, 6.38) target (1840.00, 7.20, 7.15)
+ROUTE PASS 화장실문 out ticks 152 end (1840.00, 7.20, 3.07) target (1840.00, 7.20, 2.36)
+ROUTE PASS 4층 1반 앞문 in ticks 64 end (1751.45, 10.80, 6.38) target (1751.45, 10.80, 7.15)
+ROUTE PASS 4층 1반 앞문 out ticks 64 end (1751.45, 10.80, 3.07) target (1751.45, 10.80, 2.36)
+ROUTE PASS 4층 1반 뒷문 in ticks 64 end (1758.55, 10.80, 6.38) target (1758.55, 10.80, 7.15)
+ROUTE PASS 4층 1반 뒷문 out ticks 64 end (1758.55, 10.80, 3.07) target (1758.55, 10.80, 2.36)
+ROUTE PASS 4층 2반 앞문 in ticks 64 end (1761.45, 10.80, 6.38) target (1761.45, 10.80, 7.15)
+ROUTE PASS 4층 2반 앞문 out ticks 64 end (1761.45, 10.80, 3.07) target (1761.45, 10.80, 2.36)
+ROUTE PASS 4층 2반 뒷문 in ticks 64 end (1768.55, 10.80, 6.38) target (1768.55, 10.80, 7.15)
+ROUTE PASS 4층 2반 뒷문 out ticks 64 end (1768.55, 10.80, 3.07) target (1768.55, 10.80, 2.36)
+ROUTE PASS 4층 3반 앞문 in ticks 64 end (1771.45, 10.80, 6.38) target (1771.45, 10.80, 7.15)
+ROUTE PASS 4층 3반 앞문 out ticks 64 end (1771.45, 10.80, 3.07) target (1771.45, 10.80, 2.36)
+ROUTE PASS 4층 3반 뒷문 in ticks 64 end (1778.55, 10.80, 6.38) target (1778.55, 10.80, 7.15)
+ROUTE PASS 4층 3반 뒷문 out ticks 64 end (1778.55, 10.80, 3.07) target (1778.55, 10.80, 2.36)
+ROUTE PASS 4층 4반 앞문 in ticks 64 end (1781.45, 10.80, 6.38) target (1781.45, 10.80, 7.15)
+ROUTE PASS 4층 4반 앞문 out ticks 64 end (1781.45, 10.80, 3.07) target (1781.45, 10.80, 2.36)
+ROUTE PASS 4층 4반 뒷문 in ticks 64 end (1788.55, 10.80, 6.38) target (1788.55, 10.80, 7.15)
+ROUTE PASS 4층 4반 뒷문 out ticks 64 end (1788.55, 10.80, 3.07) target (1788.55, 10.80, 2.36)
+ROUTE PASS 4층 5반 앞문 in ticks 64 end (1791.45, 10.80, 6.38) target (1791.45, 10.80, 7.15)
+ROUTE PASS 4층 5반 앞문 out ticks 64 end (1791.45, 10.80, 3.07) target (1791.45, 10.80, 2.36)
+ROUTE PASS 4층 5반 뒷문 in ticks 64 end (1798.55, 10.80, 6.38) target (1798.55, 10.80, 7.15)
+ROUTE PASS 4층 5반 뒷문 out ticks 64 end (1798.55, 10.80, 3.07) target (1798.55, 10.80, 2.36)
+ROUTE PASS 4층 6반 앞문 in ticks 64 end (1801.45, 10.80, 6.38) target (1801.45, 10.80, 7.15)
+ROUTE PASS 4층 6반 앞문 out ticks 64 end (1801.45, 10.80, 3.07) target (1801.45, 10.80, 2.36)
+ROUTE PASS 4층 6반 뒷문 in ticks 64 end (1808.55, 10.80, 6.38) target (1808.55, 10.80, 7.15)
+ROUTE PASS 4층 6반 뒷문 out ticks 64 end (1808.55, 10.80, 3.07) target (1808.55, 10.80, 2.36)
+ROUTE PASS 4층 7반 앞문 in ticks 64 end (1811.45, 10.80, 6.38) target (1811.45, 10.80, 7.15)
+ROUTE PASS 4층 7반 앞문 out ticks 64 end (1811.45, 10.80, 3.07) target (1811.45, 10.80, 2.36)
+ROUTE PASS 4층 7반 뒷문 in ticks 64 end (1818.55, 10.80, 6.38) target (1818.55, 10.80, 7.15)
+ROUTE PASS 4층 7반 뒷문 out ticks 64 end (1818.55, 10.80, 3.07) target (1818.55, 10.80, 2.36)
+ROUTE PASS 4층 8반 앞문 in ticks 64 end (1821.45, 10.80, 6.38) target (1821.45, 10.80, 7.15)
+ROUTE PASS 4층 8반 앞문 out ticks 64 end (1821.45, 10.80, 3.07) target (1821.45, 10.80, 2.36)
+ROUTE PASS 4층 8반 뒷문 in ticks 64 end (1828.55, 10.80, 6.38) target (1828.55, 10.80, 7.15)
+ROUTE PASS 4층 8반 뒷문 out ticks 64 end (1828.55, 10.80, 3.07) target (1828.55, 10.80, 2.36)
+ROUTE PASS 4층 9반 앞문 in ticks 64 end (1831.45, 10.80, 6.38) target (1831.45, 10.80, 7.15)
+ROUTE PASS 4층 9반 앞문 out ticks 64 end (1831.45, 10.80, 3.07) target (1831.45, 10.80, 2.36)
+ROUTE PASS 4층 9반 뒷문 in ticks 64 end (1838.55, 10.80, 6.38) target (1838.55, 10.80, 7.15)
+ROUTE PASS 4층 9반 뒷문 out ticks 64 end (1838.55, 10.80, 3.07) target (1838.55, 10.80, 2.36)
+ROUTE PASS 4층 10반 앞문 in ticks 64 end (1841.45, 10.80, 6.38) target (1841.45, 10.80, 7.15)
+ROUTE PASS 4층 10반 앞문 out ticks 64 end (1841.45, 10.80, 3.07) target (1841.45, 10.80, 2.36)
+ROUTE PASS 4층 10반 뒷문 in ticks 64 end (1848.55, 10.80, 6.38) target (1848.55, 10.80, 7.15)
+ROUTE PASS 4층 10반 뒷문 out ticks 64 end (1848.55, 10.80, 3.07) target (1848.55, 10.80, 2.36)
+ROUTE PASS stall 0 hidden 30s
+ROUTE PASS stall 0 unlocked ticks 16 end (1834.61, 0.00, 10.89) target (1834.61, 0.00, 11.69)
+ROUTE PASS stall 1 hidden 30s
+ROUTE PASS stall 1 unlocked ticks 16 end (1837.42, 0.00, 10.89) target (1837.42, 0.00, 11.69)
+ROUTE PASS stall 2 hidden 30s
+ROUTE PASS stall 2 unlocked ticks 16 end (1840.23, 0.00, 10.89) target (1840.23, 0.00, 11.69)
+ROUTE PASS stall 3 hidden 30s
+ROUTE PASS stall 3 unlocked ticks 16 end (1834.61, 3.60, 10.89) target (1834.61, 3.60, 11.69)
+ROUTE PASS stall 4 hidden 30s
+ROUTE PASS stall 4 unlocked ticks 16 end (1837.42, 3.60, 10.89) target (1837.42, 3.60, 11.69)
+ROUTE PASS stall 5 hidden 30s
+ROUTE PASS stall 5 unlocked ticks 16 end (1840.23, 3.60, 10.89) target (1840.23, 3.60, 11.69)
+ROUTE PASS stall 6 hidden 30s
+ROUTE PASS stall 6 unlocked ticks 16 end (1834.61, 7.20, 10.89) target (1834.61, 7.20, 11.69)
+ROUTE PASS stall 7 hidden 30s
+ROUTE PASS stall 7 unlocked ticks 16 end (1837.42, 7.20, 10.89) target (1837.42, 7.20, 11.69)
+ROUTE PASS stall 8 hidden 30s
+ROUTE PASS stall 8 unlocked ticks 16 end (1840.23, 7.20, 10.89) target (1840.23, 7.20, 11.69)
+ROUTE PASS stall 9 hidden 30s
+ROUTE PASS stall 9 unlocked ticks 16 end (1833.81, 10.80, -10.89) target (1833.81, 10.80, -11.69)
+ROUTE PASS stall 10 hidden 30s
+ROUTE PASS stall 10 unlocked ticks 16 end (1836.62, 10.80, -10.89) target (1836.62, 10.80, -11.69)
+ROUTE PASS stall 11 hidden 30s
+ROUTE PASS stall 11 unlocked ticks 16 end (1839.43, 10.80, -10.89) target (1839.43, 10.80, -11.69)
+ROUTE PASS stairs 0 down=False ticks 1660 end (1744.25, 10.80, 14.98) target (1745.00, 10.80, 15.00)
+ROUTE PASS player stair 0 down=False end (1744.89, 10.88, 14.88)
+ROUTE PASS stairs 0 down=True ticks 1762 end (1744.25, 0.00, -14.98) target (1745.00, 0.00, -15.00)
+ROUTE PASS player stair 0 down=True end (1744.89, 0.08, -14.88)
+ROUTE PASS stairs 1 down=False ticks 1660 end (1855.75, 10.80, 14.98) target (1855.00, 10.80, 15.00)
+ROUTE PASS player stair 1 down=False end (1855.11, 10.88, 14.88)
+ROUTE PASS stairs 1 down=True ticks 1762 end (1855.75, 0.00, -14.98) target (1855.00, 0.00, -15.00)
+ROUTE PASS player stair 1 down=True end (1855.11, 0.08, -14.88)
+ROUTE PASS stairs 2 down=False ticks 1355 end (1799.27, 10.80, -49.97) target (1800.00, 10.80, -50.00)
+ROUTE PASS player stair 2 down=False end (1799.87, 10.88, -49.85)
+ROUTE PASS stairs 2 down=True ticks 1524 end (1799.27, 0.00, -22.53) target (1800.00, 0.00, -22.50)
+ROUTE PASS player stair 2 down=True end (1799.88, 0.08, -22.64)
+ROUTE PASS room 급식실 ticks 136 end (1760.00, 0.00, 9.24) target (1760.00, 0.00, 10.00)
+ROUTE PASS room 교무실 ticks 136 end (1780.00, 0.00, 9.24) target (1780.00, 0.00, 10.00)
+ROUTE PASS room 보건실 ticks 136 end (1800.00, 0.00, 9.24) target (1800.00, 0.00, 10.00)
+ROUTE PASS room 교장실 ticks 136 end (1820.00, 0.00, 9.24) target (1820.00, 0.00, 10.00)
+ROUTE PASS room 화장실 ticks 118 end (1840.00, 0.00, 7.60) target (1840.00, 0.00, 8.38)
+ROUTE PASS room 과학실 ticks 136 end (1760.00, 3.60, 9.24) target (1760.00, 3.60, 10.00)
+ROUTE PASS room 도서실 ticks 136 end (1780.00, 3.60, 9.24) target (1780.00, 3.60, 10.00)
+ROUTE PASS room 컴퓨터실 ticks 136 end (1800.00, 3.60, 9.24) target (1800.00, 3.60, 10.00)
+ROUTE PASS room 음악실 ticks 136 end (1820.00, 3.60, 9.24) target (1820.00, 3.60, 10.00)
+ROUTE PASS room 화장실 ticks 118 end (1840.00, 3.60, 7.60) target (1840.00, 3.60, 8.38)
+ROUTE PASS room 3학년 1반 ticks 338 end (1759.27, 7.20, 11.24) target (1760.00, 7.20, 11.25)
+ROUTE PASS room 3학년 2반 ticks 338 end (1779.27, 7.20, 11.24) target (1780.00, 7.20, 11.25)
+ROUTE PASS room 미술실 ticks 136 end (1800.00, 7.20, 9.24) target (1800.00, 7.20, 10.00)
+ROUTE PASS room 교사 연구실 ticks 136 end (1820.00, 7.20, 9.24) target (1820.00, 7.20, 10.00)
+ROUTE PASS room 화장실 ticks 118 end (1840.00, 7.20, 7.60) target (1840.00, 7.20, 8.38)
+ROUTE PASS room 4층 1반 ticks 212 end (1754.27, 10.80, 11.22) target (1755.00, 10.80, 11.25)
+ROUTE PASS room 4층 2반 ticks 212 end (1764.27, 10.80, 11.22) target (1765.00, 10.80, 11.25)
+ROUTE PASS room 4층 3반 ticks 212 end (1774.27, 10.80, 11.22) target (1775.00, 10.80, 11.25)
+ROUTE PASS room 4층 4반 ticks 212 end (1784.27, 10.80, 11.22) target (1785.00, 10.80, 11.25)
+ROUTE PASS room 4층 5반 ticks 212 end (1794.27, 10.80, 11.22) target (1795.00, 10.80, 11.25)
+ROUTE PASS room 4층 6반 ticks 212 end (1804.27, 10.80, 11.22) target (1805.00, 10.80, 11.25)
+ROUTE PASS room 4층 7반 ticks 212 end (1814.27, 10.80, 11.22) target (1815.00, 10.80, 11.25)
+ROUTE PASS room 4층 8반 ticks 212 end (1824.27, 10.80, 11.22) target (1825.00, 10.80, 11.25)
+ROUTE PASS room 4층 9반 ticks 212 end (1834.27, 10.80, 11.22) target (1835.00, 10.80, 11.25)
+ROUTE PASS room 4층 10반 ticks 212 end (1844.27, 10.80, 11.22) target (1845.00, 10.80, 11.25)
+ROUTE PASS furniture 급식실 side -1 ticks 26 end (1757.94, 0.00, 11.17) target (1757.30, 0.00, 11.54)
+ROUTE PASS furniture 급식실 side 1 ticks 26 end (1762.06, 0.00, 11.17) target (1762.70, 0.00, 11.54)
+ROUTE PASS furniture 보건실 side -1 ticks 26 end (1797.94, 0.00, 11.17) target (1797.30, 0.00, 11.54)
+ROUTE PASS furniture 보건실 side 1 ticks 26 end (1802.06, 0.00, 11.17) target (1802.70, 0.00, 11.54)
+ROUTE PASS furniture 교장실 side -1 ticks 26 end (1817.94, 0.00, 11.17) target (1817.30, 0.00, 11.54)
+ROUTE PASS furniture 화장실 side -1 ticks 35 end (1837.44, 0.00, 9.21) target (1837.30, 0.00, 9.92)
+ROUTE PASS furniture 화장실 side 1 ticks 30 end (1841.97, 0.00, 9.72) target (1842.70, 0.00, 9.92)
+ROUTE PASS furniture 과학실 side -1 ticks 45 end (1758.01, 3.60, 11.35) target (1757.30, 3.60, 11.54)
+ROUTE PASS furniture 과학실 side 1 ticks 45 end (1761.99, 3.60, 11.35) target (1762.70, 3.60, 11.54)
+ROUTE PASS furniture 도서실 side -1 ticks 26 end (1777.94, 3.60, 11.17) target (1777.30, 3.60, 11.54)
+ROUTE PASS furniture 도서실 side 1 ticks 26 end (1782.06, 3.60, 11.17) target (1782.70, 3.60, 11.54)
+ROUTE PASS furniture 컴퓨터실 side -1 ticks 28 end (1797.98, 3.60, 11.22) target (1797.30, 3.60, 11.54)
+ROUTE PASS furniture 컴퓨터실 side 1 ticks 28 end (1802.02, 3.60, 11.22) target (1802.70, 3.60, 11.54)
+ROUTE PASS furniture 음악실 side -1 ticks 28 end (1817.98, 3.60, 11.22) target (1817.30, 3.60, 11.54)
+ROUTE PASS furniture 음악실 side 1 ticks 28 end (1822.02, 3.60, 11.22) target (1822.70, 3.60, 11.54)
+ROUTE PASS furniture 화장실 side -1 ticks 35 end (1837.44, 3.60, 9.21) target (1837.30, 3.60, 9.92)
+ROUTE PASS furniture 화장실 side 1 ticks 30 end (1841.97, 3.60, 9.72) target (1842.70, 3.60, 9.92)
+ROUTE PASS furniture 미술실 side -1 ticks 28 end (1797.98, 7.20, 11.22) target (1797.30, 7.20, 11.54)
+ROUTE PASS furniture 미술실 side 1 ticks 28 end (1802.02, 7.20, 11.22) target (1802.70, 7.20, 11.54)
+ROUTE PASS furniture 화장실 side -1 ticks 35 end (1837.44, 7.20, 9.21) target (1837.30, 7.20, 9.92)
+ROUTE PASS furniture 화장실 side 1 ticks 30 end (1841.97, 7.20, 9.72) target (1842.70, 7.20, 9.92)
+ROUTE PASS furniture 4층 1반 side -1 ticks 49 end (1751.99, 10.80, 12.15) target (1752.30, 10.80, 12.79)
+ROUTE PASS furniture 4층 2반 side -1 ticks 49 end (1761.99, 10.80, 12.15) target (1762.30, 10.80, 12.79)
+ROUTE PASS furniture 4층 3반 side -1 ticks 49 end (1771.99, 10.80, 12.15) target (1772.30, 10.80, 12.79)
+ROUTE PASS furniture 4층 4반 side -1 ticks 49 end (1781.99, 10.80, 12.15) target (1782.30, 10.80, 12.79)
+ROUTE PASS furniture 4층 5반 side -1 ticks 49 end (1791.99, 10.80, 12.15) target (1792.30, 10.80, 12.79)
+ROUTE PASS furniture 4층 6반 side -1 ticks 49 end (1801.99, 10.80, 12.15) target (1802.30, 10.80, 12.79)
+ROUTE PASS furniture 4층 7반 side -1 ticks 49 end (1811.99, 10.80, 12.15) target (1812.30, 10.80, 12.79)
+ROUTE PASS furniture 4층 8반 side -1 ticks 49 end (1821.99, 10.80, 12.15) target (1822.30, 10.80, 12.79)
+ROUTE PASS furniture 4층 9반 side -1 ticks 49 end (1831.99, 10.80, 12.15) target (1832.30, 10.80, 12.79)
+ROUTE PASS furniture 4층 10반 side -1 ticks 49 end (1841.99, 10.80, 12.15) target (1842.30, 10.80, 12.79)
+ROUTE COMPLETE 168 passed 0 failed
+[contact.log]
+SEAT PASS (1196.80, 0.00, 0.28) gap 0.0012 floor -0.0104 rear 0.1993 chair 0 desk 0
+SEAT PASS (1198.45, 0.00, 0.28) gap 0.0022 floor -0.0058 rear 0.1937 chair 0 desk 0
+SEAT PASS (1201.75, 0.00, 0.28) gap 0.0010 floor -0.0082 rear 0.1921 chair 0 desk 0
+SEAT PASS (1196.80, 0.00, -1.52) gap 0.0030 floor -0.0040 rear 0.2053 chair 0 desk 0
+SEAT PASS (1200.10, 0.00, 2.08) gap 0.0029 floor -0.0025 rear 0.2143 chair 0 desk 0
+SEAT PASS (1201.75, 0.00, 2.08) gap 0.0019 floor -0.0003 rear 0.1937 chair 0 desk 0
+SEAT PASS (1198.45, 0.00, 2.08) gap 0.0036 floor -0.0037 rear 0.1944 chair 0 desk 0
+SEAT PASS (1196.80, 0.00, 2.08) gap 0.0023 floor -0.0086 rear 0.2010 chair 0 desk 0
+SEAT PASS (1200.10, 0.00, 0.28) gap 0.0009 floor -0.0087 rear 0.2104 chair 0 desk 0
+SEAT PASS (1198.45, 0.00, -1.52) gap 0.0034 floor -0.0049 rear 0.1940 chair 0 desk 0
+SEAT PASS (100.25, 0.00, -0.14) gap 0.0014 floor -0.0087 rear 0.1927 chair 0 desk 0
+SEAT PASS (98.32, 0.00, 1.76) gap 0.0004 floor -0.0137 rear 0.1984 chair 0 desk 0
+SEAT PASS (100.25, 0.00, -2.04) gap 0.0029 floor -0.0045 rear 0.1941 chair 0 desk 0
+SEAT PASS (102.18, 0.00, -0.14) gap 0.0023 floor -0.0024 rear 0.2145 chair 0 desk 0
+SEAT PASS (100.25, 0.00, 1.76) gap 0.0009 floor -0.0051 rear 0.1925 chair 0 desk 0
+SEAT PASS (102.18, 0.00, -2.04) gap 0.0023 floor -0.0033 rear 0.1931 chair 0 desk 0
+SEAT PASS (98.32, 0.00, -0.14) gap 0.0025 floor -0.0085 rear 0.2011 chair 0 desk 0
+SEAT PASS (102.18, 0.00, 1.76) gap 0.0011 floor -0.0108 rear 0.2089 chair 0 desk 0
+SEAT AUDIT 18 FAILURES 0
+[talk.log]
+PASS foot mat 0
+PASS foot mat 1
+PASS seated head height
+PASS grip 7 distance 0.08758762
+PASS hand surface and rim centre 7 distance 0.01373671
+PASS grip 13 distance 0.08758762
+PASS hand surface and rim centre 13 distance 0.01492909
+PASS seated head height
+PASS grip 7 distance 0.08753993
+PASS hand surface and rim centre 7 distance 0.01382177
+PASS grip 13 distance 0.08753993
+PASS hand surface and rim centre 13 distance 0.0150259
+PASS seated head height
+PASS grip 7 distance 0.08758353
+PASS hand surface and rim centre 7 distance 0.01374291
+PASS grip 13 distance 0.08758353
+PASS hand surface and rim centre 13 distance 0.01493631
+PASS driver stands after scene
+PASS driving hand shape cleared
+TALK DONE
+[hunt.log]
+PASS inventory open
+PASS closed wheel skips empty
+PASS quick perfect block
+PASS direct use
+PASS no double spend
+PASS five cans restored
+PASS inventory closed
+PASS beam held echo
+PASS echo moves after release
+PASS reachable city site 0
+PASS reachable city site 1
+PASS reachable city site 2
+PASS reachable city site 3
+PASS reachable city site 4
+PASS reachable city site 5
+PASS reachable city site 6
+PASS reachable city site 7
+PASS reachable city site 8
+PASS reachable city site 9
+PASS reachable city site 10
+PASS reachable city site 11
+PASS reachable city site 12
+PASS reachable city site 13
+PASS reachable city site 14
+PASS reachable city site 15
+PASS reachable city site 16
+PASS reachable city site 17
+PASS reachable city site 18
+PASS reachable city site 19
+PASS reachable city site 20
+PASS reachable city site 21
+PASS school scanner
+PASS journal hides inventory
+PASS journal returns inventory
+PASS no spawn key
+PASS beam blocked by closed door
+PASS beam through open door
+PASS beam ignores behind
+PASS school sliding doors 24/24
+PASS beam active
+PASS battery empty
+PASS battery recharge
+HUNT AUDIT COMPLETE
+[seats.log]
+PASS home waypoint (1250.17, 0.00, 3.04) at (1250.17, 0.08, 3.04)
+PASS home waypoint (1246.13, 0.00, 3.04) at (1246.13, 0.08, 3.04)
+PASS home action 0
+PASS home waypoint (1250.17, 0.00, 3.04) at (1250.17, 0.08, 3.04)
+PASS home waypoint (1250.24, 0.00, -1.55) at (1250.24, 0.08, -1.55)
+PASS home waypoint (1252.55, 0.00, -1.55) at (1252.53, 0.08, -1.55)
+PASS home action 1
+PASS home waypoint (1250.20, 0.00, -1.55) at (1250.24, 0.08, -1.55)
+PASS home waypoint (1250.20, 0.00, 3.00) at (1250.20, 0.08, 2.99)
+PASS home waypoint (1252.00, 0.00, 3.05) at (1251.99, 0.08, 3.05)
+PASS home action 2
+PASS home waypoint (1250.20, 0.00, 3.00) at (1250.20, 0.08, 3.00)
+PASS home waypoint (1250.20, 0.00, -1.67) at (1250.20, 0.08, -1.65)
+PASS home waypoint (1248.00, 0.00, -2.12) at (1248.01, 0.08, -2.12)
+PASS home action 4
+SEATS DONE

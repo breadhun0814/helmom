@@ -8,7 +8,7 @@ internal static class KeySites {
  static readonly Vector3[] near={new Vector3(-4.8f,-1.4f,16.7f),new Vector3(0,-1.37f,23.6f),new Vector3(0,-1.37f,34.5f),new Vector3(0,-1.37f,44.1f),new Vector3(8.65f,-1.35f,43.5f)};
  static readonly Vector3[] far={new Vector3(0,-1.37f,56),new Vector3(-25,-1.37f,72),new Vector3(25,-1.37f,88),new Vector3(0,-1.37f,104),new Vector3(-25,-1.37f,112)};
  internal static int Building(int id)=>id>=5&&id<20?rooms[id-5]:id>=25&&id<Total?extraRooms[id-25]:-1;
- internal static Vector3 Anchor(int id){int b=Building(id);return b>=0?CityDistrict.Buildings[b].Entrance:id<5?near[id]:far[id-20];}
+ internal static Vector3 Anchor(int id){int b=Building(id);return b==11||b==12?Chapter2.AcademyDoor:b>=0?CityDistrict.Buildings[b].Entrance:id<5?near[id]:far[id-20];}
  internal static bool Valid(int[] ids){if(ids==null||ids.Length!=5)return false;for(int i=0;i<5;i++){if(ids[i]<0||ids[i]>=Total)return false;for(int j=0;j<i;j++)if(ids[i]==ids[j])return false;}return true;}
  internal static int[] Roll(int[] previous){
   bool had=Valid(previous);var pool=new List<int>();for(int id=0;id<Total;id++){bool used=false;if(had)foreach(int old in previous)used|=id==old;if(!used)pool.Add(id);}
@@ -23,12 +23,20 @@ internal static class KeySites {
   return RoomPoint(b);
  }
  internal static Vector3 RoomPoint(int b,int variant=0){
+  if(b==11||b==12){
+    var point=b==11?new Vector3(120.63f,.03f,3.39f):new Vector3(108.4f,.03f,3.42f);
+    for(int i=0;i<6;i++){
+        var p=point+Vector3.left*(i*.49f);
+        if(WalkGrid.Floor(p,out var floor,.39f))return floor;
+    }
+    throw new System.InvalidOperationException("No academy aisle clearance "+b);
+  }
   int active=CityDistrict.ActiveIndex;try{CityDistrict.Activate(b);Physics.SyncTransforms();var start=CityDistrict.Buildings[b].Inside;var queue=new Queue<Vector2Int>();var seen=new HashSet<Vector2Int>();var points=new Dictionary<Vector2Int,Vector3>();var available=new List<Vector3>();queue.Enqueue(Vector2Int.zero);seen.Add(Vector2Int.zero);if(!WalkGrid.Floor(start,out start,.4f))throw new System.InvalidOperationException("Blocked building entrance "+b);points[Vector2Int.zero]=start;
    while(queue.Count>0){var k=queue.Dequeue();var p=points[k];if(WalkGrid.Flat(p,start)>3)available.Add(p);foreach(var d in new[]{Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right}){var n=k+d;if(seen.Contains(n)||Mathf.Abs(n.x)>11||n.y< -1||n.y>14)continue;seen.Add(n);if(WalkGrid.Floor(start+new Vector3(n.x*.6f,0,n.y*.6f),out var q,.4f)&&WalkGrid.Link(p,q,.4f)){points[n]=q;queue.Enqueue(n);}}}
    if(available.Count==0)throw new System.InvalidOperationException("No reachable interior key "+b);available.Sort((a,c)=>WalkGrid.Flat(c,start).CompareTo(WalkGrid.Flat(a,start)));return available[(b*13+variant*19)%Mathf.Min(available.Count,24)];
   }finally{CityDistrict.Activate(active);Physics.SyncTransforms();}
  }
- internal static string Hint(int id){int b=Building(id);return b>=0?CityDistrict.Buildings[b].Name+" 내부":id<5?"놀이터·단지 야외":"북쪽 생활권 야외";}
+ internal static string Hint(int id){int b=Building(id);return b==11?"은하 수학학원 · 2강의실":b==12?"은하 수학학원 · 자습실":b>=0?CityDistrict.Buildings[b].Name+" 내부":id<5?"놀이터·단지 야외":"북쪽 생활권 야외";}
 }
 }
 

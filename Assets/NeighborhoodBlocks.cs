@@ -289,7 +289,7 @@ namespace Sightline
         internal static void SmallShop(float x,float y,int floor,int kind)
         {
             string shop=kind==6?"제과점":kind==7?"카페":"약국";
-            Sign(kind==8?"약국 · 처방 접수 / 복약 상담":shop+"  ·  주문 / 계산",Point(x-3f,7.31f,y+2.17f),.27f,white,green,3.74f);
+            Sign(kind==8?"약국 · 처방 접수 / 복약 상담":shop+"  ·  주문 / 계산",Point(x-3.4f,7.31f,y+2.17f),.27f,white,green,3.74f);
             if(kind==7)
                 for(int n=0;n<6;n++)
                 {
@@ -308,7 +308,7 @@ namespace Sightline
                 for(int row=0;row<3;row++)PharmacyShelf(x-4.9f,-2.8f+row*2.29f,y);
             else
                 for(int row=0;row<3;row++)
-                    SolidProps.GroceryShelf(x-4.9f,-2.8f+row*2.29f,y);
+                    NeighborhoodFit.BreadCase(x-4.9f,-2.8f+row*2.29f,row);
             Box(shop+" 주문 카운터",Point(x,4.51f,y+.53f),Point(4.9f,.83f,1.04f),wood,ObstacleLayer);
             Box(shop+" 카운터 상판",Point(x,4.51f,y+1.068f),Point(5.02f,.91f,.059f),white);
             for(int n=0;n<8;n++)
@@ -316,7 +316,7 @@ namespace Sightline
                     kind==6?PrimitiveType.Sphere:PrimitiveType.Cylinder,Point(x+(n-3.5f)*.29f,4.25f,y+1.152f),
                     kind==6?new Vector3(.24f,.108f,.16f):new Vector3(.109f,.064f,.109f),kind==6?ochre:white);
         }
-        static void PharmacyShelf(float x,float z,float y){
+        internal static void PharmacyShelf(float x,float z,float y){
             Box("약품 진열장 뒤판",Point(x,z,y+1.12f),Point(2.4f,.5f,2.2f),white,ObstacleLayer);
             for(int shelf=0;shelf<4;shelf++){
                 float h=y+.45f+shelf*.46f;Box("약품 선반",Point(x,z-.32f,h),Point(2.42f,.43f,.045f),white);

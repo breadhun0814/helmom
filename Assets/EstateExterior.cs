@@ -24,12 +24,10 @@ namespace Sightline
             Block("102동",-14.45f,27.0f,10.15f,9.0f,16.4f,1);
             Block("103동",15.2f,39.25f,10f,8.6f,17f,2);
             Block("104동",-15.0f,39.8f,10.1f,8.95f,16.9f,0);
-            Entry();
-            Bike(7.98f,29.93f,-1.40f,new Color(.31f,.47f,.41f));
-            Bike(7.99f,31.0f,-1.40f,new Color(.45f,.25f,.22f));
+            SceneProps.Put("city-commuter-bicycle",Point(8.37f,29.996f,-1.372f),1.16f,8,true);
             CentralPlayground();
             PlaygroundExpansion();
-            caretaker = EstateCaretaker(Point(6.55f,23.92f,-1.39f));
+            caretaker = EstateCaretaker(Point(8.41f,23.38f,-1.37f));
             Parking();
             Border();
 
@@ -58,7 +56,10 @@ namespace Sightline
             EstateFinish.Apply(core,3);
             EstateFinish.Windows(x,z,width,depth,height);
             Box(name+" 지붕 파라펫",Point(x,z,ground+height),Point(width+.35f,depth+.35f,.34f),gray);
-            Box(name+" 외벽 기단",Point(x,z,ground+.26f),Point(width+.06f,depth+.06f,.51f),gray);
+            var footing=Box(name+" 외벽 기단",Point(x,z,ground+.26f),Point(width+.06f,depth+.06f,.51f),gray);
+            float center=name=="101동"?27.15f:z;
+            EntranceDetails.SideCut(core,center,ground,1.821f,x>0?-1:1,true);
+            EntranceDetails.SideCut(footing,center,ground,1.821f,x>0?-1:1,true);
             bool east = x>0;
             float faceX = x + (east ? -1 : 1)*(width*.5f+.035f);
             float side = east ? -1f : 1f;
@@ -167,26 +168,12 @@ namespace Sightline
                 Point(17.2f,19.1f,.041f),rubber,9);
             FinishEstate(floor,5,8,7,Color.white);
             Color paint = new Color(.37f,.51f,.50f);
-            PlaygroundEquipment.Swing(-4.2f,30.5f,-1.39f,2,paint);
-            Box("미끄럼틀 발판",Point(2.52f,36.04f,-.26f),Point(1.45f,1.30f,.10f),paint,ObstacleLayer);
-            PlaygroundEquipment.Slide(2.51f,35.76f,-1.39f);
+            SceneProps.Put("wooden-swing-set",Point(-4.23f,30.5f,-1.35f),2.31f,0,true);
+            SceneProps.Put("playground-slide",Point(2.82f,35.64f,-1.345f),2.75f,180,true);
             PlaygroundEquipment.Rider(-3.0f,39.42f,-1.39f);
-            foreach (float x in new[]{2.02f,3.06f})
-            {
-                DetailModels.Tube("미끄럼틀 기초 기둥",Point(x,35.75f,-1.39f),Point(x,35.75f,-.23f),.087f,paint);
-                DetailModels.Tube("미끄럼틀 기초 기둥",Point(x,36.45f,-1.39f),Point(x,36.45f,-.23f),.087f,paint);
-                DetailModels.Tube("미끄럼틀 난간",Point(x,36.57f,.51f),Point(x,35.66f,.51f),.06f,paint);
-                DetailModels.Tube("발판 난간 지지대",Point(x,36.57f,-.22f),Point(x,36.57f,.51f),.052f,paint);
-                DetailModels.Tube("오름 계단 손잡이",Point(x,37.52f,-.49f),Point(x,36.47f,.49f),.058f,paint);
-                DetailModels.Tube("손잡이 하단 세로 지주",Point(x,37.52f,-1.36f),Point(x,37.52f,-.49f),.052f,paint);
-                Box("계단 기초 바닥판",Point(x,37.60f,-1.363f),Point(.24f,.23f,.048f),gray);
-                DetailModels.Tube("오름 계단 양쪽 지지대",Point(x,37.62f,-1.36f),Point(x,36.57f,-.24f),.066f,paint);
-            }
-            for(int i=0;i<5;i++)
-                Box("오름 계단",Point(2.52f,37.40f-i*.21f,-1.26f+i*.235f),Point(1.14f,.27f,.058f),paint,ObstacleLayer);
-            EstateFinish.Bench(-7.6f,31.0f);
-            EstateFinish.Bench(7.55f,37.0f);
-            EstateFinish.Bench(7.55f,41.5f);
+            SceneProps.Put("slatted-park-bench",Point(-7.6f,31.0f,-1.36f),.856f,-7.6f>0?-90:90,true);
+            SceneProps.Put("slatted-park-bench",Point(7.55f,37.0f,-1.36f),.856f,7.55f>0?-90:90,true);
+            SceneProps.Put("slatted-park-bench",Point(7.55f,41.5f,-1.36f),.856f,7.55f>0?-90:90,true);
         }
         static Actor caretaker;
 
@@ -271,9 +258,9 @@ namespace Sightline
                 Box("주차 구획선",Point(-22.05f,z,-1.385f),Point(3.15f,.087f,.017f),Color.white);
                 Box("주차 구획선",Point(22.03f,z,-1.385f),Point(3.08f,.087f,.017f),Color.white);
             }
-            Vehicle(-22.1f,26.1f,-1.4f,new Color(.35f,.37f,.36f)).Rotate(0,90,0);
+            SceneProps.Put("white-suv",Point(-22.1f,26.1f,-1.389f),1.642f,90,true);
             Vehicle(22.1f,30.65f,-1.4f,new Color(.43f,.45f,.44f)).Rotate(0,-90,0);
-            Vehicle(22.1f,38.25f,-1.4f,new Color(.28f,.33f,.37f)).Rotate(0,-90,0);
+            SceneProps.Put("white-city-car",Point(22.1f,38.25f,-1.389f),1.518f,-90,true);
             for(int i=0;i<5;i++)
                 Box("단지 횡단보도",Point(-1.53f+i*.74f,21.45f,-1.374f),Point(.39f,1.28f,.016f),
                     new Color(.82f,.82f,.73f));
@@ -293,7 +280,19 @@ namespace Sightline
                     Point(22.5f,.25f,1.50f),stone,ObstacleLayer);
                 Finish(wall,PhotoArt.Surface.Brick,11,1,Color.white);
             }
-            Sign("은하아파트",Point(0,22.0f,1.9f),.33f,Color.white,gray,5.35f);
+            foreach(int dir in new[]{-1,1}){
+                foreach(bool rear in new[]{false,true}){
+                    float height=rear?2.765f:3.32f;
+                    float x=dir*(rear?2.21f:2.489f),z=rear?47.367f:22.169f;
+                    var support=Box("단지 출입구 석재 기둥",Point(x,z,-1.4f+height*.5f),Point(.286f,.331f,height),stone,ObstacleLayer);
+                    StreetFinish.Wrap(support,"concrete_tiles_02",1.55f);
+                    Box("기둥 하단 보호대",Point(x,z,-1.122f),Point(.399f,.433f,.556f),gray,ObstacleLayer);
+                    Box("대문 조명",Point(x,z-.197f,.588f),Point(.122f,.092f,.674f),new Color(.932f,.883f,.764f));
+                }
+            }
+            Box("단지 주출입구 상부보",Point(0,22.182f,1.925f),Point(5.46f,.352f,.526f),stone);
+            Box("단지 후문 상부보",Point(0,47.37f,1.351f),Point(4.784f,.51f,.496f),stone);
+            Sign("은하아파트",Point(0,21.952f,1.9f),.33f,Color.white,gray,5.35f);
             Sign("단지 후문",Point(0,47.05f,1.35f),.25f,Color.white,gray,2.25f);
         }
 

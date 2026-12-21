@@ -53,7 +53,7 @@ namespace Sightline
                 Sign("우유 · 냉장식품",Point(x-3.57f,6.27f,y+2.37f),.20f,Color.white,blue,2.64f);
                 for(int cooler=0;cooler<3;cooler++) Cooler(x-6.24f+cooler*2.50f,6.63f,y);
                 for(int checkout=0;checkout<2;checkout++) Checkout(x+.12f+checkout*2.19f,-3.55f,y);
-                Sign("계산대 · 나가는 곳",Point(x+1.34f,-3.66f,y+2.38f),.21f,Color.white,blue,2.69f);
+                Sign("계산대 · 나가는 곳",Point(x+1.34f,-2.54f,y+2.38f),.21f,Color.white,blue,2.69f);
             }
             for(int i=0;i<3;i++)
             {

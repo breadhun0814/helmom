@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -81,6 +81,8 @@ namespace Sightline
             hud.Keys(keyRun?.Count??0,next==StoryStage.Pursuit,0);
             voice.Stop();
             storyStage=next;
+            mother.Consultation(next==StoryStage.Confront);
+            arrivalClock=-1;
             storyBeat=0;
             storySpoken="";
             storyLineStarted=false;
@@ -106,6 +108,7 @@ namespace Sightline
             storySet.SetStudentActivity(voice);
             mother.Pursuit(false);
             minjae.Sit(false);mother.Sit(false);
+            mother.Consultation(stage==StoryStage.Confront);
             switch(stage)
             {
                 case StoryStage.School: case StoryStage.AfterClass:
@@ -114,17 +117,18 @@ namespace Sightline
                     minjae.Sit(true);minjae.Show(true);mother.Show(false);break;
                 case StoryStage.CarRide: case StoryStage.ReturnEnding:
                     Go(Zone.Classroom,StorySet.CarSeat,-65);
-                    mother.Pose(StorySet.CarSeat+new Vector3(-1.02f,0,.05f),new Vector3(.25f,0,1),0);mother.Sit(true);
+                    mother.Pose(StorySet.CarSeat+new Vector3(-1.02f,0,-.121f),Vector3.forward,0);mother.Sit(true);
                     mother.Show(true);minjae.Show(false);break;
                 case StoryStage.Home:
                     Go(Zone.AcademyHall,StorySet.HomeStart,0);
-                    mother.Pose(StorySet.HomeStart+new Vector3(-1.85f,0,2.4f),Vector3.right,0);
+                    mother.Pose(StorySet.HomeStart+new Vector3(-.89f,0,3.12f),Vector3.right,0);
                     mother.Show(true);minjae.Show(false);break;
                 case StoryStage.Walk:
-                    firstExit=false;motherLeftCar=false;pursued=false;mode=Mode.Watching;
-                    Go(Zone.Street,Point(2.0f,17.3f,-1.32f),180);
-                    minjae.Pose(Point(4f,10.7f,-1.32f),Vector3.back,0);
-                    minjae.Sit(true);minjae.Show(true);mother.Show(false);break;
+                    PlaceFriend(true);break;
+                case StoryStage.WalkTalk:
+                    PlaceFriend(false);friendLook=.82f;break;
+                case StoryStage.AcademyApproach:
+                    PlaceFriend(false);break;
                 case StoryStage.Briefing: case StoryStage.FirstBreak:
                     lessonSeated=true;rearEscaped=false;firstExit=false;
                     Go(Zone.Classroom,Interiors.Desk,0);
@@ -146,8 +150,9 @@ namespace Sightline
                     storyPhone=true;break;
                 case StoryStage.Confront:
                     firstExit=true;motherLeftCar=true;
-                    Go(Zone.Street,AcademyDoor+Point(.21f,-.50f,.02f),170);
-                    mother.Pose(Car+Vector3.forward*1.8f,player.transform.position-Car,0);
+                    Go(Zone.Street,AcademyDoor+Point(.59f,-.59f,.02f),173);
+                    mother.Pose(ArrivalEnd,player.transform.position-ArrivalEnd,0);
+                    pitch=aimPitch=9;
                     mother.Show(true);District.DriverDoor(58);break;
                 case StoryStage.Pursuit:
                     if(!quickRetry)BeginChase(player.transform.position,"엄마가 봉투를 받으려 다가온다. 처음으로 도윤이 뛴다.");
@@ -173,8 +178,8 @@ namespace Sightline
                     storySet.SetUncle(true,player.transform.position+Vector3.right*1.3f);
                     mother.Show(false);break;
                 case StoryStage.Pencil:
-                    Go(Zone.AcademyHall,StorySet.HomeStart+new Vector3(-1.4f,0,2.5f),-35);
-                    mother.Pose(new Vector3(1247.4f,0,1.5f),player.transform.position-new Vector3(1247.4f,0,1.5f),0);
+                    Go(Zone.AcademyHall,StorySet.HomeStart+new Vector3(-1.32f,0,2.08f),-35);
+                    mother.Pose(new Vector3(1246.88f,0,1.04f),player.transform.position-new Vector3(1246.88f,0,1.04f),0);
                     mother.Show(true);minjae.Show(false);storyPhone=true;break;
             }
         }
@@ -201,12 +206,14 @@ namespace Sightline
                 RenderView(dt);
                 return true;
             }
+            ArrivalStep(dt);
             bool walk=storyStage==StoryStage.Home||storyStage==StoryStage.Walk||
                 storyStage==StoryStage.AcademyApproach||storyStage==StoryStage.DeskWalk||
                 storyStage==StoryStage.HallExit||storyStage==StoryStage.Pencil;
             bool chosenWalkBeat=storyStage==StoryStage.Home;
             if(walk)
                 MovePlayer(dt,false);
+            OrientFriend(dt);
             Vector3 location=player.transform.position;
             if(storyStage==StoryStage.EscapeLesson)
             {
@@ -225,7 +232,8 @@ namespace Sightline
                 bool near=Near(location,target,1.6f);
                 hud.Indoor(StoryPlaces[(int)storyStage],task,near?"E  "+task:"", "J  활동지와 약속 확인",
                     noticeTime>0?notice:"",pitch,gaitSpeed,stride,dt);
-                hud.ClearLandmarks();hud.IndoorHint(eyes,task,target+Vector3.up*1.3f);
+                hud.ClearLandmarks();
+                if(storyStage!=StoryStage.Walk||!near)hud.IndoorHint(eyes,task,target+Vector3.up*(storyStage==StoryStage.Walk?1.93f:1.3f));
                 if(interact&&near) ReachStoryTarget();
             }
             else if(storyStage==StoryStage.CaughtChoice||storyStage==StoryStage.Decision)
@@ -312,7 +320,7 @@ namespace Sightline
             {
                 storySet.Show("car");
                 Go(Zone.Classroom,StorySet.CarSeat,-65);
-                mother.Pose(StorySet.CarSeat+new Vector3(-1.02f,0,.05f),new Vector3(.25f,0,1),0);mother.Sit(true);
+                mother.Pose(StorySet.CarSeat+new Vector3(-1.02f,0,-.121f),Vector3.forward,0);mother.Sit(true);
                 mother.Show(true);
             }
         }
@@ -326,7 +334,7 @@ namespace Sightline
                 Phone("도윤","도착했어.  ·  읽음");
             }
             else if(storyStage==StoryStage.DeskWalk) ChangeStory(StoryStage.DeskTalk);
-            else if(storyStage==StoryStage.HallExit) ChangeStory(StoryStage.Confront);
+            else if(storyStage==StoryStage.HallExit) ArrivalStart();
         }
         bool storyLineStarted;
 
@@ -364,7 +372,7 @@ namespace Sightline
                 case StoryStage.DeskTalk: ChangeStory(StoryStage.FirstBreak);break;
                 case StoryStage.FirstBreak: ChangeStory(StoryStage.EscapeLesson);break;
                 case StoryStage.PhoneLeave: ChangeStory(StoryStage.HallExit);break;
-                case StoryStage.Confront: ChangeStory(StoryStage.Pursuit);break;
+                case StoryStage.Confront: StarterKit(false);ChangeStory(StoryStage.Pursuit);break;
                 case StoryStage.Reunion: ChangeStory(StoryStage.Decision);break;
                 case StoryStage.ReturnEnding: FinishStory(1);break;
                 case StoryStage.UncleEnding: BeginFollowup(1);break;
@@ -438,4 +446,3 @@ namespace Sightline
         }
     }
 }
-

@@ -30,7 +30,8 @@ public sealed partial class Chapter2 {
    else if(trackingTime>0){goal=trackingTarget;e.seen=goal;}
    else{e.unseen+=dt;e.search+=dt;if(e.search>4){int candidate=(i*6+Mathf.FloorToInt(e.search/4))%ChaseKeyRun.Candidates.Length;var p=ChaseKeyRun.SafeFloor(candidate);if(FlatDistance(p,e.seen)<18)goal=p;}if(zone!=Zone.Street)goal=e.insideBuilding>=0?player.transform.position:PursuitAnchor();}
    if(!sees&&FlatDistance(e.actor.Root.position,goal)<4){var spaced=goal+new Vector3(Mathf.Cos(i*1.256f)*2,0,Mathf.Sin(i*1.256f)*2);if(WalkGrid.Floor(spaced,out var safe,.4f,1.95f))goal=safe;}
-   var before=e.actor.Root.position;e.path-=dt;if(e.path<=0){e.step=e.routes.Next(before,goal);e.path=.25f;}e.actor.MoveToward(e.step,sees?5.45f:3.9f,dt);
+   if(HoldEcho(e))continue;
+   var before=e.actor.Root.position;e.path-=dt;if(e.path<=0){e.step=e.routes.Next(before,goal);e.path=.25f;}e.actor.MoveToward(e.step,sees?RunPace-.80f:3.9f,dt);
    if(FlatDistance(before,e.actor.Root.position)>.01f){e.feet-=dt;if(e.feet<=0){AudioSource.PlayClipAtPoint(step,e.actor.Root.position,.7f*PauseMenu.EffectsVolume);e.feet=sees?.27f:.43f;}}
    e.actor.Pursuit(true);e.actor.Animate();
    if((zone==Zone.Street||zone==Zone.CityInterior&&e.insideBuilding==currentBuilding)&&cover==null&&graceTime<=0&&CanSee(e.actor.Root.position,player.transform.position,1.28f)){End(Result.Caught);return true;}

@@ -35,12 +35,12 @@ internal static class EstateFinish {
   for(int level=0;level<levels;level++){
    float y=-1.4f+1.35f+level*2.92f;
    if(level>0)foreach(float bay in new[]{-.235f,.235f}){
-    float center=z+depth*bay,length=depth*.315f;var pane=Box("아파트 입체 창유리",new Vector3(face,y,center),new Vector3(.035f,1.85f,length),frame);pane.GetComponent<Renderer>().sharedMaterial=glass;
+    float center=z+depth*bay,length=depth*.315f;var pane=Box("아파트 입체 창유리",new Vector3(face,y,center),new Vector3(.035f,1.85f,length),frame);pane.GetComponent<Renderer>().sharedMaterial=glass;WindowLight.Fit(pane);
     foreach(float edge in new[]{-.5f,0,.5f})Box("아파트 창 세로 프레임",new Vector3(face+direction*.035f,y,center+length*edge),new Vector3(.06f,1.92f,.04f),frame);
     foreach(float edge in new[]{-.95f,.95f})Box("아파트 창 가로 프레임",new Vector3(face+direction*.035f,y+edge,center),new Vector3(.06f,.04f,length+.05f),frame);
    }
    for(int bay=0;bay<3;bay++){
-    float center=x+(bay-1)*width*.28f;var pane=Box("아파트 남측 창유리",new Vector3(center,y,z-depth*.5f-.035f),new Vector3(width*.2f,1.65f,.035f),frame);pane.GetComponent<Renderer>().sharedMaterial=glass;
+    float center=x+(bay-1)*width*.28f;var pane=Box("아파트 남측 창유리",new Vector3(center,y,z-depth*.5f-.035f),new Vector3(width*.2f,1.65f,.035f),frame);pane.GetComponent<Renderer>().sharedMaterial=glass;WindowLight.Fit(pane);
     foreach(float side in new[]{-1f,1f})Box("아파트 남측 창틀",new Vector3(center+side*width*.1f,y,z-depth*.5f-.06f),new Vector3(.04f,1.72f,.06f),frame);
    }
   }
