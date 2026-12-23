@@ -51,12 +51,12 @@ namespace Sightline
             var index=Resources.Load<TextAsset>("Voices/Index");
             if(index==null) return;
             var timings=SpeechTiming.Load();
-            foreach(string entry in index.text.Split('\n'))
+            foreach(string entry in System.Linq.Enumerable.Concat(index.text.Split('\n'),ScenarioMedia.Lines()))
             {
                 string[] columns=entry.TrimEnd('\r').Split('\t');
                 if(columns.Length!=3) continue;
                 timings.TryGetValue(columns[0],out var tracking);
-                catalog[Key(columns[1],columns[2])]=new Line {
+                catalog[Key(columns[1],columns[2].Trim(' ','“','”'))]=new Line {
                     Id=columns[0], Timing=tracking, Emotion=FeelingFor(columns[0],columns[2]), Vowels=Vowels(columns[2]) };
             }
         }
@@ -67,7 +67,7 @@ namespace Sightline
                 !catalog.TryGetValue(Key(name,words),out Line line)) return 0f;
             if(line.Clip==null)
             {
-                line.Clip=Resources.Load<AudioClip>("Voices/"+line.Id);
+                line.Clip=line.Id.Length==4&&line.Id.StartsWith("r")&&char.IsDigit(line.Id[1])?ScenarioMedia.Voice(line.Id):Resources.Load<AudioClip>("Voices/"+line.Id);
                 if(line.Clip==null) return 0f;
                 Analyze(line);
             }

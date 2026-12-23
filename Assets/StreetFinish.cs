@@ -86,7 +86,7 @@ internal static class StreetFinish {
                 else if(name.Contains("보도")||name.Contains("인도")||name.Contains("보행로")||name.Contains("보행 연결"))Wrap(t,"herringbone_pavement_02",3.55f);
                 else if(name=="낮은 지대"||name.Contains("경사로"))Wrap(t,"concrete_tiles_02",3.64f);
             }
-            if(name=="서쪽 저층 주택"||name=="동쪽 상가"||name=="은하중학교 외벽"||name=="은하 제과점 외벽"||name=="문방구")
+            if(name=="서쪽 저층 주택"||name=="동쪽 상가"||name=="달빛미술관 외벽"||name=="은하 제과점 외벽"||name=="문방구")
                 Wrap(t,"red_bricks_02",2.44f);
             else if(name=="수학 학원"||name=="수학 학원 위층 외벽"||name=="큰길 맞은편 상가"||name.EndsWith(" 외벽")&&t.localScale.x>6)
                 Wrap(t,"white_plaster_02",3.11f);

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using static Sightline.Chapter2;
 using static Sightline.District;
 
@@ -10,6 +10,7 @@ namespace Sightline
         {
             internal string Name;
             internal Vector3 Entrance;
+            internal Rect Footprint;
             internal Vector3 Inside;
             internal Actor Staff;
             internal int Kind, SiteIndex;
@@ -72,7 +73,7 @@ namespace Sightline
                 Make("서쪽 주택",Point(-12.78f,.63f,0),15,-1),
                 Make("동쪽 상가",Point(11.8f,1.27f,0),16,0),
                 Make("건너편 상가",Point(.22f,-15.44f,0),17,1),
-                Exterior("은하중학교",38f,34.4f,25f,9.8f,18,5),
+                Exterior("달빛미술관",38f,34.4f,25f,9.8f,18,5),
                 Exterior("은하 제과점",-37f,65.275f,13f,4.15f,19,6),
                 Exterior("모퉁이 카페",37f,64.275f,13f,3.55f,20,7),
                 Exterior("늘봄약국",37f,90.75f,12f,4.6f,21,8)
@@ -98,10 +99,12 @@ namespace Sightline
             for(int i=0;i<11;i++)
             {
                 float z=49f+i*6.35f;
-                Lamp(-18.8f,z,-1.4f); Lamp(18.8f,z+.8f,-1.4f);
+                if(z<78)Lamp(-15.27f,z+1.57f,-1.36f);else Lamp(-15.36f,z+.9f,-1.399f);
+                Lamp(15.36f,z+.8f,-1.4f);
                 if(i%2==0)
                 {
-                    Tree(-12.5f,z,-1.4f,5.2f); Tree(12.7f,z+2f,-1.4f,4.9f);
+                    Tree(-12.5f,z,-1.4f,5.2f); if(i!=2&&i!=4) Tree(12.7f,z+2f,-1.4f,4.9f);
+                    else if(i==2)Tree(4.62f,61.3f,-1.37f,4.7f);
                     UtilityPole(-23.2f,z);
                 }
             }
@@ -114,13 +117,12 @@ namespace Sightline
             HideSet("세탁소 옆 세탁물 수거함",-24.3f,106f,-1);
             HideSet("보건의원 환기실 옆",27.9f,83.7f,-1);
             HideSet("북쪽 공원 나무 뒤",-14.9f,96.5f,1);
-            Vehicle(-28.1f,44f,-1.4f,new Color(.32f,.36f,.38f));
+            MarketApproach.Build();
+            MarketWalk.Build();
             Vehicle(25.5f,65f,-1.4f,new Color(.46f,.45f,.42f));
             Vehicle(-26f,100f,-1.4f,new Color(.26f,.31f,.32f));
-            UrbanEdge.North();
+            UrbanEdge.North();StreetRepair.Build();
             Sign("은하 생활로 후문",Point(0,118.65f,1.362f),.32f,Color.white,trim,4.28f);
-            Box("후문 철제 울타리",Point(-8.3f,120.5f,-.45f),Point(14,.22f,1.9f),trim,ObstacleLayer);
-            Box("후문 철제 울타리",Point(8.3f,120.5f,-.45f),Point(14,.22f,1.9f),trim,ObstacleLayer);
         }
 
         static BuildingInfo Apartment(string label,Vector3 door,int index)
@@ -146,15 +148,16 @@ namespace Sightline
                 float y=-1.4f+floor*3.15f;
                 foreach(int side in new[]{-1,1})
                 {
+                    if(kind==5&&side<0&&floor>0)continue;
                     float facade=z+side*d*.50f;
                     if(floor==0&&side<0){
                         foreach(float flank in new[]{-1,1})Box("현관 좌우 기단",Point(x+flank*(w*.25f+.61f),facade,y+.13f),Point(w*.5f-1.11f,.20f,.18f),stone);
                     }else Box("콘크리트 층 경계",Point(x,facade,y+.13f),Point(w+.16f,.20f,.18f),stone);
                     for(int bay=-2;bay<=2;bay++)
                     {
-                        if(floor==0&&bay==0&&side<0) continue;
+                        if(floor==0&&bay==0&&(side<0||index==8||index==18)) continue;
                         float px=x+bay*w*.181f;
-                        if(floor==0&&side<0&&index!=18){
+                        if(floor==0&&side<0){
                             float clear=w*.14f;
                             if(Mathf.Abs(px-x)-clear*.5f<1.66f)
                                 px=x+Mathf.Sign(px-x)*(1.66f+clear*.5f);
@@ -174,11 +177,19 @@ namespace Sightline
             float front=start-.055f;
             var portal=Point(x,front-.47f,-1.4f);
             Box(label+" 석재 현관 차양",Point(x,front-.52f,1.00f),Point(4.89f,1.6f,.14f),trim);
-            var pad=Box(label+" 현관 바닥",Point(x,front-.57f,-1.383f),Point(4.37f,1.49f,.045f),stone);
+            var pad=Box(label+" 현관 바닥",Point(x,front-.683f,-1.383f),Point(4.37f,1.264f,.045f),stone);
             StreetFinish.Wrap(pad,"concrete_tiles_02",1.859f);
-            var mat=Box("논슬립 바닥",Point(x,front-.552f,-1.349f),Point(2.25f,.902f,.015f),trim);
+            var mat=Box("논슬립 바닥",Point(x,front-.606f,-1.349f),Point(2.25f,.906f,.015f),trim);
             InteriorFinish.Apply(mat,2);
             EntranceDetails.Recess(shell,x,2.22f,2.35f,2.02f);
+            // The shell stops 48 cm behind the display glass. Keep a clear portal
+            // between the two collision strips, including space for the sliding leaves.
+            float sideWidth=w*.5f-1.18f;
+            foreach(int flank in new[]{-1,1}){
+                var sill=new GameObject(label+" 진열창 충돌 경계"){layer=ObstacleLayer};
+                sill.transform.position=new Vector3(x+flank*(1.18f+sideWidth*.5f),-.09f,start+.15f);
+                sill.AddComponent<BoxCollider>().size=new Vector3(sideWidth,2.66f,.66f);
+            }
             EntranceDetails.Foyer(label,Point(x,front,-1.37f),2.22f);
             EntranceDetails.Sliding(label+" 입구",Point(x,front,-1.37f),2.22f);
             var shopColor=index switch{
@@ -186,7 +197,7 @@ namespace Sightline
                 21 or 7=>new Color(.033f,.341f,.257f),4=>new Color(.577f,.124f,.064f),
                 6 or 18=>new Color(.171f,.265f,.337f),8=>new Color(.174f,.321f,.411f),_=>trim};
             float canopy=index==5?2.369f:index==4?1.703f:1.382f;
-            Sign(index==4?"주 출 입 구":label,Point(x,front-canopy,1.049f),.267f,Color.white,shopColor,4.729f);
+            StreetRepair.Fascia(index,label,Point(x,front-canopy,1.049f),shopColor);
             foreach(int side in new[]{-1,1}){
                 Box("현관 간판 테두리",Point(x,front-canopy-.054f,1.049f+.212f*side),Point(4.728f,.009f,.013f),stone);
                 Box("간판 끝 마개",Point(x+side*2.362f,front-canopy+.068f,1.049f),Point(.031f,.234f,.445f),shopColor);
@@ -195,7 +206,9 @@ namespace Sightline
             CityArchitecture.Front(x,front,w,kind,index);
             AlleyPaving.Run(x,front,w,index);
             UrbanEdge.Flanks(x,z,w,d,floors,kind,index);
-            return Make(label,portal,index,kind);
+            var info=Make(label,portal,index,kind);
+            info.Footprint=new Rect(x-w*.5f,start,w,d);
+            return info;
         }
 
         static BuildingInfo Make(string label,Vector3 entrance,int index,int kind,bool fromHall=false) =>
@@ -225,7 +238,7 @@ namespace Sightline
                         CleanWall(Box("현관 상부 벽",Point(x,-7.5f,2.53f),Point(2.50f,.17f,.72f),paper,ObstacleLayer));
                     }
                     else CleanWall(Box("실내 벽",Point(x,side*7.5f,y+1.44f),Point(w,.17f,2.89f),paper,ObstacleLayer));
-                    Box("걸레받이",Point(x+side*7.9f,0,y+.065f),Point(.049f,d,.13f),walnut);
+                    // InteriorDetails.Trim finishes both side walls.
                 }
                 for(int i=0;i<3;i++)
                 {
@@ -241,10 +254,12 @@ namespace Sightline
                 InteriorFitout(info,x,y,floor);
                 NeighborhoodFit.Dress(info);
                 if(info.Kind==1||info.Market)InteriorFinish.Ceiling(x,y);
+                ShopDesign.FinishRoom(info);
+                RearDoorModel.Inside(RearAccess.routes?[info.SiteIndex]);
             }
             Slab(x,0,w,d,levels*2.95f+.01f,ObstacleLayer);
             EntranceDetails.Sliding(info.Name+" 안쪽 출입문",Point(x,-7.47f),2.40f,true);
-            Slab(x,-8.12f,2.54f,1.58f,0,porcelain:info.Market);
+            Slab(x,-8.205f,2.54f,1.41f,0,porcelain:info.Market);
             var bulkhead=Box("현관 바람막이 외벽",Point(x,-8.87f,1.12f),Point(2.53f,.14f,2.23f),trim,ObstacleLayer);
             bulkhead.GetComponent<Renderer>().enabled=false;
             Box("전실 천장",Point(x,-8.16f,2.273f),Point(2.61f,1.54f,.141f),paper);
@@ -273,6 +288,7 @@ namespace Sightline
                 material.SetFloat("_Glossiness",.24f);
                 floor.GetComponent<MeshRenderer>().sharedMaterial=material;
             }
+            else if(layer==9)ShopDesign.Floor(floor,furnishingKind);
             else StoryMaterials.Apply(floor,2);
         }
 
@@ -300,7 +316,7 @@ namespace Sightline
         static void InteriorFitout(BuildingInfo info,float x,float y,int floor)
         {
             if(info.Market){MarketFloor.Fit(x,y,floor);return;}
-            if(info.Kind==5){NeighborhoodBlocks.SchoolFloor(x,y,floor);return;}
+            if(info.Kind==5){MoonGallery.Interior(x,y);return;}
             if(info.Kind==1){NeighborhoodBlocks.OfficeFloor(x,y,floor);return;}
             if(info.Kind>=6){NeighborhoodBlocks.SmallShop(x,y,floor,info.Kind);return;}
             if(info.Kind==-1){ Residential.SuiteWing(x,info.SiteIndex);return; }
@@ -346,13 +362,9 @@ namespace Sightline
                 for(int k=0;k<3;k++)
                 {
                     float pos=x-6.9f+k*1.31f;
-                    var washer=Box("세탁기 본체",Point(pos,5.5f,y+.545f),Point(1.12f,.86f,1.08f),stone);
+                    var washer=Box("세탁기 본체",Point(pos,5.5f,y+.545f),Point(1.12f,.86f,1.08f),stone,ObstacleLayer);
                     DetailModels.FinishDetail(washer,3,Color.white);
-                    var ring=Shape("세탁기 원형 도어",PrimitiveType.Cylinder,Point(pos,5.02f,y+.52f),
-                        new Vector3(.66f,.055f,.66f),trim);
-                    ring.rotation=Quaternion.Euler(90,0,0);
-                    var porthole=Shape("세탁기 도어 유리",PrimitiveType.Sphere,Point(pos,4.965f,y+.52f),
-                        new Vector3(.51f,.51f,.10f),new Color(.27f,.35f,.36f));
+                    LaundryFinish.Front(pos,y,5.07f,false,k);
                 }
             }
             else if(info.Name.Contains("도서관"))
@@ -373,17 +385,16 @@ namespace Sightline
                 StreetFinish.Wrap(slab,surface,meters);
             }
             void Gate(string label,float x,float z,float w){
-                Sign(label,Point(x,z,1.30f),.246f,Color.white,trim,w);
+                Wayfinding.Gate(label,label.Contains("근린")?"EUNHA   NEIGHBORHOOD   PARK":"NORTH   PLAYGROUND",Point(x,z,1.387f),w+.147f,.373f,true);
                 for(int s=-1;s<=1;s+=2){
                     float px=x+s*(w*.5f-.127f);
                     var column=Box("공원 원목 문설주",Point(px,z+.088f,.006f),Point(.17f,.18f,2.727f),walnut,ObstacleLayer);
                     StoryMaterials.Apply(column,1);
                     Box("기둥 받침",Point(px,z+.088f,-1.19f),Point(.272f,.268f,.333f),stone,ObstacleLayer);
                 }
-                var beam=Box("공원 대문 머리판",Point(x,z+.024f,1.58f),Point(w+.177f,.362f,.122f),walnut);
-                StoryMaterials.Apply(beam,1);
+
             }
-            Gate("은하 근린공원",0,79,4.257f);Gate("북쪽 어린이 놀이터",4.4f,96.4f,4.26f);
+            Gate("은하 근린공원",-4.7f,79,4.257f);Gate("북쪽 어린이 놀이터",8.6f,96.4f,4.26f);
             Patch("산책로 석재",0,95.3f,3.727f,33.96f,-1.337f,"concrete_tiles_02",2.22f);
             foreach(int side in new[]{-1,1}){
                 float tx=side<0?-10.1f:11.6f;
@@ -434,7 +445,7 @@ namespace Sightline
                 Box("수거함 덮개",Point(x,z+side*.90f,y+1.13f),Point(.97f,.77f,.096f),trim);
                 SolidProps.BinHardware(x,z+side*.90f,y);
             }
-            RegisterCover(name,Point(x+open*.88f,z,y+.035f),Point(x,z,y+.027f),1.85f);
+            RegisterCover(name,Point(x+open*.88f,z,y+.035f),Point(x,z,y+.027f),1.85f,true);
         }
 
         static void UtilityPole(float x,float z)

@@ -6,6 +6,13 @@ public sealed partial class Chapter2 {
     IEnumerator PaceAudit(System.Func<string,Vector3?,float,float,IEnumerator> shot){
         void Verify(bool ok,string msg)=>Debug.Log((ok?"PASS ":"FAIL ")+msg);
         const float dt=1f/60;
+        runAudit=false;
+        Verify(WantsPointerLock(true)&&!WantsPointerLock(false),"cursor focus loss and return");
+        pause.SetOpen(true);Verify(!WantsPointerLock(true),"cursor released for settings");
+        pause.SetOpen(false);Verify(WantsPointerLock(true),"cursor recapture on resume");
+        titleOpen=true;Verify(!WantsPointerLock(true),"cursor released for title");titleOpen=false;
+        var savedMode=mode;mode=Mode.Ending;Verify(!WantsPointerLock(true),"cursor released for ending");mode=savedMode;
+        runAudit=true;
         bool WalkTo(Vector3 target,float stop=.145f){
             for(int i=0;i<580;i++){
                 Vector3 diff=target-player.transform.position;diff.y=0;
@@ -48,11 +55,20 @@ public sealed partial class Chapter2 {
             float t=1f/fps;
             CatchBreath(1);
             for(int i=0;i<8*fps;i++)WindStep(t,true,RunPace);
+            Verify(!winded&&Mathf.Abs(wind-.6f)<.002f,"8s reserve "+fps+" "+wind);
+            for(int i=0;i<12*fps;i++)WindStep(t,true,RunPace);
             Verify(winded&&wind==0,"exhaustion "+fps);
-            for(int i=0;i<fps*2;i++)WindStep(t,false,WalkPace);
-            Verify(winded&&wind>.16f&&wind<.19f,"walking rest "+fps+" "+wind);
-            for(int i=0;i<fps;i++)WindStep(t,false,WalkPace);
-            Verify(!winded&&wind>=.3f,"resume after 30% "+fps);
+            int resumed=0,full=0;
+            for(int i=1;i<=fps*5;i++){
+                WindStep(t,false,WalkPace);
+                if(!winded&&resumed==0)resumed=i;
+                if(wind==1&&full==0)full=i;
+            }
+            Verify(resumed==Mathf.CeilToInt(1.5875f*fps),"walk resume "+fps+" at "+resumed*t);
+            Verify(full==5*fps,"walk full "+fps+" at "+full*t);
+            wind=0;winded=true;
+            CatchBreath(.249f);Verify(winded,"below 25 percent");
+            CatchBreath(.001f);Verify(!winded&&wind==.25f,"at 25 percent");
             for(int i=0;i<fps*5;i++)WindStep(t,false,0);
             Verify(wind==1,"rest to full "+fps);
         }
@@ -73,14 +89,14 @@ public sealed partial class Chapter2 {
         Verify(Mathf.Abs(gaitSpeed-WalkPace)<.04f&&wind==1,"walk "+gaitSpeed);
         Go(Zone.Street,new Vector3(-3.8f,.04f,-7.4f),0);
         Loop(120,true);
-        Verify(Mathf.Abs(gaitSpeed-RunPace)<.04f&&Mathf.Abs(wind-.75f)<.012f,"sprint "+gaitSpeed+" wind "+wind);
-        Loop(390,true);
+        Verify(Mathf.Abs(gaitSpeed-RunPace)<.04f&&Mathf.Abs(wind-.9f)<.012f,"sprint "+gaitSpeed+" wind "+wind);
+        Loop(1110,true);
         Verify(winded&&gaitSpeed<WalkPace+.05f,"forced walk "+gaitSpeed+" wind "+wind);
         var saved=new SavePoint();StoreWind(saved);
         var copy=JsonUtility.FromJson<SavePoint>(JsonUtility.ToJson(saved));
         RestoreWind(new SavePoint());Verify(wind==1&&!winded,"old save defaults");
         RestoreWind(copy);Verify(winded&&wind==saved.Wind&&rest==saved.Rest,"fatigue saved");
-        for(int i=0;i<60;i++)DrivePlayer(dt,true,Vector3.zero,false);
+        for(int i=0;i<28;i++)DrivePlayer(dt,true,Vector3.zero,false);
         Verify(wind>0&&winded,"stationary with shift "+wind);
         WindStep(2,true,0);Verify(!winded&&wind>.39f,"blocked wall "+wind);
         Verify(UseSupply(0)&&wind==1&&speedBoost>0,"drink refills");
@@ -95,7 +111,7 @@ public sealed partial class Chapter2 {
         var phonePanel=GameObject.Find("도윤의 휴대폰");
         Verify(phonePanel!=null&&phonePanel.GetComponent<CanvasGroup>().alpha>.98f&&phonePanel.GetComponent<RectTransform>().anchoredPosition.y>168,"phone visible above stamina");
         if(phonePanel!=null)Debug.Log("PHONE POSITION "+phonePanel.GetComponent<RectTransform>().anchoredPosition+" alpha "+phonePanel.GetComponent<CanvasGroup>().alpha);
-        WindStep(8,true,RunPace);rest=5;
+        WindStep(20,true,RunPace);rest=5;
         yield return shot("WindEmpty",null,0,0);
         rest=0;
         yield return shot("WindRest",null,0,0);
@@ -111,9 +127,9 @@ public sealed partial class Chapter2 {
         RestartAfterClassroomCapture();
         Verify(wind==1&&!winded,"street retry");
         BeginFollowup(5);schoolGrace=60;
-        WindStep(5,true,RunPace);rest=6;
+        WindStep(9,true,RunPace);rest=6;
         yield return shot("WindSchool",null,0,0);
-        Verify(wind<.4f&&GameObject.Find("도윤의 체력")!=null,"school HUD");
+        Verify(Mathf.Abs(wind-(1-9f/WindLimit))<.01f&&GameObject.Find("도윤의 체력")!=null,"school HUD");
         var cooler=followWorld.Fixtures.Find(a=>a.Kind==SchoolFixtureKind.Cooler);
         var latch=followWorld.Fixtures.Find(a=>a.Kind==SchoolFixtureKind.Lock);
         Verify(cooler!=null&&latch!=null,"cooler and stall exist");
@@ -148,6 +164,18 @@ public sealed partial class Chapter2 {
             Verify(!schoolHidden&&!latch.Door.Locked,"left stall");
         }
         RetrySchool();Verify(wind==1&&!winded,"school retry");
+        for(int i=0;i<36000;i++)AimBeam(true,true);
+        Verify(lit&&beam.enabled&&beam.intensity>0,"unlimited beam 36000 ticks");
+        AimBeam(false,true);Verify(!lit&&!beam.enabled,"beam disabled in cover");
+        AimBeam(true,true);Verify(lit&&beam.enabled,"beam immediate reuse");
+        AimBeam(true,false);Verify(!lit&&!beam.enabled,"beam switched off");
+        PlaceFollowPlayer(FollowupWorld.P(-10,0,-11),90);
+        Physics.SyncTransforms();
+        for(int i=0;i<60;i++)DrivePlayer(1f/60,true,Vector3.right,false);
+        Verify(Mathf.Abs(measuredVelocity.magnitude-6.5f)<.04f,"school sprint "+measuredVelocity.magnitude);
+        Verify(Mathf.Abs(wind-.95f)<.002f,"school reserve after 1s "+wind);
+        for(int i=0;i<19*60;i++)WindStep(1f/60,true,ActiveRunPace);
+        Verify(winded&&wind==0,"school exhaustion at 20s");
         Debug.Log("PACE COMPLETE");
     }
 }

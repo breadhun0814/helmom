@@ -41,13 +41,13 @@ namespace Sightline
         readonly Text keyHelp;
         readonly Image keyScare;
         readonly CanvasGroup subtitleGroup;
-        readonly CanvasGroup phoneGroup;
+        CanvasGroup phoneGroup;
         readonly CanvasGroup hideCard;
         readonly Text hideLocation;
         readonly Text hideAudio;
-        readonly RectTransform phone;
-        readonly Text sender;
-        readonly Text message;
+        RectTransform phone;
+        Text sender;
+        Text message;
         readonly Text shop;
         readonly Text gate;
         readonly Text alley;
@@ -111,23 +111,7 @@ namespace Sightline
             hideAudio=Label(hidePlate,"은신 중 소리","",new Vector2(.5f,.5f),new Vector2(0,-15),
                 new Vector2(180,53),14,pale,TextAnchor.MiddleLeft);
 
-            phone = Plate(root,"도윤의 휴대폰",new Vector2(1,0),new Vector2(-132,-116),
-                new Vector2(195,207),new Color(.066f,.071f,.074f));
-            phoneGroup = phone.gameObject.AddComponent<CanvasGroup>();
-            phoneGroup.alpha = 0;
-            var display = Plate(phone,"문자 화면",new Vector2(.5f,.5f),Vector2.zero,new Vector2(177,192),
-                new Color(.11f,.17f,.16f));
-            Label(display,"메시지 헤더","메시지",new Vector2(.5f,.5f),new Vector2(0,71),
-                new Vector2(149,25),17,pale,TextAnchor.MiddleLeft);
-            sender = Label(display,"보낸 사람","엄마",new Vector2(.5f,.5f),new Vector2(0,44),
-                new Vector2(149,22),17,paper,TextAnchor.MiddleLeft,true);
-            var bubble = Plate(display,"문자 말풍선",new Vector2(.5f,.5f),new Vector2(0,-26),
-                new Vector2(153,97),new Color(.22f,.31f,.273f));
-            message = Label(bubble,"문자 내용","",new Vector2(.5f,.5f),Vector2.zero,new Vector2(133,81),
-                15,paper,TextAnchor.MiddleLeft);
-            Plate(display,"홈 표시줄",new Vector2(.5f,.5f),new Vector2(0,-84),
-                new Vector2(43,3),pale);
-
+            BuildPhone();
             shop = Marker("문방구",paper);
             gate = Marker("철문 출구",amber);
             alley = Marker("골목길",pale);
@@ -162,10 +146,10 @@ namespace Sightline
             transition.color = Color.clear;
         }
 
+        internal void ClearMessage()=>phoneRemaining=0;
         internal void Phone(string from,string text)
         {
-            sender.text = from;
-            message.text = text;
+            PresentPhone(from,text);
             phoneRemaining = 6.2f;
         }
 
@@ -197,8 +181,8 @@ namespace Sightline
             phoneMotion = Mathf.MoveTowards(phoneMotion,raised ? 1f : 0f,dt*4.5f);
             float outAmount = Mathf.SmoothStep(0,1,phoneMotion);
             phoneGroup.alpha = outAmount;
-            phone.anchoredPosition = new Vector2(-116 + Mathf.Sin(stride)*speed*.9f,
-                Mathf.Lerp(177,189,outAmount)+Mathf.Cos(stride*2)*speed*.55f);
+            phone.anchoredPosition = new Vector2((storyPaper.gameObject.activeSelf?-515:-110) + Mathf.Sin(stride)*speed*.45f,
+                Mathf.Lerp(211,309,outAmount)+Mathf.Cos(stride*2)*speed*.46f);
             phone.localRotation = Quaternion.Euler(0,0,Mathf.Sin(stride)*speed*.14f*outAmount);
 
             if (line.Length > 0) SetSubtitle(line);
@@ -210,22 +194,31 @@ namespace Sightline
                 speakerName.color=who=="서진"?amber:who=="도윤"||who=="민재"?green:pale;
                 int last=line.LastIndexOf('\n');subtitle.text=(last>=0?line.Substring(0,last+1):"")+words;
             }else{speakerName.text="상황 설명";speakerName.color=pale;subtitle.text=line;}
+            subtitle.fontSize=subtitle.text.Length>110?17:subtitle.text.Length>85?18:20;
             float content=Mathf.Clamp(Mathf.Ceil(subtitle.preferredHeight),29,94);
             float height=content+49;
             var plate=(RectTransform)subtitleGroup.transform;
             plate.sizeDelta=new Vector2(846,height);
-            plate.anchoredPosition=new Vector2(0,77+height*.5f);
+            plate.anchoredPosition=new Vector2(0,(belt!=null&&belt.gameObject.activeSelf?107:77)+height*.5f);
             subtitle.rectTransform.sizeDelta=new Vector2(796,content+3);
             subtitle.rectTransform.anchoredPosition=new Vector2(0,-13);
 
         }
 
-        internal void Hiding(string place, bool searching, float distance, float dt)
+        internal void Hiding(string place, bool searching, float distance, float dt, bool campus=false)
         {
             bool active = place!=null;
             hideCard.alpha = Mathf.MoveTowards(hideCard.alpha,active ? 1f : 0f,dt*6.5f);
             if(!active) return;
             hideLocation.text = place;
+            if(campus&&(place=="청소도구함"||place=="개인 사물함")){
+                edge.color=new Color(.003f,.009f,.009f,.83f);
+                hideLocation.text=place+" 안";
+                hideAudio.text="위치 차단 중   ·   E 나가기";
+                controls.text="마우스로 틈새 살피기     E 나가기";
+                return;
+            }
+            if(campus){hideAudio.text="감시 차단 중   ·   E 나가기";return;}
             hideAudio.text = distance<6.6f && searching ? "밖에서 발소리가 가까워진다" :
                 searching ? "엄마가 마지막으로 본 곳을 수색 중" : "밖을 살핀 뒤 나갈 수 있다";
         }
@@ -331,7 +324,14 @@ namespace Sightline
             if(text!=null) storyPaperText.text=text;
             bool cartoon=text!=null&&text.StartsWith("활동지 뒷면");
             storyCartoon.gameObject.SetActive(cartoon);
-            if(cartoon)storyPaperText.text="활동지 뒷면\n\n도윤이 그린 분필 네 컷";
+            storyPaper.sizeDelta=cartoon?new Vector2(454,483):new Vector2(362,368);
+            storyPaper.anchoredPosition=cartoon?new Vector2(-251,27):new Vector2(-209,0);
+            storyPaperText.rectTransform.sizeDelta=cartoon?new Vector2(420,458):new Vector2(318,324);
+            if(cartoon){
+                storyPaperText.text="활동지 뒷면    /    마지막 칸에서만 자는 아이";
+                var frame=storyCartoon.rectTransform;
+                frame.sizeDelta=new Vector2(420,420);frame.anchoredPosition=new Vector2(0,-15);
+            }
         }
 
         internal void StoryInventory(bool hasPhone,bool hasPaper,bool hasInvite,bool hasGift)
@@ -346,18 +346,21 @@ namespace Sightline
             if(endingPanel!=null) UnityEngine.Object.Destroy(endingPanel);
         }
 
-        internal void End(string title,string text)
+        internal void End(string title,string text,bool bad=false)
         {
             var coat = Rect(root,"엔딩 배경",Vector2.zero,Vector2.zero,Vector2.zero);
             endingPanel=coat.gameObject;
             coat.anchorMax = Vector2.one;
             coat.gameObject.AddComponent<Image>().color = new Color(.035f,.064f,.059f,.97f);
             var center = new Vector2(.5f,.5f);
-            Plate(coat,"구분선",center,new Vector2(-226,180),new Vector2(98,2),green);
-            Label(coat,"2장","헬맘  /  내가 한 말",center,new Vector2(0,137),new Vector2(550,38),17,green,
+            var accent=bad?new Color(1f,.49f,.39f):green;
+            if(bad)coat.GetComponent<Image>().color=new Color(.073f,.038f,.041f,.985f);
+            Plate(coat,"구분선",center,new Vector2(-226,180),new Vector2(98,2),accent);
+            Label(coat,"2장",bad?"헬맘  /  배드 엔딩":"헬맘  /  내가 한 말",center,new Vector2(0,137),new Vector2(550,38),17,accent,
                 TextAnchor.MiddleLeft);
             Label(coat,"결말",title,center,new Vector2(0,79),new Vector2(550,58),41,paper,TextAnchor.MiddleLeft,true);
-            Label(coat,"마지막 대사",text,center,new Vector2(0,-43),new Vector2(550,161),21,paper,TextAnchor.MiddleLeft);
+            Label(coat,"마지막 대사",text,center,new Vector2(0,-43),new Vector2(550,161),bad?19:21,paper,TextAnchor.MiddleLeft);
+            if(bad){BadEndingPrompt(coat);return;}
             Label(coat,"재시작","R  다시 플레이",center,new Vector2(0,-162),new Vector2(550,30),17,green,
                 TextAnchor.MiddleLeft);
         }

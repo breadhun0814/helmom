@@ -2,14 +2,21 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace Sightline {
 public sealed partial class Chapter2 {
-    internal const float WalkPace=3.1f, RunPace=5.6f;
-    static float CityChasePace(int keys)=>RunPace-.91f+.09f*Mathf.Clamp(keys,0,5);
-    const float WindLimit=8f, RestDelay=.8f, ResumeWind=.3f;
+    internal const float WalkPace=3.35f, RunPace=6f, SchoolRunPace=6.5f;
+    float ActiveRunPace => followup==5 ? SchoolRunPace : RunPace;
+    // Direct pursuit only. Searching, lures, tracking pulses and the observer keep their own timings.
+    const float PursuitMultiplier=1.08f;
+    static float CityChasePace(int keys)=>(4.69f+.09f*Mathf.Clamp(keys,0,5))*PursuitMultiplier;
+    const float WindLimit=20f, RestDelay=.45f;
+    const float WalkRecovery=5f-RestDelay;
+    internal const int ResumePercent=25;
+    internal const float ResumeWind=ResumePercent/100f;
     float wind=1, rest;
     bool winded;
     static bool SprintKey=>Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift);
     void CatchBreath(float amount){
         wind=Mathf.Clamp01(wind+amount);
+        if(wind>.99999f)wind=1f;
         rest=0;
         if(wind>=ResumeWind)winded=false;
     }
@@ -23,7 +30,7 @@ public sealed partial class Chapter2 {
         }
         float recover=Mathf.Max(0,dt-rest);
         rest=Mathf.Max(0,rest-dt);
-        if(recover>0&&wind<1)CatchBreath(recover/(actual>.35f?6.8f:4.5f));
+        if(recover>0&&wind<1)CatchBreath(recover/(actual>.35f?WalkRecovery:3.6f));
     }
     void StoreWind(SavePoint data){
         data.HasWind=true;data.Wind=wind;data.Winded=winded;data.Rest=rest;
@@ -54,15 +61,15 @@ internal sealed partial class DemoHud {
             var bar=Plate(track,"숨",new Vector2(0,.5f),Vector2.zero,new Vector2(200,6),green);
             bar.pivot=new Vector2(0,.5f);bar.anchoredPosition=Vector2.zero;
             windBar=bar.GetComponent<Image>();
-            Plate(track,"다시 달리기 기준",new Vector2(.3f,.5f),Vector2.zero,new Vector2(2,10),new Color(.95f,.98f,.91f,.85f));
+            Plate(track,"다시 달리기 기준",new Vector2(Chapter2.ResumeWind,.5f),Vector2.zero,new Vector2(2,10),new Color(.95f,.98f,.91f,.85f));
         }
         if(!windPanel.gameObject.activeSelf)windPanel.gameObject.SetActive(true);
         int pct=Mathf.CeilToInt(amount*100);
-        if(tired)pct=Mathf.Min(29,pct);
+        if(tired)pct=Mathf.Min(Chapter2.ResumePercent-1,pct);
         if(lastWind!=pct){lastWind=pct;windCount.text=pct+"%";}
-        string hint=tired?"지침  ·  30%부터 질주":recovering?"스태미나 회복 중":"스태미나";
+        string hint=tired?"지침  ·  "+Chapter2.ResumePercent+"%부터 질주":recovering?"스태미나 회복 중":"스태미나";
         if(lastWindHint!=hint){windName.text=hint;lastWindHint=hint;}
-        var tint=tired?red:amount<.3f?amber:green;
+        var tint=tired?red:amount<Chapter2.ResumeWind?amber:green;
         windCount.color=windBar.color=tint;
         windBar.rectTransform.localScale=new Vector3(amount,1,1);
     }

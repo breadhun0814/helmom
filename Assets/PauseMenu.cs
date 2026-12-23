@@ -118,8 +118,7 @@ namespace Sightline
             if(value&&EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(resumeLabel.GetComponentInParent<Button>().gameObject);
             Time.timeScale=value?0f:1f;
             AudioListener.pause=value;
-            Cursor.lockState=value?CursorLockMode.None:CursorLockMode.Locked;
-            Cursor.visible=value;
+
         }
 
         void SetStatus(string text) => status.text=text;

@@ -129,6 +129,7 @@ namespace Sightline
                 mesh.normals=normal;
                 mesh.uv=uv;
             }
+            PortraitFit.Apply(mesh,key,height);
             Debug.Log("Cast loaded "+key);
             return mesh;
         }

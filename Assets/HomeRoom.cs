@@ -54,8 +54,8 @@ internal sealed partial class FollowupWorld {
     for(int row=0;row<rows;row++)for(int col=0;col<4;col++){
         float dx=Mathf.Lerp(-w*.5f+2.7f,w*.5f-2.7f,row/(rows-1f));
         var p=P(x+dx,f,new[]{6.4f,7.85f,10.15f,11.6f}[col]);
-        RotateSet(p,()=>{SchoolDesk(p,.78f,.52f);SchoolChair(p+Vector3.back*.6f);});
-        if((col+row+variant)%2==0 && !(f==3&&variant==0&&row==2&&col==1)){
+        RotateSet(p,()=>{SchoolDesk(p,.78f,.52f,false);StudentWork(p,variant*17+row*4+col,f==3&&variant==0&&row==2&&col==2);SchoolChair(p+Vector3.back*.6f);});
+        if((col+row+variant)%2==0 && !(f==3&&variant==0&&row==2&&(col==1||col==2))){
             var pos=p+Vector3.right*.6f;
             var pupil=Person("수업 중인 학생",pos,new Color(.22f,.26f,.32f),(variant+col+row*2)%4);
             pupil.Pose(pos,Vector3.left,0);pupil.Sit(true);pupil.Animate();pupil.Root.SetParent(School.transform,true);People.Add(pupil);
@@ -68,7 +68,7 @@ internal sealed partial class FollowupWorld {
         var mat=TexturedMaterial(null,Color.white);mat.EnableKeyword("_EMISSION");mat.SetColor("_EmissionColor",new Color(.65f,.66f,.59f));shade.GetComponent<Renderer>().sharedMaterial=mat;
     }
     var light=new GameObject("교실 반사광").AddComponent<Light>();light.transform.SetParent(School.transform,true);
-    light.transform.position=P(x,f,9)+Vector3.up*2.84f;light.range=7.5f;light.intensity=.95f;light.color=new Color(1,.96f,.89f);
+    light.transform.position=P(x,f,9)+Vector3.up*2.84f;light.range=7.5f;light.intensity=.58f;light.color=new Color(1,.96f,.89f);
     var end=P(x+w*.5f-.42f,f,11.35f);
     RotateSet(end,()=>Shelf(end,"교실 준비물"));
  }

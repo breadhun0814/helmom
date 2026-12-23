@@ -16,14 +16,13 @@ public sealed partial class Chapter2 {
   lureCooldown=Mathf.Max(0,lureCooldown-dt);
   if(!active){lureTime=0;hud.ReturnPlan(false,-1,-1,false,cans,0);return;}
   if(keyRun!=null&&keyRun.Complete&&!finalReturn)StartFinalReturn();
-  if(!journalOpen&&zone==Zone.Street&&Input.GetKeyDown(KeyCode.Q))ThrowCan();
   if(finalReturn&&zone==Zone.Street&&cover==null){var p=player.transform.position;if(p.z>3&&p.z<11){int route=p.x< -2?0:p.x>2?1:-1;if(route>=0&&route!=chosenRoute){chosenRoute=route;Announce(route==guardRoute?"엄마가 지키는 길을 선택했다. 캔 소리로 유인하거나 J를 보고 다른 길로 돌아가자.":"스케치에서 찾은 반대쪽 우회로다. 이 길로 은하분식에 돌아가자.",3);}}}
   hud.ReturnPlan(true,finalReturn?guardRoute:-1,chosenRoute,lureTime>0,cans,lureCooldown);
  }
  void StartFinalReturn(){
   if(finalReturn)return;finalReturn=true;guardRoute=routeUses[0]>=routeUses[1]?0:1;chosenRoute=-1;returnLead=3;memoryInvestigating=false;ambushStage=2;if(ambushCar!=null)ambushCar.SetActive(false);mode=Mode.Search;searchTime=0;pathTime=0;graceTime=Mathf.Max(graceTime,3);
   string caption="서진  네가 늘 다니는 길에서 기다릴게.";
-  Announce("열쇠 5 / 5 · 마지막 귀환\n엄마가 "+(guardRoute==0?"골목 경사로":"놀이터 계단")+" 쪽으로 향한다. J 스케치의 반대 길을 보거나 Q로 소리를 내자.",6);voice.Play(caption,mother.Root,.3f);
+  Announce("열쇠 5 / 5 · 마지막 귀환\n엄마가 "+(guardRoute==0?"골목 경사로":"놀이터 계단")+" 쪽으로 향한다. J 스케치의 반대 길을 보거나 7 선택 후 F로 소리를 내자.",6);voice.Play(caption,mother.Root,.3f);
  }
  bool ThrowCan(){
   if(storyStage!=StoryStage.Pursuit||zone!=Zone.Street||cover!=null||lurePending)return false;
@@ -37,9 +36,9 @@ public sealed partial class Chapter2 {
   cans--;lureCooldown=6;lurePending=true;StartCoroutine(FlyCan(eyes.transform.position+eyes.transform.forward*.3f,at,keyAttempt));return true;
  }
  IEnumerator FlyCan(Vector3 start,Vector3 end,int attempt){
-  var can=GameObject.CreatePrimitive(PrimitiveType.Cylinder);can.name="도윤이 던진 빈 캔";Destroy(can.GetComponent<Collider>());can.transform.localScale=new Vector3(.08f,.12f,.08f);can.GetComponent<Renderer>().material.color=new Color(.56f,.61f,.6f);
+  var can=new GameObject("도윤이 던진 빈 캔");KitModels.Make(7,can.transform,new Vector3(0,-.063f,0));
   float elapsed=0;while(elapsed<.55f){if(attempt!=keyAttempt||storyStage!=StoryStage.Pursuit){lurePending=false;Destroy(can);yield break;}elapsed+=Time.deltaTime;float t=Mathf.Clamp01(elapsed/.55f);can.transform.position=Vector3.Lerp(start,end,t)+Vector3.up*Mathf.Sin(t*Mathf.PI)*1.1f;can.transform.rotation=Quaternion.Euler(t*700,0,t*230);yield return null;}
-  lurePending=false;can.transform.position=end;CanLanded(end);Destroy(can,8);
+  lurePending=false;can.transform.position=end+Vector3.up*.04f;can.transform.rotation=Quaternion.Euler(90,30,0);CanLanded(end);Destroy(can,8);
  }
  bool CanLanded(Vector3 at){
   if(canClatter==null)canClatter=CanSound();
@@ -60,7 +59,9 @@ public sealed partial class Chapter2 {
   else if(trackingTime>0)target=trackingTarget;
   else{if(zone!=Zone.Street)return false;returnLead=Mathf.Max(0,returnLead-dt);if(returnLead>0)return true;target=guardRoute==0?new Vector3(-4.8f,-1.4f,12.5f):new Vector3(4,-1.4f,10.8f);}
   var old=mother.Root.position;if(FlatDistance(old,target)<.8f){mother.Pose(old,target-old,0);return true;}
-  pathTime-=dt;if(pathTime<=0){motherStep=routes.Next(old,target);pathTime=.25f;}mother.MoveToward(motherStep,2.9f,dt);
+  mother.TrackProgress(dt);
+  if(trackingTime>0&&lureTime<=0&&StartEscape(mother,target))return true;
+  routes.Guide(old,target,ref motherStep,ref pathTime,dt);mother.MoveToward(motherStep,2.9f,dt);
   if(FlatDistance(old,mother.Root.position)>.01f){returnStepTime-=dt;if(returnStepTime<=0){motherSteps.PlayOneShot(step,.95f);returnStepTime=.43f;}}
   return true;
  }

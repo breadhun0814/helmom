@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using static Sightline.Chapter2;
 
 namespace Sightline
@@ -24,6 +24,11 @@ namespace Sightline
             Point(7,50), Point(14,50), Point(21,50), Point(25,56), Point(25,64),
             Point(25,72), Point(25,80), Point(25,88), Point(25,96), Point(25,104), Point(25,112),
             Point(-8,72), Point(-16,72), Point(8,88), Point(16,88), Point(-8,112), Point(-16,112), Point(8,112), Point(16,112),
+            // Both sides of the estate wall connect through the pedestrian gates or the north exit.
+            Point(-23.45f,45.98f),Point(-16,45.98f),Point(-8,45.98f),Point(0,45.98f),
+            Point(8,45.98f),Point(16,45.98f),Point(23.45f,45.98f),
+            Point(-23.45f,38),Point(-23.45f,29),Point(-26.65f,29),Point(-26.65f,37),Point(-26.65f,45),Point(-26.65f,50),
+            Point(23.45f,38),Point(23.45f,29),Point(26.65f,29),Point(26.65f,37),Point(26.65f,45),Point(26.65f,50),
             Point(0,23.6f),Point(8.65f,26),Point(8.65f,34),Point(8.65f,43.5f),
             Point(-8.85f,26),Point(-8.85f,34),Point(-8.85f,41),Point(0,34.5f),Point(0,44.1f)
         };
@@ -33,7 +38,11 @@ namespace Sightline
         readonly int[] first;
         readonly float[] finish;
         float bodyRadius=.29f,bodyHeight=1.62f;
-        internal void BodySize(int stage){bodyRadius=stage>=4?.86f:.29f*(1+Mathf.Clamp01(stage/5f)*.3f);bodyHeight=stage>=4?4.86f:1.62f*(1+Mathf.Clamp01(stage/5f)*.2f);}
+        int bodyStage=-1;
+        internal void BodySize(int stage){
+            if(bodyStage==stage)return;
+            bodyStage=stage;recovery=null;stalled=0;recentPositions.Clear();
+            bodyRadius=stage>=4?.86f:.29f*(1+Mathf.Clamp01(stage/5f)*.3f);bodyHeight=stage>=4?4.86f:1.62f*(1+Mathf.Clamp01(stage/5f)*.2f);}
         System.Collections.Generic.List<Vector3> recovery;int recoveryIndex,stalled;Vector3 observed,observedGoal,recoveryGoal;
         readonly System.Collections.Generic.Queue<Vector3> recentPositions=new System.Collections.Generic.Queue<Vector3>();
 
@@ -54,6 +63,17 @@ namespace Sightline
             }
         }
 
+        // Advance immediately on arrival. Back off if the planner has no usable waypoint.
+        bool waiting;
+        internal void Guide(Vector3 start,Vector3 goal,ref Vector3 step,ref float timer,float dt){
+            timer-=dt;
+            if(timer>0&&!waiting&&FlatDistance(goal,step)<1.5f&&FlatDistance(start,goal)<16&&
+                Mathf.Abs(goal.y-start.y)<.24f&&WalkGrid.Link(start,goal,bodyRadius,bodyHeight))step=goal;
+            if(timer>0&&(waiting||FlatDistance(start,step)>.039f||FlatDistance(start,goal)<.28f))return;
+            step=Next(start,goal);
+            waiting=FlatDistance(start,step)<.04f;
+            timer=waiting?.16f:.25f;
+        }
         internal Vector3 Next(Vector3 start, Vector3 goal)
         {
             if (Clear(start,goal)){recovery=null;stalled=0;recentPositions.Clear();observed=start;observedGoal=goal;return goal;}
@@ -62,7 +82,12 @@ namespace Sightline
             stalled=FlatDistance(start,observed)<.16f&&FlatDistance(goal,observedGoal)<1&&FlatDistance(start,goal)>1?stalled+1:0;observed=start;observedGoal=goal;
             if(recovery!=null&&FlatDistance(goal,recoveryGoal)>1)recovery=null;
             if(stalled>=2||cycling){recovery=WalkGrid.Find(start,goal,7000,bodyRadius,bodyHeight);recoveryGoal=goal;recoveryIndex=0;stalled=0;recentPositions.Clear();}
-            if(recovery!=null){while(recoveryIndex<recovery.Count&&FlatDistance(start,recovery[recoveryIndex])<.3f)recoveryIndex++;if(recoveryIndex<recovery.Count&&Clear(start,recovery[recoveryIndex]))return recovery[recoveryIndex];recovery=null;}
+            if(recovery!=null){
+                while(recoveryIndex<recovery.Count&&FlatDistance(start,recovery[recoveryIndex])<.04f)recoveryIndex++;
+                for(int j=Mathf.Min(recoveryIndex+5,recovery.Count-1);j>=recoveryIndex;j--)
+                    if(Clear(start,recovery[j])){recoveryIndex=j;return recovery[j];}
+                recovery=null;
+            }
 
             int count = corners.Length;
             int bestFirst = -1;

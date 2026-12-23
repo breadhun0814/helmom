@@ -20,13 +20,10 @@ internal static class UrbanEdge {
                 float y=level*3.15f+1.742f;
                 for(int i=0;i<count;i++){
                     float pos=(i-.5f*(count-1))*(d-1.126f)/count;
+                    if(level==0&&side==RearAccess.Side(site)&&Mathf.Abs(pos)<2.38f)continue;
                     if(i==0&&level==0&&d>8&&kind!=5){
-                        Face("관리용 점검문",.038f,pos,1.081f,.082f,1.219f,2.162f,graphite);
-                        Face("철제 점검문 안쪽",.084f,pos,1.048f,.025f,1.111f,2.094f,metal);
-                        for(int k=0;k<6;k++)Face("환기 루버",.105f,pos,.22f+k*.067f,.05f,.79f,.029f,graphite);
-                        Face("비상문 레버",.139f,pos+.371f,1.024f,.076f,.157f,.034f,ivory);
-                        Face("점검문 등받이",.113f,pos,2.31f,.27f,.54f,.088f,metal);
-                        Face("벽등",.113f,pos,2.252f,.18f,.352f,.04f,ivory);
+                        Face("기계실 통풍구",.064f,pos,1.489f,.121f,1.112f,.792f,graphite);
+                        for(int k=0;k<9;k++)Face("환기 루버",.131f,pos,1.18f+k*.077f,.063f,1.018f,.039f,metal);
                         continue;
                     }
                     float len=d<7?2.64f:2.151f;

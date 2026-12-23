@@ -2,17 +2,17 @@ using UnityEngine;
 namespace Sightline {
 public sealed partial class Chapter2 {
     Light beam;
-    float charge=1;
-    bool depleted,lit;
+    bool lit,beamLatch;
+    bool TossKey=>!journalOpen&&selectedSupply==6&&Input.GetKeyDown(KeyCode.F);
+    void BeamControls(){
+        bool available=InRun&&!journalOpen&&(SchoolRun?!schoolHidden:cover==null);
+        if(!available)beamLatch=false;
+        AimBeam(available,beamLatch);
+    }
     int held;
-    void AimBeam(bool active,bool button,float dt){
+    void AimBeam(bool active,bool button){
         held=0;
-        lit=active&&button&&!depleted;
-        if(active){
-            charge=Mathf.Clamp01(charge+dt*(lit?-.2f:.125f));
-            if(charge<=0){lit=false;depleted=true;}
-            if(charge>=.25f)depleted=false;
-        }
+        lit=active&&button;
         if(lit&&beam==null){
             beam=new GameObject("도윤 손전등").AddComponent<Light>();
             beam.transform.SetParent(eyes.transform,false);
@@ -40,7 +40,7 @@ public sealed partial class Chapter2 {
                         power=Mathf.Min(power,Mathf.Lerp(.32f,1.52f,Mathf.InverseLerp(1,3.72f,d.magnitude)));
                 }
             }
-            beam.intensity=power*Mathf.Lerp(.55f,1,Mathf.Clamp01(charge*6));
+            beam.intensity=power;
         }
     }
     static bool Illuminated(Vector3 from,Vector3 direction,Vector3 target){

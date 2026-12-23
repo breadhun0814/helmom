@@ -8,6 +8,7 @@ namespace Sightline
         readonly Transform head;
         readonly ClassicFigure classic;
         readonly Seojin4 seojin;
+        internal void Nightmare(int level)=>seojin?.Nightmare(level);
         internal void Consultation(bool value)=>seojin?.Consultation(value);
         readonly Sleeve leftArm,rightArm;
         readonly WalkLeg leftLeg,rightLeg;
@@ -18,6 +19,9 @@ namespace Sightline
         Quaternion visualYaw;
         float walkBlend,lessonBlend,previousCycle;
         float menace;
+        internal void Fly(float h,float spread,float clearance)=>seojin?.Fly(h,spread,clearance);
+        internal void SchoolLean(float pitch,float turn){if(classic!=null){classic.SchoolPitch=pitch;classic.SchoolTurn=turn;}}
+        internal void Dining(bool value){if(seojin!=null)seojin.Dining=value;}
         internal void SetSeated(bool value) {classic?.SetSeated(value);seojin?.SetSeated(value);}
         float fear;
         internal void Mutation(int stage)
@@ -325,6 +329,11 @@ namespace Sightline
             return Quaternion.Slerp(keys[i],keys[(i+1)%keys.Length],t-i);
         }
 
+        internal void Spring(float weight,float bend,float up,float height){
+            if(seojin==null)return;
+            seojin.springWeight=weight;seojin.springBend=bend;seojin.springAir=up;
+            seojin.Lift(height);
+        }
         internal void Pose(float action,float walk,float cycle,DialogueVoice.Face speech)
         {
             if(seojin!=null){seojin.Animate(walk,cycle,speech,UnderPursuit);return;}

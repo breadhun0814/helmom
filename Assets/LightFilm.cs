@@ -46,7 +46,7 @@ public sealed partial class Chapter2 {
                 eyes.transform.SetPositionAndRotation(at,Quaternion.LookRotation(a.Root.position+Vector3.up*1.20f-at));
                 BlueHour.Tick(eyes,true,4,.0333f);
                 bool on=(i>=315&&i<380)||i>=393;
-                AimBeam(true,on,1f/30);
+                AimBeam(true,on);
                 Vector3 from=a.Root.position;
                 TickEchoes(1f/30,true);
                 float moved=Vector3.Distance(a.Root.position,from);
@@ -56,7 +56,7 @@ public sealed partial class Chapter2 {
             }else{
                 if(i==459){
                     Debug.Log((heldAt==131&&delta<.01f&&released>.3f?"PASS ":"FAIL ")+"light film "+heldAt+" held drift "+delta+" released "+released);
-                    AimBeam(false,false,0);ResetEchoes();BlueHour.Tick(eyes,false,0,1);
+                    AimBeam(false,false);ResetEchoes();BlueHour.Tick(eyes,false,0,1);
                     BeginFollowup(5);schoolGrace=100;mother.Show(false);
                     foreach(var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))c.enabled=false;
                 }
@@ -64,7 +64,7 @@ public sealed partial class Chapter2 {
                 var origin=FollowupWorld.P(-36,3,-1)+Vector3.up*1.58f;
                 eyes.fieldOfView=67;
                 eyes.transform.SetPositionAndRotation(origin+Vector3.right*(s*1.1f),Quaternion.Euler(2,8+s*29,0));
-                AimBeam(true,i>=483&&i<601,.0333f);
+                AimBeam(true,i>=483&&i<601);
                 if(i==536)foreach(var door in followWorld.Fixtures)if(door.Sliding&&door.Label.Contains("4층 1반"))followWorld.SetDoor(door,true);
                 followWorld.TickFixtures(1f/30);
             }

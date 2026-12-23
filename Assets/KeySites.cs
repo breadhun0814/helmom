@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 namespace Sightline {
 internal static class KeySites {
@@ -36,7 +36,7 @@ internal static class KeySites {
    if(available.Count==0)throw new System.InvalidOperationException("No reachable interior key "+b);available.Sort((a,c)=>WalkGrid.Flat(c,start).CompareTo(WalkGrid.Flat(a,start)));return available[(b*13+variant*19)%Mathf.Min(available.Count,24)];
   }finally{CityDistrict.Activate(active);Physics.SyncTransforms();}
  }
- internal static string Hint(int id){int b=Building(id);return b==11?"은하 수학학원 · 2강의실":b==12?"은하 수학학원 · 자습실":b>=0?CityDistrict.Buildings[b].Name+" 내부":id<5?"놀이터·단지 야외":"북쪽 생활권 야외";}
+ internal static string Hint(int id){int b=Building(id);return b==11?"은하 수학학원 · 2강의실":b==12?"은하 수학학원 · 자습실":b>=0?CityDistrict.Buildings[b].Name+" 내부":id<5?new[]{"서쪽 경사로 위","단지 남쪽 광장","단지 놀이터","단지 북쪽 길","103동 뒤편"}[id]:new[]{"마트와 사무실 사이","도서관 동쪽 길","약국 서쪽 길","북쪽 운동장 앞","세탁소 후문 동쪽"}[id-20];}
 }
 }
 

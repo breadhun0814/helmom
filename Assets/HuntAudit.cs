@@ -5,8 +5,67 @@ using System.IO;
 namespace Sightline {
 public sealed partial class Chapter2 {
     IEnumerator HuntAudit(){
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-teaser")>=0){yield return Teaser();Application.Quit();yield break;}
         string dir=Path.Combine(Application.dataPath,"..","Preview");
         Directory.CreateDirectory(dir);
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-decision-audit")>=0){
+            if(returnToTitle){
+                InitializeTitle();yield return null;
+                Debug.Log("DECISION menu="+titleOpen);Application.Quit();yield break;
+            }
+            ChangeStory(StoryStage.Decision);ChooseStory(3);
+            Debug.Log("DECISION ignored="+storyStage);
+            ChooseStory(1);
+            for(int i=0;i<20&&storyStage==StoryStage.ReturnEnding;i++)AdvanceStory();
+            hud.AdvanceTransition(1);yield return Shot("BadChoice");
+            Debug.Log("DECISION bad="+badEnding);
+            AnswerBadEnding(true);hud.AdvanceTransition(1);yield return Shot("SnackRetry");
+            Debug.Log("DECISION yes="+storyStage+" zone="+zone+" mode="+mode);
+            ChooseStory(2);Debug.Log("DECISION phone="+storyStage);
+            ChangeStory(StoryStage.Decision);ChooseStory(1);
+            for(int i=0;i<20&&storyStage==StoryStage.ReturnEnding;i++)AdvanceStory();
+            AnswerBadEnding(false);yield break;
+        }
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-revised")>=0){
+            QualitySettings.vSyncCount=0;Application.targetFrameRate=30;
+            int heard=0;
+            foreach(var row in ScenarioMedia.Lines()){
+                var parts=row.Split('\t');
+                if(voice.Play(parts[1]+"  "+parts[2],null,.3f)>0)heard++;
+                else Debug.LogError("VOICE FAIL "+parts[0]);
+                voice.Stop();
+            }
+            Debug.Log("VOICE READY "+heard);
+            foreach(int choice in new[]{1,2}){
+                ChangeStory(StoryStage.Decision);ChooseStory(choice);
+                Debug.Log("BRANCH "+choice+" "+storyStage);
+            }
+            foreach(var pair in new (StoryStage stage,int[] beats)[]{
+                (StoryStage.School,new[]{0,1,2,3,8}),(StoryStage.CarRide,new[]{0,1,8,9,10}),
+                (StoryStage.Home,new[]{0,1,2,4}),(StoryStage.WalkTalk,new[]{1}),
+                (StoryStage.Briefing,new[]{2}),(StoryStage.DeskTalk,new[]{3,9,11}),
+                (StoryStage.PhoneLeave,new[]{0,1}),(StoryStage.Confront,new[]{1}),
+                (StoryStage.Reunion,new[]{0,8}),(StoryStage.Decision,new[]{0}),
+                (StoryStage.ReturnEnding,new[]{2,3}),(StoryStage.UncleEnding,new[]{0,6}),
+
+            }){
+                if(pair.stage==StoryStage.WalkTalk)ChangeStory(StoryStage.Walk);
+                ChangeStory(pair.stage);storyInjured=true;hud.AdvanceTransition(1);
+                foreach(int n in pair.beats){
+                    storyBeat=n;storyLineStarted=false;storySpoken="";
+                    if(pair.stage==StoryStage.Home)Go(Zone.AcademyHall,storySet.ActionPoint("home",n),n==0?-4:n==1?0:n==2?0:180);
+                    yield return Shot("Edit"+pair.stage+n);
+                    Debug.Log("EDIT "+pair.stage+" "+n+" "+eyes.transform.position);
+                }
+            }
+            foreach(int i in new[]{1,4,6,7,8}){
+                BeginFollowup(i);hud.AdvanceTransition(1);yield return Shot("EditFollow"+i);
+                if(i==4||i==6||i==8){
+                    followBeat=i==4?8:i==6?4:5;yield return Shot("EditFinal"+i);
+                }
+            }
+            AdvanceFollowupDialogue();Debug.Log("EDIT COMPLETE "+mode);Application.Quit();yield break;
+        }
         if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-runfilm")>=0){
             yield return RunFilm();Application.Quit();yield break;
         }
@@ -56,7 +115,7 @@ public sealed partial class Chapter2 {
         void Check(bool ok,string check){Debug.Log((ok?"PASS ":"FAIL ")+check);}
         IEnumerator Shot(string name,Vector3? at=null,float heading=0,float tilt=0){
             for(int i=0;i<15;i++)yield return null;
-            yield return new WaitForEndOfFrame();
+            if(!Application.isBatchMode)yield return new WaitForEndOfFrame();
             var body=player.transform.Find("도윤의 1인칭 입체 몸체");
             if(at.HasValue&&body!=null&&!name.StartsWith("Lap"))body.gameObject.SetActive(false);
             var prev=eyes.transform.position;var rotation=eyes.transform.rotation;
@@ -361,6 +420,33 @@ public sealed partial class Chapter2 {
         }
         StarterKit(false);ChangeStory(StoryStage.Pursuit);
         graceTime=60;trackingClock=12;
+        if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-belt")>=0){
+            hud.AdvanceTransition(1);
+            for(int k=0;k<6;k++)Give(k);
+            beamLatch=true;
+            Announce("도윤   ·   여기서 소리를 내면 엄마가 들을 거야.",12);
+            yield return Shot("BeltFull");
+            PackCommand(true,0,1,false);
+            yield return Shot("BeltOpen");
+            Check(jumpBoost==0&&selectedSupply==1,"number selects only");
+            PackCommand(false,0,-1,true);Check(jumpBoost>0,"F uses capsule");
+            PackCommand(false,0,7,false);Check(selectedSupply==7&&beamLatch,"lamp select");
+            PackCommand(false,0,-1,true);Check(!beamLatch,"lamp F off");
+            PackCommand(false,1,-1,false);Check(selectedSupply==6,"wheel selects can");
+            yield return Shot("BeltUsed");
+            ToggleJournal();yield return null;yield return Shot("Atlas");
+            ToggleJournal();
+            foreach(var bin in District.HidingPlaces){
+                if(!IsBin(bin))continue;
+                Go(Zone.Street,bin.Entry,0);
+                mother.Pose(bin.Entry,Vector3.forward,0);Hide(bin);SendTracking();
+                for(int j=0;j<300;j++)MoveMother(bin.Entry,.02f);
+                float gap=FlatDistance(mother.Root.position,bin.Entry);
+                Check(gap>5&&trackingTime==0&&!SeesPlayer(bin.Entry),"bin "+bin.Name+" gap "+gap);
+                ExitCover();
+            }
+            Debug.Log("BELT COMPLETE");Application.Quit();yield break;
+        }
         hud.AdvanceTransition(1);
         Announce("서진  도윤아, 잠깐만. 엄마랑 얘기하고 가.",30);
         PackCommand(true,0,-1,false);
@@ -371,7 +457,7 @@ public sealed partial class Chapter2 {
         trackingClock=2;PackCommand(false,0,-1,true);
         Check(quietBuff==8&&signalBlock==30&&supplies[2]==0,"quick perfect block");
         PackCommand(false,0,0,false);
-        Check(speedBoost==20&&selectedSupply==-1,"direct use");
+        Check(speedBoost==0&&selectedSupply==0,"select only");PackCommand(false,0,-1,true);Check(speedBoost==20,"F use");
         Give(0);UseQuick(0);Check(supplies[0]==1,"no double spend");
         Give(3);UseQuick(3);var snapshot=new SavePoint();SaveReturnRun(snapshot);
         cans=0;RestoreReturnRun(snapshot);Check(cans==5,"five cans restored");
@@ -388,10 +474,10 @@ public sealed partial class Chapter2 {
         echoes[0]=dummy;dummy.actor.Pose(startEcho,Vector3.forward,0);
         BlueHour.Tick(eyes,true,4,10);
         yield return Shot("EchoDark",eyes.transform.position,180,4);
-        AimBeam(true,true,.05f);TickEchoes(.05f,true);
+        AimBeam(true,true);TickEchoes(.05f,true);
         Check(held==1&&Vector3.Distance(dummy.actor.Root.position,startEcho)<.002f,"beam held echo");
         yield return Shot("EchoBeam",eyes.transform.position,180,4);
-        AimBeam(true,false,.05f);
+        AimBeam(true,false);
         dummy.sound=startEcho+Vector3.forward*2;dummy.lure=1;
         for(int k=0;k<10;k++)TickEchoes(.05f,true);
         Check(Vector3.Distance(dummy.actor.Root.position,startEcho)>.1f,"echo moves after release");
@@ -434,7 +520,7 @@ public sealed partial class Chapter2 {
         CityDistrict.Activate(-1);
         BeginFollowup(5);
         schoolGrace=60;hud.AdvanceTransition(1);
-        PackCommand(true,0,6,false);Check(revealBuff==12,"school scanner");
+        PackCommand(true,0,5,false);PackCommand(false,0,-1,true);Check(revealBuff==12,"school scanner");
         Announce("도윤  보관함부터 찾아야 해. 복도에서 소리가 나.",30);
         yield return Shot("HuntSchool");
         ToggleJournal();yield return null;yield return null;
@@ -469,11 +555,11 @@ public sealed partial class Chapter2 {
         PlaceFollowPlayer(FollowupWorld.P(-36,3,-1),0);yield return Shot("ClassDoors");
         var front=FollowupWorld.P(-36,3,-1)+Vector3.up*1.58f;
         yield return Shot("DoorFront",front);
-        var ticking=enabled;enabled=false;AimBeam(true,true,.1f);Check(lit&&beam.enabled,"beam active");
+        var ticking=enabled;enabled=false;AimBeam(true,true);Check(lit&&beam.enabled,"beam active");
         yield return Shot("BeamDoor",front);
-        AimBeam(true,true,5.1f);Check(!lit&&depleted,"battery empty");
-        AimBeam(true,false,2.1f);Check(!depleted&&!lit,"battery recharge");
-        AimBeam(true,false,8);enabled=ticking;
+        AimBeam(true,false);Check(!lit&&!beam.enabled,"beam off");
+        AimBeam(true,true);Check(lit&&beam.enabled,"beam immediately available");
+        AimBeam(true,false);enabled=ticking;
         yield return Shot("Board",followWorld.Seat+Vector3.up*1.58f,-90);
         yield return Shot("DoorSide",FollowupWorld.P(-30,3,.7f)+Vector3.up*1.58f,-62);
         for(int wing=0;wing<3;wing++){

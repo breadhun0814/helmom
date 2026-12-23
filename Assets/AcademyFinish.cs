@@ -62,7 +62,7 @@ internal static class AcademyFinish {
         SceneProps.Put("potted-pilea-plant",c+new Vector3(.542f,.917f,.059f),.302f,25);
         SceneProps.Put("office-water-cooler",new Vector3(110.482f,0,3.757f),1.304f,129,true);
         SceneProps.Put("fire-extinguisher",new Vector3(115.98f,0,-4.42f),.57f,170);
-        SceneProps.Put("office-photocopier",new Vector3(115.817f,0,3.785f),1.126f,-111,true);
+        SceneProps.Put("office-photocopier",new Vector3(115.817f,0,-3.212f),1.126f,-111,true);
         SceneProps.Put("modern-gray-sofa",new Vector3(110.589f,0,1.393f),.806f,90,true);
         Box("강의 시간표",new Vector3(116.336f,1.63f,-1.351f),new Vector3(.058f,1.081f,2.17f),ink);
         Label("은하 수학    /    주간 시간표",new Vector3(116.3f,2.015f,-1.351f),.116f,90,paper);

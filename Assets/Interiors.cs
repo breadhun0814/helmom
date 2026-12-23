@@ -454,8 +454,8 @@ namespace Sightline
                 Box("자습 칸막이",Point(x-.55f,z,.955f),Point(.043f,.55f,.40f),timber);
                 Box("자습 칸막이 뒤판",Point(x,z+.27f,.96f),Point(1.12f,.042f,.40f),timber);
             }
-            Box("교실 시간표 게시판",Point(114.184f,4.90f,1.55f),Point(1.145f,.055f,.607f),dark);
-            SignOnBoard("2강의실  수학\n자습실  조용히",Point(114.184f,4.862f,1.55f),.116f);
+            Box("교실 시간표 게시판",Point(113.818f,4.90f,1.55f),Point(1.145f,.055f,.607f),dark);
+            SignOnBoard("2강의실  수학\n자습실  조용히",Point(113.818f,4.862f,1.55f),.116f);
         }
 
         static void Room(string name,float x,float width,float depth,PhotoArt.Surface surface,

@@ -10,6 +10,15 @@ namespace Sightline
             get
             {
                 if(drawing!=null)return drawing;
+                var file=System.IO.Path.Combine(Application.streamingAssetsPath,"Scenario","Doyun.png");
+                if(System.IO.File.Exists(file)){
+                    var scan=new Texture2D(2,2,TextureFormat.RGBA32,true);
+                    if(scan.LoadImage(System.IO.File.ReadAllBytes(file),true)){
+                        scan.filterMode=FilterMode.Trilinear;scan.wrapMode=TextureWrapMode.Clamp;
+                        return drawing=scan;
+                    }
+                    Object.Destroy(scan);
+                }
                 const int width=600,height=300;
                 var pixels=new Color32[width*height];
                 for(int i=0;i<pixels.Length;i++)pixels[i]=new Color32(230,225,207,255);

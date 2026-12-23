@@ -18,7 +18,7 @@ internal sealed class MainMenu {
   var shade=Rect(root.transform,"가독성 그라데이션",Vector2.zero,Vector2.zero);Stretch(shade);
   var gradient=new Texture2D(64,1);for(int x=0;x<64;x++)gradient.SetPixel(x,0,new Color(.012f,.026f,.028f,Mathf.Lerp(.78f,0,Mathf.SmoothStep(0,1,x/42f))));gradient.Apply();var raw=shade.gameObject.AddComponent<UnityEngine.UI.RawImage>();raw.texture=gradient;raw.raycastTarget=false;
   var content=Rect(root.transform,"메뉴",new Vector2(96,0),new Vector2(440,720));content.anchorMin=content.anchorMax=new Vector2(0,.5f);content.pivot=new Vector2(0,.5f);
-  Label(content,"심리 서스펜스 · 내가 한 말",new Vector2(0,229),new Vector2(440,28),17,new Color(.7f,.78f,.73f));
+  Label(content,"초대장에 그은 줄   /   달빛미술관 · 12.23",new Vector2(0,229),new Vector2(440,28),17,new Color(.7f,.78f,.73f));
   Label(content,"헬맘",new Vector2(0,160),new Vector2(440,100),76,new Color(.95f,.94f,.87f));
   Label(content,"내가 고른 길에도, 내 이름이 있을까.",new Vector2(3,87),new Vector2(440,36),18,new Color(.77f,.8f,.75f));
   newButton=Button(content,"새로하기",new Vector2(0,-15),()=>{if(hasSave){confirmation.SetActive(true);if(EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(confirmation.GetComponentsInChildren<UnityEngine.UI.Button>()[0].gameObject);}else newGame();});

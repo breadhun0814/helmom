@@ -33,7 +33,7 @@ internal sealed class ChaseKeyRun {
  internal void Active(bool value)=>root.SetActive(value);
  internal void Animate(float time){var camera=Camera.main;for(int i=0;i<5;i++)if(keys[i].gameObject.activeSelf){keys[i].position=positions[i]+Vector3.up*(Mathf.Sin(time*2+i)*.07f);keys[i].rotation=Quaternion.Euler(0,time*55,0);if(camera!=null){markers[i].gameObject.SetActive(Vector3.Distance(camera.transform.position,positions[i])<9);markers[i].rotation=Quaternion.LookRotation(markers[i].position-camera.transform.position);}}}
  internal bool Collect(Vector3 player){for(int i=0;i<5;i++)if((Mask&(1<<i))==0){Vector3 delta=positions[i]-player;if(Mathf.Abs(delta.y)<1.1f&&new Vector2(delta.x,delta.z).magnitude<.78f&&!Physics.Linecast(player+Vector3.up*.7f,positions[i],1<<8,QueryTriggerInteraction.Ignore)){Mask|=1<<i;keys[i].gameObject.SetActive(false);lockedGate.SetActive(!Complete);return true;}}return false;}
- internal string SearchNotes(){string result="열쇠가 흩어진 장소\n\n";for(int i=0;i<5;i++)result+=((Mask&(1<<i))!=0?"✓ ":"□ ")+KeySites.Hint(Spawns[i])+"\n\n";return result+"건물 출입구에서 E · 내부도 둘러보자";}
+ internal string SearchNotes(){string result="열쇠가 흩어진 장소\n\n";for(int i=0;i<5;i++)result+=((Mask&(1<<i))!=0?"완료  ":(i+1)+"    ")+KeySites.Hint(Spawns[i])+"\n\n";return result+"건물 출입구에서 E · 내부도 둘러보자";}
  internal Vector3 Position(int index)=>positions[index];
  internal bool InLocation(int index,int building)=>KeySites.Building(Spawns[index])==building;
  // A full standing capsule, rather than just the key's centre, must fit here.

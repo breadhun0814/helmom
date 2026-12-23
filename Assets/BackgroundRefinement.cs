@@ -96,8 +96,9 @@ internal static partial class BackgroundRefinement {
     Oak("거실 탁자",H(-2,.487f,-2.973f),new Vector3(1.274f,.058f,.581f),8);
     foreach(float x in new[]{-2.54f,-1.46f})foreach(float z in new[]{-3.191f,-2.759f})
         Oak("탁자 다리",H(x,.242f,z),new Vector3(.066f,.432f,.061f));
-    Panel("충전 중인 휴대폰",H(-2,.526f,-2.963f),new Vector3(.088f,.018f,.17f),iron);
-    Panel("잠금 화면",H(-2,.537f,-2.963f),new Vector3(.081f,.004f,.159f),new Color(.044f,.101f,.119f));
+    var handset=Box("충전 중인 휴대폰",H(-2,.526f,-2.963f),new Vector3(.088f,.018f,.17f),iron);
+    var displayGlass=Box("잠금 화면",H(-2,.537f,-2.963f),new Vector3(.081f,.004f,.159f),new Color(.044f,.101f,.119f));
+    HandsetModel.Detail(handset,displayGlass,"19:04");
     DetailModels.Tube("충전선",H(-2,.527f,-3.048f),H(-1.95f,.527f,-3.288f),.005f,chalk,false);
     DetailModels.Tube("충전선",H(-1.95f,.527f,-3.288f),H(-1.85f,.051f,-3.357f),.005f,chalk,false);
     SceneProps.Put("stack-of-books",H(-2.396f,.519f,-2.991f),.215f,11);

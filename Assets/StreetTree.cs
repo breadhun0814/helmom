@@ -26,7 +26,23 @@ internal static class StreetTree {
   }
   Cluster(BuildParent,center,cards);
  }
+ static readonly System.Collections.Generic.List<Vector4> crowns=new System.Collections.Generic.List<Vector4>();
+ static int treeScene=-1;
+ internal static bool AirClear(Vector3 from,Vector3 end,float radius){
+  Vector2 p=new Vector2(from.x,from.z);
+  Vector2 dir=new Vector2(end.x,end.z)-p;
+  foreach(var tree in crowns){
+   if(Mathf.Abs(tree.y-from.y)>2)continue;
+   var offset=new Vector2(tree.x,tree.z)-p;
+   float t=Mathf.Clamp01(Vector2.Dot(offset,dir)/Mathf.Max(.01f,dir.sqrMagnitude));
+   if((offset-dir*t).sqrMagnitude<(radius+tree.w)*(radius+tree.w))return false;
+  }
+  return true;
+ }
  internal static void Build(float x,float z,float floor,float height){
+  int scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
+  if(scene!=treeScene){crowns.Clear();treeScene=scene;}
+  crowns.Add(new Vector4(x,floor,z,height*.208f));
   if(leaves==null){leaves=new Material(Resources.Load<Shader>("CharacterCutout")){mainTexture=PhotoArt.Load("ZelkovaLeafCluster")};leaves.SetFloat("_Cutoff",.4f);leaves.SetColor("_Tint",new Color(.91f,.96f,.85f));bark=new Material(Resources.Load<Shader>("WorldMaterial")){mainTexture=PhotoArt.GetSurface(PhotoArt.Surface.Concrete)};bark.SetColor("_Color",new Color(.42f,.32f,.22f));bark.SetFloat("_Scale",2);}
   var previous=BuildParent;var root=new GameObject("입체 가로수").transform;if(previous!=null)root.SetParent(previous,true);root.position=new Vector3(x,floor,z);BuildParent=root;
   var trunk=DetailModels.Tube("가로수 주간",new Vector3(x,floor,z),new Vector3(x+.05f,floor+height*.66f,z),height*.055f,new Color(.3f,.24f,.18f),false);trunk.gameObject.layer=8;trunk.GetComponent<Renderer>().sharedMaterial=bark;

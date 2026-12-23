@@ -106,11 +106,14 @@ namespace Sightline
             public int SupplyPicked;
             public float[] Buffs;
             public float TrackingClock;
+            public int[] CampusLoot;public int CampusTaken;
             public int SchoolLayout,SchoolHideFixture=-1;public int[] SchoolFixtures;public bool SchoolHidden;
             public int Followup,FollowBeat,SchoolMask;public bool NewPhone;public int[] SchoolSites;public float QuietBuff,RevealBuff;
         }
 
-        const string SaveKey="Sightline.Checkpoint.2";
+        const string StorySlot="Sightline.Checkpoint.2";
+        static readonly bool schoolLaunch=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-resume-school")>=0;
+        static readonly string SaveKey=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-school-chase-start")>=0?StorySlot+".FreshChase":System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-gallery-preview")>=0?StorySlot+".TryGallery":System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-snack-preview")>=0?StorySlot+".TryChoice":System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-locker-preview")>=0?StorySlot+".TryLocker":System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-cleaner-preview")>=0?StorySlot+".Closet":schoolLaunch?StorySlot+".School":StorySlot;
         PauseMenu pause;
         int currentBuilding=-1;
         float fallSpeed;
@@ -120,7 +123,7 @@ namespace Sightline
         {
             pause.SetOpen(active);
             if(titleOpen&&!active){mainMenu.Interactable(true);mainMenu.Visible(true);TitleState(true);return;}
-            if(!active && mode==Mode.Ending) LockMouse(false);
+            SyncPointer();
         }
 
         bool SaveGame()
@@ -128,7 +131,7 @@ namespace Sightline
             if(mode==Mode.Ending||runAudit) return false;
             var snapshot=new SavePoint {
                 Zone=zone,Building=currentBuilding,Location=cover==null?player.transform.position:hiddenExit,
-                Mother=mother.Root.position,LastSeen=lastSeen,Yaw=yaw,Pitch=pitch,
+                Mother=followingExit?emerge:motherInside?FrontAt(PursuitSite):mother.Root.position,LastSeen=lastSeen,Yaw=yaw,Pitch=pitch,
                 Seated=lessonSeated,Rear=rearEscaped,First=firstExit,
                 Pursued=pursued,LeftCar=motherLeftCar,Talked=talked,
                 StoryVersion=1,StoryStage=(int)storyStage,StoryBeat=storyBeat,
@@ -374,6 +377,7 @@ namespace Sightline
 
         void Go(Zone next,Vector3 position,float heading)
         {
+            OnDoorChange(next,position);
             bool leaveBuilding=zone==Zone.CityInterior&&next==Zone.Street;
             if (zone != next && voice != null) voice.Stop();
             CityDistrict.Activate(next==Zone.CityInterior?currentBuilding:-1);
@@ -390,13 +394,16 @@ namespace Sightline
             eyeYVelocity = 0f;
             hud.Transition();
             RenderView(0);
-            if(leaveBuilding)graceTime=Mathf.Max(graceTime,2.5f);
+            if(leaveBuilding||next==Zone.Street&&firstExit&&storyStage==StoryStage.Pursuit)graceTime=Mathf.Max(graceTime,2.5f);
         }
 
 
         void Start()
         {
             Application.targetFrameRate = 60;
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-helimom")>=0){
+                enabled=false;gameObject.AddComponent<FlightStudio>();return;
+            }
             District.Build();
             EstateExterior.Build();
             DetailModels.WalkwayDetails();
@@ -409,6 +416,8 @@ namespace Sightline
             Physics.SyncTransforms();
             PlaceNeighbors();
             Physics.SyncTransforms();
+            RearAccess.Build();
+            StreetBatch.Bake();
             routes = new PursuitRoutes();
             eyes = new GameObject("도윤의 시야").AddComponent<Camera>();
             eyes.tag="MainCamera";
@@ -416,6 +425,8 @@ namespace Sightline
             eyes.backgroundColor = new Color(.62f,.69f,.71f);
             eyes.fieldOfView = 68f;
             eyes.nearClipPlane = .055f;
+            // Linear street fog ends by 61 m. Keep the full campus and sky dome in view.
+            eyes.farClipPlane = 164f;
             player = new GameObject("이도윤 이동").AddComponent<CharacterController>();
             player.radius = .27f;
             player.height = 1.63f;
@@ -452,7 +463,12 @@ namespace Sightline
             pause=new PauseMenu(()=>SetPause(false),()=>{SetPause(false); beginAfterReload=true; SceneManager.LoadScene("Chapter2");},SaveGame,LoadGame);
             StartStory();
             eyeY = player.transform.position.y + 1.12f;
-            LockMouse(true);
+#if HELMOM_QA
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-district-review")>=0){
+                runAudit=true;Application.runInBackground=true;StartCoroutine(DistrictReview());return;
+            }
+#endif
+            if(!Application.isBatchMode)LockMouse(true);
             RenderView(0f);
             if(!viewerConsumed&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sedan-preview")>=0){
                 InitViewer();return;
@@ -466,6 +482,12 @@ namespace Sightline
             if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-city-routes")>=0){
                 runAudit=true;Application.runInBackground=true;LockMouse(false);StartCoroutine(CityRouteAudit());return;
             }
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-circuit")>=0){runAudit=true;Application.runInBackground=true;LockMouse(false);StartCoroutine(CampusEndurance());return;}
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-campus-sweep")>=0){runAudit=true;Application.runInBackground=true;LockMouse(false);StartCoroutine(CampusSweep());return;}
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-door-check")>=0){runAudit=true;Application.runInBackground=true;LockMouse(false);StartCoroutine(DoorLab());return;}
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-lens-check")>=0){runAudit=true;Application.runInBackground=true;LockMouse(false);StartCoroutine(SchoolLensAudit());return;}
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-campus-soak")>=0){SoakStart(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-long")>=0?12:2);return;}
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-school-keys")>=0){TrialStart();return;}
             if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-school-routes")>=0){
                 runAudit=true;Application.runInBackground=true;LockMouse(false);StartCoroutine(SchoolRouteAudit());return;
             }
@@ -473,20 +495,35 @@ namespace Sightline
                 runAudit=true;Application.runInBackground=true;LockMouse(false);StartCoroutine(HuntAudit());return;
             }
 #endif
+#if HELMOM_QA
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-jump-watch")>=0){StartCoroutine(JumpWatch());return;}
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-pointer-check")>=0){
+                StartCoroutine(CheckPointer());return;
+            }
+#endif
             InitializeTitle();
         }
 
-        void ToggleJournal(){journalOpen=!journalOpen;journalDismissed=!journalOpen;hud.StoryDocument(null);hud.Sketch(followup==0&&storyStage==StoryStage.Pursuit&&journalOpen,player.transform.position,routeUses);}
+        void ToggleJournal(){journalOpen=!journalOpen;journalDismissed=!journalOpen;hud.StoryDocument(null);hud.Sketch(followup==0&&storyStage==StoryStage.Pursuit&&journalOpen,MapPosition(),routeUses);}
 
         void Update()
         {
+#if HELMOM_QA
+            if(keyboardTrial){if(soak)SoakFrame();else TrialFrame();return;}
+#endif
+            SyncPointer();
             if(viewingCar){ViewerFrame();return;}
             if(castPreview){TickCastPreview();return;}
+            if(badEnding){
+                int answer=hud.EndingAnswer();
+                if(answer!=0)AnswerBadEnding(answer==1);
+                return;
+            }
             if(titleOpen){if(Input.GetKeyDown(KeyCode.Escape)&&pause.Open)SetPause(false);return;}
             if(Input.GetKeyDown(KeyCode.Escape)) { SetPause(!pause.Open); return; }
             if(pause.Open) return;
             if(Input.GetKeyDown(KeyCode.J)) ToggleJournal();
-            AimBeam(InRun&&!journalOpen&&(SchoolRun?!schoolHidden:cover==null),Input.GetMouseButton(1),Time.deltaTime);
+            BeamControls();
             if(FollowupFrame(Time.deltaTime))return;
             TickKeyHunt(Time.deltaTime);
             if (Input.GetKeyDown(KeyCode.R))
@@ -529,8 +566,12 @@ namespace Sightline
             bool interact = Input.GetKeyDown(KeyCode.E);
             if (zone != Zone.Street)
             {
-                if (firstExit) MoveMother(outsideLast,dt);
+                int priorAttempt=keyAttempt;
+                if(firstExit)InsidePursuit(dt,location);
+                if(keyAttempt!=priorAttempt||mode==Mode.Ending||captureReveal>0)return;
+                if(RearStep(dt,location,interact))return;
                 IndoorFrame(dt,location,interact);
+                RearGuide(location);
                 return;
             }
 
@@ -546,7 +587,7 @@ namespace Sightline
             {
                 
                 hud.StoryDocument(null);
-                hud.Sketch(journalOpen,location,routeUses);
+
             }
             if (interact)
             {
@@ -575,7 +616,7 @@ namespace Sightline
             }
 
             location = player.transform.position;
-            if (exitCutscene <= 0f) MoveMother(location,dt);
+            if (exitCutscene <= 0f&&!WaitAtDoor(dt)) MoveMother(location,dt);
             bool visible = SeesPlayer(location);
             if (exitCutscene <= 0f) CheckSuspicious(location,run && !winded && gaitSpeed > 4.35f,dt);
 
@@ -688,7 +729,7 @@ namespace Sightline
             if (talked && mode == Mode.Watching && FlatDistance(location,Car) < 1.85f)
                 return "E  차에 타기";
             if (mode == Mode.Watching && Near(location,mother.Root.position,1.6f)) return "E  엄마에게 말 걸기";
-            if (Cursor.lockState != CursorLockMode.Locked) return "화면 클릭  시점 조작 복귀";
+            if (!Application.isFocused && !Application.isBatchMode) return "게임 창으로 돌아오면 시점 조작이 재개됩니다";
             return "";
         }
 
@@ -747,7 +788,11 @@ namespace Sightline
 
         void Hide(District.Cover spot)
         {
-            RememberCover(spot);
+            if(IsBin(spot)){
+                System.Array.Clear(patrolTimes,0,patrolTimes.Length);
+                trackingTime=lureTime=pathTime=0;memoryInvestigating=false;
+                foreach(var e in echoes)if(e!=null)e.path=e.lure=0;
+            }else RememberCover(spot);
             cover = spot;
             hiddenExit = player.transform.position;
             player.enabled = false;
@@ -788,7 +833,16 @@ namespace Sightline
 
         void MoveMother(Vector3 location,float dt)
         {
+            if(VaultMotion(mother))return;
             bool sees = SeesPlayer(location);
+            if(IsBin(cover)){
+                mode=Mode.Search;searchTime=0;
+                var from=mother.Root.position;
+                lastSeen=SearchElsewhere(from,0,dt);
+                routes.Guide(from,lastSeen,ref motherStep,ref pathTime,dt);
+                mother.MoveToward(motherStep,3.75f,dt);
+                return;
+            }
             if(ReturnMother(location,dt,sees))return;
             if(MemorySearch(location,dt,sees))return;
             if (mode == Mode.Chase)
@@ -827,19 +881,16 @@ namespace Sightline
             if(mode==Mode.Search)destination=PersistentSearchPoint();
             float speed = mode == Mode.Chase ? CityChasePace(keyRun?.Count??0) : mode == Mode.Search ? 3.75f : 2.85f;
             Vector3 old = mother.Root.position;
-            if (FlatDistance(old,destination) < .28f)
+            if (FlatDistance(old,destination) < .28f&&jumper!=mother)
             {
                 mother.Pose(old,sees ? location - old : mother.Root.forward,0f);
                 return;
             }
 
-            pathTime -= dt;
-            if (pathTime <= 0)
-            {
-                motherStep = routes.Next(old,destination);
-                pathTime = .25f;
-            }
-            mother.MoveToward(motherStep,speed,dt);
+            mother.TrackProgress(dt);
+            if((mode==Mode.Chase||trackingTime>0)&&StartEscape(mother,destination))return;
+            routes.Guide(old,destination,ref motherStep,ref pathTime,dt);
+            mother.MoveToward(SpringTarget(mother,motherStep),SpringPace(mother,speed),dt);
             if (FlatDistance(old,mother.Root.position) > .012f)
             {
                 motherStepTime -= dt;
@@ -851,11 +902,12 @@ namespace Sightline
             }
         }
 
+        const float SearchSight=24f,PursuitSight=32f;
         bool SeesPlayer(Vector3 position) =>
-            zone == Zone.Street && cover == null && exitCutscene <= 0f && CanSee(mother.Root.position,position,mode == Mode.Chase ? 19.5f : quietBuff>0?6f:14.5f);
+            zone == Zone.Street && cover == null && exitCutscene <= 0f && CanSee(mother.Root.position,position,mode == Mode.Chase ? PursuitSight : quietBuff>0?6f:SearchSight);
 
         bool NearCatch(Vector3 position) =>
-            zone == Zone.Street && cover == null && CanSee(mother.Root.position,position,1.28f);
+            zone == Zone.Street && cover == null && CanReachDuringJump(mother) && CanSee(mother.Root.position,position,1.28f);
 
         static bool CanSee(Vector3 a,Vector3 b,float range) =>
             FlatDistance(a,b) <= range && !Physics.Linecast(a + Vector3.up*1.39f,b + Vector3.up*1.34f,
@@ -870,6 +922,8 @@ namespace Sightline
             Vector3 input = Point((right ? 1 : 0) - (left ? 1 : 0),(forward ? 1 : 0) - (back ? 1 : 0));
             input = Quaternion.Euler(0,yaw,0) * Vector3.ClampMagnitude(input,1f);
 #if HELMOM_QA
+            if(jumpWatchAuto){DrivePlayer(dt,true,Vector3.forward,Input.GetKeyDown(KeyCode.Space));return;}
+            if(keyboardTrial){DrivePlayer(dt,true,trialHeld?new Vector3(delta.x,0,delta.y):Vector3.zero,false);return;}
             if(shootPace){DrivePlayer(dt,paceSprint,paceInput,false);return;}
 #endif
             DrivePlayer(dt,run,input,Input.GetKeyDown(KeyCode.Space));
@@ -879,7 +933,7 @@ namespace Sightline
         {
             bool slow=zone==Zone.Classroom&&!rearEscaped;
             bool sprint=run&&!slow&&!winded&&input.sqrMagnitude>.001f;
-            float speed=slow?1.58f:sprint?RunPace:WalkPace;
+            float speed=slow?1.58f:sprint?ActiveRunPace:WalkPace;
             if(speedBoost>0&&zone!=Zone.Classroom)speed*=1.25f;
             walkingVelocity = Vector3.MoveTowards(walkingVelocity,input*speed,21f*dt);
             Vector3 old = player.transform.position;
@@ -887,9 +941,12 @@ namespace Sightline
             if (zone == Zone.Street)
             {
                 trial.z=Mathf.Clamp(trial.z,-15.65f,123.0f);
+                // Resolve the L-shaped corner before clipping X. Never pull a player sideways across town.
+                if(trial.z<19.8f&&Mathf.Abs(old.x)>13f)
+                    trial.z=Mathf.Max(trial.z,Mathf.Min(old.z,19.8f));
                 float xLimit=trial.z<19.8f?13f:54f;
-                if(old.z>=19.8f && trial.z<19.8f && Mathf.Abs(trial.x)>13f) trial.z=19.8f;
-                trial.x=Mathf.Clamp(trial.x,-xLimit,xLimit);            }
+                trial.x=Mathf.Clamp(trial.x,Mathf.Min(-xLimit,old.x),Mathf.Max(xLimit,old.x));
+            }
             StepMovement(trial-old,dt,jump && (zone!=Zone.Classroom || rearEscaped));
             Vector3 delta=player.transform.position-old;
             measuredVelocity=dt>.0001f?new Vector3(delta.x,0,delta.z)/dt:Vector3.zero;
@@ -920,11 +977,8 @@ namespace Sightline
         void UpdateLook(float dt)
         {
 
-            if (Cursor.lockState != CursorLockMode.Locked)
-            {
-                if (Input.GetMouseButtonDown(0)) LockMouse(true);
-                return;
-            }
+            if (!Application.isBatchMode && (!Application.isFocused || Cursor.lockState != CursorLockMode.Locked
+                || Time.frameCount <= ignoreLookThrough)) return;
 
             aimYaw += Input.GetAxisRaw("Mouse X")*pause.Sensitivity;
             aimPitch = Mathf.Clamp(aimPitch-Input.GetAxisRaw("Mouse Y")*pause.Sensitivity,-72f,85f);
@@ -935,6 +989,11 @@ namespace Sightline
 
         void RenderView(float dt)
         {
+            SyncCabinet();
+            if(cabinetView){
+                aimYaw=Mathf.Clamp(aimYaw,-112,112);yaw=Mathf.Clamp(yaw,-112,112);
+                aimPitch=Mathf.Clamp(aimPitch,-28,74);pitch=Mathf.Clamp(pitch,-28,74);
+            }
             bool crouched=cover!=null||SchoolRun&&schoolHidden;
             if(crouched){
                 measuredVelocity=walkingVelocity=Vector3.zero;
@@ -946,15 +1005,20 @@ namespace Sightline
                 player.enabled&&!player.isGrounded&&Mathf.Abs(fallSpeed)>2.5f,crouched,zone==Zone.Classroom && (lessonSeated||storyReady&&StorySitting));
             stride=playerBody.Cycle*2*Mathf.PI;
             if(footfall&&player.isGrounded) playerSteps.PlayOneShot(step,gaitSpeed>4f?.29f:.17f);
-            float pace = Mathf.InverseLerp(0f,RunPace,gaitSpeed);
-            float rush = Mathf.InverseLerp(WalkPace,RunPace,gaitSpeed);
+            float pace = Mathf.InverseLerp(0f,ActiveRunPace,gaitSpeed);
+            float rush = Mathf.InverseLerp(WalkPace,ActiveRunPace,gaitSpeed);
             eyes.fieldOfView = Mathf.Lerp(eyes.fieldOfView,68+2*rush,1f-Mathf.Exp(-10f*dt));
             Vector3 at = player.transform.position;
             eyeY = Mathf.SmoothDamp(eyeY,at.y+(crouched ? .87f : (zone == Zone.Classroom && lessonSeated)||storyReady&&StorySitting ? 1.12f : 1.52f),
                 ref eyeYVelocity,!crouched ? .075f : .12f);
             at += player.transform.forward*(.13f*Mathf.InverseLerp(38f,83f,pitch));
             at.y = eyeY + Mathf.Sin(stride*2)*.016f*pace;
+            if(cabinetView){
+                float breath=Mathf.Sin(Time.time*2.08f);
+                at=followWorld.CabinetCenter(CabinetIndex)+CabinetEye(yaw,pitch,breath);
+            }
             eyes.transform.SetPositionAndRotation(at,Quaternion.Euler(pitch,yaw,Mathf.Sin(stride)*.33f*pace));
+            if(followup>=4)followWorld?.ViewCampus(at);
             mother.Speech(voice.Expression(mother.Root));
             mother.Pursuit(mode==Mode.Chase||mode==Mode.Search);
             minjae.Speech(voice.Expression(minjae.Root));
@@ -995,6 +1059,7 @@ namespace Sightline
 
         void End(Result result)
         {
+            ResetStreetJump();
             if(storyReady)
             {
                 if(result==Result.Caught&&storyStage==StoryStage.Pursuit)RestartAfterClassroomCapture();
@@ -1027,10 +1092,77 @@ namespace Sightline
             }
         }
 
-        static void LockMouse(bool locked)
+#if HELMOM_QA
+        System.Collections.IEnumerator CheckPointer(){
+            float end=Time.realtimeSinceStartup+4f;
+            while(!Application.isFocused&&Time.realtimeSinceStartup<end)yield return null;
+            if(!Application.isFocused){Debug.Log("POINTER no focus");Application.Quit();yield break;}
+            void Probe(string label,bool want){
+                Debug.Log("POINTER "+label+" "+Cursor.lockState+" visible="+Cursor.visible+
+                    (Application.isFocused&&Cursor.lockState==(want?CursorLockMode.Locked:CursorLockMode.None)&&Cursor.visible!=want?" PASS":" FAIL"));
+            }
+            ChangeStory(StoryStage.Confront);BeginFollowup(5);
+            yield return null;yield return null;Probe("school-play",true);
+            Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+            yield return null;yield return null;Probe("recovered",true);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            int fixedCount=0,drops=0;
+            for(int i=0;i<30;i++){
+                if(!PlayCursor.Drop()){yield return null;continue;}
+                drops++;
+                PlayPointerRefresh();
+                if(PlayCursor.Confined())fixedCount++;
+                yield return null;
+            }
+            Debug.Log(drops==0?"POINTER native SKIPPED no foreground":"POINTER native recovery "+fixedCount+"/"+drops);
+#endif
+            SetPause(true);yield return null;Probe("menu",false);
+            SetPause(false);yield return null;Probe("resume",true);
+            OnApplicationFocus(false);Probe("focus-off",false);
+            OnApplicationFocus(true);yield return null;Probe("focus-on",true);
+            Application.Quit();
+        }
+#endif
+        int ignoreLookThrough=-1;
+        bool WantsPointerLock(bool focused) => focused && pause!=null && !pause.Open && !titleOpen &&
+            !viewingCar && !castPreview && !runAudit && mode!=Mode.Ending;
+        void SyncPointer()
         {
-            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !locked;
+            if(Application.isBatchMode || runAudit || !Application.isFocused) return;
+            LockMouse(WantsPointerLock(true));
+        }
+        void PlayPointerRefresh(){
+            if(Application.isBatchMode||runAudit)return;
+            if(!Application.isFocused){PlayCursor.Guard(false);return;}
+            if(WantsPointerLock(true)&&Input.GetMouseButtonDown(0)&&Cursor.lockState!=CursorLockMode.Locked)
+                ignoreLookThrough=Time.frameCount+1;
+            SyncPointer();
+        }
+        void OnApplicationPause(bool suspended){
+            if(suspended)LockMouse(false);
+            else {ignoreLookThrough=Time.frameCount+1;SyncPointer();}
+        }
+        void OnApplicationFocus(bool focused)
+        {
+            if(!focused) LockMouse(false);
+            else {
+                ignoreLookThrough=Time.frameCount+1;
+                SyncPointer();
+            }
+        }
+        void LockMouse(bool locked)
+        {
+            if(Application.isBatchMode) return;
+            locked &= Application.isFocused;
+            var target=locked?CursorLockMode.Locked:CursorLockMode.None;
+            if(Cursor.lockState!=target){
+                Cursor.lockState=target;
+                if(locked)ignoreLookThrough=Time.frameCount+1;
+            }
+            if(Cursor.visible==locked)Cursor.visible=!locked;
+            if(locked && Input.imeCompositionMode!=IMECompositionMode.Off)Input.imeCompositionMode=IMECompositionMode.Off;
+            if(!locked && Input.imeCompositionMode==IMECompositionMode.Off)Input.imeCompositionMode=IMECompositionMode.Auto;
+            PlayCursor.Guard(locked);
         }
 
         void OnDestroy() { Time.timeScale=1; AudioListener.pause=false; LockMouse(false); }

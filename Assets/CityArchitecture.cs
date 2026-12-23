@@ -5,22 +5,11 @@ internal static class CityArchitecture {
     static readonly Color dark=new Color(.102f,.139f,.162f),pale=new Color(.941f,.918f,.839f),brick=new Color(.658f,.174f,.116f),
         fern=new Color(.088f,.292f,.243f),gold=new Color(.97f,.687f,.204f),glass=new Color(.176f,.265f,.32f);
     static Transform Slab(string n,Vector3 p,float w,float h,float d,Color c)=>Box(n,p,new Vector3(w,h,d),c);
-    static void Clock(Vector3 at){
-        var rim=Shape("교문 시계",PrimitiveType.Cylinder,at,new Vector3(1.5f,.081f,1.5f),dark);
-        rim.rotation=Quaternion.Euler(90,0,0);
-        Shape("시계판",PrimitiveType.Cylinder,at+Vector3.back*.086f,new Vector3(1.362f,.022f,1.362f),pale).rotation=rim.rotation;
-        for(int j=0;j<12;j++){
-            float a=Mathf.PI*j/6f;
-            Slab("시각 눈금",at+new Vector3(Mathf.Sin(a)*.586f,Mathf.Cos(a)*.586f,-.119f),.031f,.11f,.027f,dark).rotation=Quaternion.Euler(0,0,-30*j);
-        }
-        Slab("시침",at+new Vector3(.122f,.09f,-.13f),.047f,.351f,.035f,dark).rotation=Quaternion.Euler(0,0,-55);
-        Slab("분침",at+new Vector3(-.122f,-.207f,-.153f),.038f,.49f,.025f,brick).rotation=Quaternion.Euler(0,0,-30);
-    }
     internal static void Front(float x,float z,float width,int kind,int index){
         var origin=new Vector3(x,-1.4f,z);
         Vector3 A(float dx,float y,float dz)=>origin+new Vector3(dx,y,dz);
-        bool school=kind==5,market=index==4;
-        Color accent=school?dark:market?brick:kind==8?fern:kind==6?new Color(.42f,.245f,.15f):kind==7?new Color(.19f,.25f,.20f):dark;
+        bool gallery=kind==5,market=index==4;
+        Color accent=gallery?dark:market?brick:kind==8?fern:kind==6?new Color(.42f,.245f,.15f):kind==7?new Color(.19f,.25f,.20f):dark;
         // Closing the gap between the stepped building footprint and street-facing glazing.
         foreach(int side in new[]{-1,1}){
             Slab("포치 벽체 안쪽",A(side*1.18f,1.1f,.241f),.126f,2.18f,.45f,accent);
@@ -38,16 +27,8 @@ internal static class CityArchitecture {
             Sign("오전 9시  —  밤 11시",A(6.07f,3.51f,-.735f),.237f,pale,brick,4.37f);
             for(int i=0;i<4;i++)SceneProps.Put("shopping-cart",A(-7.65f+i*.895f,.03f,-1.13f),1.06f,184,true);
             SceneProps.Put("outdoor-vending-machine",A(7.03f,.028f,-1.06f),1.84f,180,true);
-        }else if(school){
-            var tower=Slab("학교 중앙 시계탑",A(0,6.09f,-.25f),4.06f,7.14f,.76f,pale);
-            StreetFinish.Wrap(tower,"red_bricks_02",2.43f);
-            Clock(A(0,7.79f,-.709f));
-            Sign("은 하 중 학 교",A(0,4.36f,-.7f),.395f,pale,dark,3.97f);
-            for(int i=-1;i<=1;i++)Slab("계단실 창",A(i*.923f,5.73f,-.701f),.77f,1.187f,.132f,glass);
-            for(int j=0;j<3;j++)foreach(int side in new[]{-1,1})for(int k=0;k<3;k++){
-                float px=side*(3.95f+k*3.126f);
-                Slab("학교 외부 차양",A(px,j*3.15f+2.52f,-.287f),3.1f,.076f,.621f,pale);
-            }
+        }else if(gallery){
+            MoonGallery.Facade(origin,width);
         }else if(kind>=6){
             Slab("상가 어닝",A(0,2.32f,-.51f),width-.31f,.076f,1.29f,accent).rotation=Quaternion.Euler(-12,0,0);
             Slab("상가 어닝 끝",A(0,2.098f,-1.125f),width-.319f,.176f,.054f,accent);
@@ -80,7 +61,7 @@ internal static class CityArchitecture {
             }
         }
         SceneProps.Put("modern-commuter-scooter",new Vector3(10.89f,.023f,-6.19f),1.255f,135,true);
-        SceneProps.Put("wheeled-trash-bin",new Vector3(-12.81f,.072f,-7.019f),1.123f,87,true);
+        SceneProps.Put("wheeled-trash-bin",new Vector3(-12.81f,.012f,-7.62f),1.123f,87,true);
         foreach(float x in new[]{-4.037f,2.27f}){
             var pos=new Vector3(x,.036f,x<0?-5.32f:-12.79f);
             DetailModels.Tube("보행 신호등 기둥",pos,pos+Vector3.up*2.46f,.073f,dark);

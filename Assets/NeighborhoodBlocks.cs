@@ -12,7 +12,7 @@ namespace Sightline
 
         internal static void Build()
         {
-            SchoolYard();
+            MoonGallery.Plaza();
             float[] crossings={48.8f,66.5f,77f,94f,110f};
             for(int side=-1;side<=1;side+=2)
             {
@@ -58,145 +58,16 @@ namespace Sightline
                     }
                 }
             }
-            foreach(float z in new[]{49.2f,73.9f})
-                DetailModels.Tube("생활로 안내판 지주",Point(.03f,z,-1.37f),Point(.03f,z,.68f),.078f,steel);
-            DetailModels.Tube("학교 방향 안내판 지주",Point(17.9f,22,-1.37f),Point(17.9f,22,.115f),.071f,steel);
-            Sign("은하중학교  →",Point(17.9f,22.0f,.03f),.22f,white,green,2.42f);
-            Sign("←  마트 · 제과점     사무실 · 카페  →",Point(0,49.2f,.64f),.23f,white,green,5.4f);
-            Sign("←  도서관 · 세탁소     의원 · 약국  →",Point(0,73.9f,.64f),.23f,white,green,5.4f);
-        }
-
-        static void SchoolYard()
-        {
-            float y=-1.4f;
-            Ground("은하중학교 마사토 운동장",37f,24.76f,32f,9.3f,-1.359f,new Color(.66f,.56f,.44f));
-            for(int side=-1;side<=1;side+=2)
-                Box("운동장 백선",Point(37f,24.7f+side*3.9f,-1.349f),Point(29.3f,.065f,.01f),white);
-            Box("운동장 중앙선",Point(37f,24.7f,-1.347f),Point(.064f,7.78f,.009f),white);
-            for(int end=-1;end<=1;end+=2)
-            {
-                float x=37f+end*13.6f;
-                for(int post=-1;post<=1;post+=2)
-                    DetailModels.Tube("학교 운동장 골대 기둥",Point(x,24.7f+post*1.32f,y),
-                        Point(x,24.7f+post*1.32f,y+1.78f),.075f,white,false);
-                DetailModels.Tube("학교 운동장 골대 크로스바",Point(x,23.38f,y+1.78f),
-                    Point(x,26.02f,y+1.78f),.075f,white,false);
-                for(int line=0;line<12;line++)
-                {
-                    float z=23.41f+line*.235f;
-                    DetailModels.Tube("골망 세로줄",Point(x,z,y+1.70f),Point(x+end*.72f,z,y+.075f),.011f,white,false);
-                }
-            }
-            float stageX=28.5f,stageZ=28.07f;
-            Box("구령대 콘크리트 몸체",Point(stageX,stageZ,y+.36f),Point(5.09f,1.23f,.72f),stone,ObstacleLayer);
-            for(int i=0;i<3;i++)
-                Box("구령대 계단 디딤판",Point(stageX,stageZ-.95f+i*.22f,y+.09f+i*.12f),
-                    Point(1.95f,.25f,.18f+i*.24f),stone,9);
-            Box("구령대 무대",Point(stageX,stageZ,y+.73f),Point(5.12f,1.29f,.08f),stone,9);
-            Box("구령대 빗물 차양",Point(stageX,stageZ,y+2.67f),Point(5.48f,1.75f,.15f),green);
-            foreach(int side in new[]{-1,1})
-            {
-                DetailModels.Tube("구령대 차양 지지기둥",Point(stageX+side*2.34f,stageZ+.46f,y+.70f),
-                    Point(stageX+side*2.34f,stageZ+.46f,y+2.67f),.13f,charcoal);
-                DetailModels.Tube("구령대 난간",Point(stageX+side*2.34f,stageZ-.63f,y+1.43f),
-                    Point(stageX+side*2.34f,stageZ+.53f,y+1.43f),.048f,steel);
-            }
-            Sign("은하중학교 구령대",Point(stageX,stageZ-.83f,y+2.47f),.20f,white,green,2.78f);
-            for(int n=0;n<=10;n++)
-            {
-                float x=22.4f+n*2.9f;
-                if(n==1||n==2) continue;
-                DetailModels.Tube("학교 담장 철제 지주",Point(x,20.18f,y),Point(x,20.18f,y+1.46f),.062f,charcoal);
-                if(n==0||n==3) continue;
-                for(int bar=0;bar<2;bar++)
-                    DetailModels.Tube("학교 담장 가로 프레임",Point(x-2.9f,20.18f,y+.35f+bar*.93f),
-                        Point(x,20.18f,y+.35f+bar*.93f),.039f,green);
-            }
+            Wayfinding.Route(51.8f,"마트 · 제과점","사무실 · 카페");
+            Wayfinding.Route(72.3f,"도서관 · 세탁소","의원 · 약국");
         }
 
         static readonly Color steel=new Color(.48f,.51f,.52f);
 
-        internal static void SchoolFloor(float x,float y,int floor)
-        {
-            string[] names=floor==0?new[]{"교무실","1학년 1반"}:floor==1?new[]{"2학년 1반","과학실"}:new[]{"3학년 1반","미술실"};
-            Sign("은하중학교  ·  "+(floor+1)+"층",Point(x,-6.9f,y+2.57f),.22f,white,green,3.4f,true);
-            for(int room=0;room<2;room++)
-            {
-                float z=-3.1f+room*6.78f;
-                float wall=x+.80f;
-                foreach(int side in new[]{-1,1})
-                {
-                    Box("교실과 복도 사이 벽",Point(wall,z+side*1.92f,y+1.41f),
-                        Point(.13f,2.54f,2.81f),white,ObstacleLayer);
-                    Box("교실 학년 반별 사물함",Point(x-7.47f,z+side*1.4f,y+.68f),
-                        Point(.62f,1.84f,1.30f),green,ObstacleLayer);
-                }
-                Box("교실과 복도 사이 상단",Point(wall,z,y+2.48f),Point(.13f,1.31f,.79f),white,ObstacleLayer);
-                EntranceDetails.Frame(names[room],Point(wall,z,y),1.20f,false,true);
-                var name=new GameObject(names[room]).AddComponent<TextMesh>();
-                name.transform.SetParent(BuildParent,true);
-                name.transform.SetPositionAndRotation(Point(wall+.14f,z,y+2.31f),Quaternion.Euler(0,-90,0));
-                name.text=names[room];name.font=KoreanFont;name.fontSize=48;name.characterSize=.034f;
-                name.anchor=TextAnchor.MiddleCenter;name.color=charcoal;
-                name.GetComponent<MeshRenderer>().sharedMaterial=WorldText;
-                if(floor==0&&room==0)
-                {
-                    for(int desk=0;desk<4;desk++)
-                        Workstation(x-6.66f+(desk%2)*2.06f,z-1.08f+(desk/2)*2.23f,y);
-                    Box("교무실 문서 서랍장",Point(x-2.01f,z+2.13f,y+.58f),Point(2.21f,.46f,1.15f),wood,ObstacleLayer);
-                    Box("교무실 파일 꽂이",Point(x-2.01f,z+2.10f,y+1.30f),Point(1.52f,.33f,.33f),green);
-                }
-                else if(room==1)
-                {
-                    bool science=floor==1;
-                    for(int i=0;i<3;i++)
-                    {
-                        float px=x-5.96f+(i%2)*3.12f,pz=z-.8f+(i/2)*1.78f;
-                        Box(science?"과학실 물막이 실험대":"미술실 모둠 작업대",Point(px,pz,y+.81f),
-                            Point(1.86f,.79f,.087f),science?charcoal:wood,ObstacleLayer);
-                        DetailModels.ChairLegs(px,pz,y,.76f,.76f,.30f);
-                        if(science)
-                        {
-                            Box("실험대 스테인리스 개수대",Point(px+.51f,pz,y+.874f),Point(.43f,.49f,.032f),steel);
-                            DetailModels.Tube("실험대 수도관",Point(px+.51f,pz+.14f,y+.89f),
-                                Point(px+.51f,pz+.14f,y+1.09f),.025f,steel);
-                            Shape("실험용 갈색 시약병",PrimitiveType.Cylinder,Point(px-.50f,pz,y+.94f),
-                                new Vector3(.098f,.087f,.098f),ochre);
-                        }
-                        else
-                            Box("미술실 도화지 묶음",Point(px+.33f,pz,y+.864f),Point(.48f,.31f,.025f),white);
-                    }
-                    Box(science?"과학 교구 수납장":"미술 재료 수납장",Point(x-4.11f,z+2.35f,y+.92f),
-                        Point(3.76f,.55f,1.82f),green,ObstacleLayer);
-                }
-                else
-                {
-                    Box("학교 교실 칠판",Point(x-4.33f,z+2.48f,y+1.64f),Point(4.18f,.065f,1.30f),green);
-                    Box("교실 분필 받침대",Point(x-4.33f,z+2.43f,y+.963f),Point(4.24f,.14f,.067f),steel);
-                    for(int row=0;row<3;row++)
-                    for(int desk=0;desk<3;desk++)
-                        SchoolDesk(x-6.45f+desk*1.82f,z-2.0f+row*1.30f,y);
-                }
-            }
-            Box("교실 사이 벽",Point(x-3.58f,.20f,y+1.41f),Point(8.76f,.12f,2.81f),white,ObstacleLayer);
-            Box("학교 복도 출입 안내",Point(x+4.07f,.77f,y+1.56f),Point(.063f,1.09f,.67f),green);
-            Box("학교 복도 청소 보관함",Point(x+3.86f,7.05f,y+.86f),Point(.58f,.52f,1.72f),stone,ObstacleLayer);
-            Box("학교 복도 긴 의자",Point(x+2.56f,5.93f,y+.40f),Point(.58f,2.18f,.16f),wood,ObstacleLayer);
-        }
-
-        static void SchoolDesk(float x,float z,float y)
-        {
-            Box("학교 학생 책상 상판",Point(x,z,y+.745f),Point(.71f,.48f,.062f),wood,ObstacleLayer);
-            DetailModels.ChairLegs(x,z,y,.71f,.28f,.17f);
-            Box("학교 학생 의자 좌판",Point(x,z-.43f,y+.429f),Point(.43f,.41f,.06f),green);
-            Box("학교 학생 의자 등받이",Point(x,z-.62f,y+.69f),Point(.43f,.046f,.20f),green);
-            DetailModels.ChairLegs(x,z-.43f,y,.40f,.15f,.15f);
-        }
-
         internal static void OfficeFloor(float x,float y,int floor)
         {
             Sign(floor==0?"새빛  ·  리셉션 / 업무 공간":floor==1?"업무 공간 / 프로젝트 회의실":"회의실 / 탕비실",
-                Point(x-1.5f,6.99f,y+2.36f),.22f,white,charcoal,4.2f);
+                Point(x-3.71f,6.99f,y+2.36f),.22f,white,charcoal,4.2f);
             if(floor==0)
             {
                 Box("사무실 리셉션 카운터",Point(x-4.7f,-4.89f,y+.55f),Point(2.75f,.68f,1.09f),wood,ObstacleLayer);
@@ -289,20 +160,12 @@ namespace Sightline
         internal static void SmallShop(float x,float y,int floor,int kind)
         {
             string shop=kind==6?"제과점":kind==7?"카페":"약국";
-            Sign(kind==8?"약국 · 처방 접수 / 복약 상담":shop+"  ·  주문 / 계산",Point(x-3.4f,7.31f,y+2.17f),.27f,white,green,3.74f);
+            Sign(kind==8?"약국 · 처방 접수 / 복약 상담":shop+"  ·  주문 / 계산",Point(x-3.4f,7.28f,y+2.426f),.218f,white,green,4.26f);
             if(kind==7)
                 for(int n=0;n<6;n++)
                 {
                     float tx=x-5.65f+(n%2)*3.1f,z=-4.3f+(n/2)*3.2f;
-                    Box("카페 손님 탁자",Point(tx,z,y+.712f),Point(1.09f,.77f,.066f),wood,ObstacleLayer);
-                    DetailModels.ChairLegs(tx,z,y,.67f,.42f,.26f);
-                    foreach(int side in new[]{-1,1})
-                    {
-                        float seat=tx+side*.72f;
-                        Box("카페 의자 좌석",Point(seat,z,y+.423f),Point(.39f,.39f,.07f),green);
-                        Box("카페 의자 등받이",Point(seat+side*.174f,z,y+.67f),Point(.057f,.39f,.24f),wood);
-                        DetailModels.ChairLegs(seat,z,y,.40f,.134f,.14f);
-                    }
+                    ShopDesign.CafeTable(tx,z,n);
                 }
             else if(kind==8)
                 for(int row=0;row<3;row++)PharmacyShelf(x-4.9f,-2.8f+row*2.29f,y);
@@ -311,10 +174,7 @@ namespace Sightline
                     NeighborhoodFit.BreadCase(x-4.9f,-2.8f+row*2.29f,row);
             Box(shop+" 주문 카운터",Point(x,4.51f,y+.53f),Point(4.9f,.83f,1.04f),wood,ObstacleLayer);
             Box(shop+" 카운터 상판",Point(x,4.51f,y+1.068f),Point(5.02f,.91f,.059f),white);
-            for(int n=0;n<8;n++)
-                Shape(kind==6?"제과 진열 빵":kind==7?"카페 테이크아웃 컵":"약국 용기",
-                    kind==6?PrimitiveType.Sphere:PrimitiveType.Cylinder,Point(x+(n-3.5f)*.29f,4.25f,y+1.152f),
-                    kind==6?new Vector3(.24f,.108f,.16f):new Vector3(.109f,.064f,.109f),kind==6?ochre:white);
+            ShopDesign.Checkout(x,kind);
         }
         internal static void PharmacyShelf(float x,float z,float y){
             Box("약품 진열장 뒤판",Point(x,z,y+1.12f),Point(2.4f,.5f,2.2f),white,ObstacleLayer);

@@ -41,7 +41,7 @@ namespace Sightline
                 Box(name+" 고정 문틀",Offset(side*(width*.5f+.032f),0,height*.5f),Size(.064f,.15f,height),frame);
             Box(name+" 상부 프레임",Offset(0,0,height),Size(width+.13f,.17f,automatic?.16f:.092f),frame);
             Box(name+" 스테인리스 문턱",Offset(0,0,.012f),Size(width+.095f,.19f,.025f),trim);
-            if(automatic)
+            if(automatic&&sideWall)
                 Box("출입 감지 센서",Offset(0,-.096f,height-.046f),Size(.22f,.035f,.063f),Color.black);
         }
 
@@ -90,7 +90,7 @@ namespace Sightline
                 foreach(int edge in new[]{-1,1})
                 {
                     Part("양개 문 알루미늄 세로살",x+edge*(width*.25f-.028f),0,1.08f,.051f,.059f,2.15f,frame);
-                    Part("양개 문 알루미늄 가로살",x,0,1.08f+edge*1.05f,width*.5f-.022f,.058f,.063f,frame);
+                    Part("양개 문 알루미늄 가로살",x,0,1.08f+edge*1.05f,width*.5f-.022f,.05f,.063f,frame);
                 }
                 foreach(float face in new[]{-1f,1f}){
                     Part("안전 띠",x,.015f*face,1.044f,width*.5f-.066f,.003f,.071f,opal);

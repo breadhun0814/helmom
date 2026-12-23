@@ -64,9 +64,8 @@ internal sealed partial class FollowupWorld {
         foreach(float x in new[]{1.509f,2.461f})Chair(P0(x,3.736f));
         ColorPart("휴대폰 밑에 깔린 노트",P0(2.023f,2.968f,.792f),new Vector3(.339f,.019f,.301f),sea);
         PhoneModel=ColorPart("새 휴대폰",P0(2,3,.814f),new Vector3(.082f,.021f,.163f),navy);
-        InteriorFinish.Round(PhoneModel,.008f);
         var display=ColorPart("잠금 화면",P0(2,3,.826f),new Vector3(.072f,.004f,.147f),new Color(.281f,.636f,.731f));
-        display.SetParent(PhoneModel,true);
+        display.SetParent(PhoneModel,true);HandsetModel.Detail(PhoneModel,display,"20:15");
         SceneProps.Put("instant-noodle-cup",P0(2.638f,3.033f,.781f),.161f);
         SceneProps.Put("white-top-freezer-refrigerator",P0(6.224f,-3.331f),1.931f,-90,true);
         for(int j=0;j<6;j++){

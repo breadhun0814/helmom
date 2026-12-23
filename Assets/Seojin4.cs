@@ -64,11 +64,12 @@ internal sealed partial class Seojin4 {
             for(int i=0;i<frames;i++)times[i]=F();
             for(int i=0;i<frames;i++)heights[i]=F();
             var tex=new Texture2D(2,2);
-            if(!ImageConversion.LoadImage(tex,reader.ReadBytes((int)(reader.BaseStream.Length-reader.BaseStream.Position)),true))return null;
+            if(!ImageConversion.LoadImage(tex,reader.ReadBytes((int)(reader.BaseStream.Length-reader.BaseStream.Position)),false))return null;
             skin=new Material(Shader.Find("Standard")){mainTexture=tex};
             skin.SetFloat("_Glossiness",.12f);
             mesh=new Mesh{name="Han Seojin v4",vertices=v,normals=normals,uv=uv,triangles=indices,bindposes=bind,boneWeights=weights};
             FitJaw(v);
+            BuildIndoorFace(tex,v,uv,indices);tex.Apply(false,true);
             Debug.Log("Seojin v4 loaded "+n+" vertices "+b+" bones");
         }
         return new Seojin4(owner);
@@ -91,6 +92,7 @@ internal sealed partial class Seojin4 {
         root.localScale=stage>=4?Vector3.one*3:new Vector3(1+d*.3f,1+d*.2f,1+d*.3f);
     }
     bool seated;
+    internal bool Dining;
     float look;
     internal void SetSeated(bool value){
         if(value==seated)return;
@@ -107,8 +109,8 @@ internal sealed partial class Seojin4 {
         bones[0].localRotation=Quaternion.identity;
         bones[1].localRotation=Quaternion.Euler(-5,0,0);
         bones[2].localRotation=Quaternion.Euler(2+.6f*breath,0,0);
-        bones[3].localRotation=Quaternion.Euler(3,11+5*look,0);
-        bones[4].localRotation=Quaternion.Euler(3+gesture.Nod,15+19*look+2*breath,gesture.Tilt);
+        bones[3].localRotation=Quaternion.Euler(3,Dining?-9:11+5*look,0);
+        bones[4].localRotation=Quaternion.Euler(3+gesture.Nod,(Dining?-14:15+19*look)+2*breath,gesture.Tilt);
         for(int side=0;side<2;side++){
             int arm=5+6*side,leg=arm+3;
             float sign=side*2-1;
@@ -119,7 +121,7 @@ internal sealed partial class Seojin4 {
             bones[arm+1].localRotation=Quaternion.Euler(-66,0,-sign*8);
             bones[arm+2].localRotation=Quaternion.Euler(16,0,sign*5);
             // Keep wrists locked to the same two points while the spine breathes.
-            Vector3 grip=root.TransformPoint(new Vector3(.177f*sign,.963f,.465f));
+            Vector3 grip=root.TransformPoint(Dining?new Vector3(.116f*sign,.713f,.319f):new Vector3(.177f*sign,.963f,.465f));
             Vector3 wrist=grip-root.TransformVector(new Vector3(sign*.018f,.017f,.084f));
             var a=bones[arm];var b=bones[arm+1];var c=bones[arm+2];
             Vector3 ray=wrist-a.position;
@@ -134,7 +136,9 @@ internal sealed partial class Seojin4 {
             c.rotation=root.rotation*Quaternion.Euler(-101,0,-sign*12);
         }
     }
+
     internal void Animate(float walk,float cycle,DialogueVoice.Face speech,bool pursuit){
+        if(terror>=0){walk=0;gait=0;}
         Expression(speech);
         if(seated){AtWheel(speech);return;}
         gait=Mathf.Lerp(gait,walk,1-Mathf.Exp(-16*Time.deltaTime));
@@ -149,6 +153,7 @@ internal sealed partial class Seojin4 {
             if(i==6||i==12)idle=Quaternion.Euler(-11.7f-1.71f*shift,0,-side*3.9f);
             bones[i].localRotation=Quaternion.Slerp(idle,Quaternion.Slerp(rotations[i,k-1],rotations[i,k],u),gait);
         }
+
         bool carry=notice!=null&&notice.gameObject.activeSelf;
         carryBlend=Mathf.MoveTowards(carryBlend,carry?1:0,Time.deltaTime*5.5f);
         if(carryBlend>0){
@@ -161,6 +166,8 @@ internal sealed partial class Seojin4 {
         bones[0].localPosition=rest[0]+Vector3.up*(Mathf.Lerp(heights[k-1],heights[k],u)-rest[0].y)*gait;
         bones[2].localRotation*=Quaternion.Euler(.68f*Mathf.Sin(1.85f*Time.time)*(1-gait),0,0);
         bones[4].localRotation*=Quaternion.Euler(speech.Gesture.Nod+(pursuit?4:0),0,speech.Gesture.Tilt);
+        SpringPose();
+        NightmarePose();
     }
 }
 }

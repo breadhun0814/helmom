@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using static Sightline.Chapter2;
 
@@ -82,7 +82,7 @@ namespace Sightline
 
             PlaygroundStairs();
 
-            var ramp=Box("골목 아스팔트 경사로",Point(-5.8f,7.31f,-.82f),Point(5.30f,4.83f,.23f),asphalt,9);
+            var ramp=Box("골목 아스팔트 경사로",Point(-5.7125f,7.31f,-.82f),Point(5.125f,4.83f,.23f),asphalt,9);
             ramp.rotation=Quaternion.Euler(16.9f,0,0);
             Finish(ramp,PhotoArt.Surface.Asphalt,2.2f,2f,Color.white);
             for (int i = 0; i < 6; i++)
@@ -106,7 +106,13 @@ namespace Sightline
 
             // These walls keep the lanes separate after the fork.
             Building("상가 뒤편",-.15f,9.55f,5.8f,8.75f,3.45f,-1.4f,new Color(.47f,.47f,.43f));
-            Finish(Box("놀이터 담장",Point(7.7f,6.9f,.1f),Point(4.15f,.24f,1.4f),dark,ObstacleLayer), PhotoArt.Surface.Brick, 2f, 1f, Color.white);
+            PlaygroundFinish.UpperWalk();
+            var wall=Box("놀이터 담장",Point(7.7f,6.9f,-.188f),Point(4.15f,.24f,1.878f),dark,ObstacleLayer);
+            Finish(wall,PhotoArt.Surface.Brick,2f,1.36f,Color.white);
+            var footing=Box("놀이터 담장 기초",Point(7.7f,6.9f,-1.28f),Point(4.25f,.327f,.34f),cream,ObstacleLayer);
+            StreetFinish.Wrap(footing,"concrete_tiles_02",1.5f);
+            var cap=Box("놀이터 담장 두겁석",Point(7.7f,6.9f,.785f),Point(4.25f,.321f,.071f),cream);
+            StreetFinish.Wrap(cap,"concrete_tiles_02",1.25f);
             var alleyWall = Box("골목 담장",Point(-8.3f,10.6f,-.1f),Point(.30f,10.6f,2.6f),cream,ObstacleLayer);
             var concretePhoto = PhotoArt.Venue[3];
             if(concretePhoto!=null)
@@ -123,9 +129,7 @@ namespace Sightline
             Vehicle(-6.7f,11.8f,-1.4f,new Color(.44f,.49f,.50f));
             var familyCar = Vehicle(-9,-9,0,new Color(.25f,.29f,.32f));
             Vehicle(-11.7f,8.5f,-1.4f,new Color(.38f,.32f,.29f));
-            Finish(Box("철문",Point(.4f,120.53f,-.38f),Point(3.7f,.23f,2.05f),teal,ObstacleLayer), PhotoArt.Surface.Shutter, 2f, 1f, Color.white);
-            for (int i = 0; i < 10; i++)
-                Box("철문 바",Point(-1.3f+i*.38f,120.39f,-.4f),Point(.065f,.06f,1.97f),concrete);
+
 
             Playground();
             HidingPlacesBuild();
@@ -147,21 +151,22 @@ namespace Sightline
             internal readonly Vector3 Entry;
             internal readonly Vector3 Inside;
             internal readonly float Radius;
+            internal readonly bool Bin;
 
-            internal Cover(string name,Vector3 entry,Vector3 inside,float radius=1.15f)
+            internal Cover(string name,Vector3 entry,Vector3 inside,float radius=1.15f,bool bin=false)
             {
                 Name = name;
                 Entry = entry;
                 Inside = inside;
-                Radius = radius;
+                Radius = radius;Bin=bin;
             }
         }
 
         static readonly List<Cover> covers = new List<Cover>();
 
         internal static IEnumerable<Cover> HidingPlaces => covers;
-        internal static void RegisterCover(string name, Vector3 entry, Vector3 inside,float radius=1.15f) =>
-            covers.Add(new Cover(name,entry,inside,radius));
+        internal static void RegisterCover(string name, Vector3 entry, Vector3 inside,float radius=1.15f,bool bin=false) =>
+            covers.Add(new Cover(name,entry,inside,radius,bin));
 
         internal static Cover NearCover(Vector3 position)
         {
@@ -267,8 +272,8 @@ namespace Sightline
                 foreach (int level in new[] { 0, 1 })
                 {
                     float h = .8f + level * 2.15f;
-                    if(level>0||Mathf.Abs(z-.63f)>1.85f)Box("옆 건물 창",Point(-13.231f,z,h),Point(.047f,1.64f,1.10f),teal);
-                    if(level>0||Mathf.Abs(z+4.6f-1.27f)>1.99f)Box("맞은편 점포 창",Point(12.233f,z+4.6f,h),Point(.047f,1.85f,1.07f),dark);
+                    // The west facade has full recessed windows in Shopfront.Build().
+                    if(level>0||(Mathf.Abs(z+4.6f-1.27f)>1.99f&&Mathf.Abs(z+4.6f-15.55f)>1.85f))Box("맞은편 점포 창",Point(12.233f,z+4.6f,h),Point(.047f,1.85f,1.07f),dark);
                 }
                 if(i==0)Shopfront.Build();
             }
@@ -282,6 +287,11 @@ namespace Sightline
                 float z = 10.0f + i*1.62f;
                 Box("놀이터 안전 펜스",Point(9.75f,z,-.89f),Point(.077f,.08f,1.06f),teal);
             }
+            var rail=new GameObject("놀이터 난간 충돌면"){layer=ObstacleLayer};
+            rail.transform.position=Point(9.75f,12.43f,-.865f);
+            rail.AddComponent<BoxCollider>().size=new Vector3(.115f,1.055f,5.35f);
+            foreach(float level in new[]{-.72f,-1.09f})
+                Box("놀이터 난간 가로대",Point(9.75f,12.43f,level),Point(.041f,4.88f,.036f),teal);
             Box("놀이터 펜스 손잡이",Point(9.75f,12.43f,-.38f),Point(.12f,5.35f,.08f),teal);
             for (int i=0; i<9; i++)
                 Box("실외기 환기구",Point(-3.98f,7.87f+i*.144f,.10f),Point(.026f,.064f,.32f),concrete);
@@ -307,7 +317,8 @@ namespace Sightline
 
             for(int i=0;i<7;i++)
             {
-                float top=-(i+1)*rise, z=start+(i+.5f)*depth;
+                // The last tread sits 8 mm above the lower concrete pad.
+                float top=-(i+1)*rise+(i==6?.008f:0), z=start+(i+.5f)*depth;
                 var tread=Box("노출 골재 계단 디딤판",Point(center,z,top-.14f),
                     Point(2.8f,depth,.28f),cream,GroundLayer);
                 tread.GetComponent<MeshRenderer>().sharedMaterial=stone;
@@ -341,19 +352,24 @@ namespace Sightline
                 DetailModels.Tube("스테인리스 손잡이",Rail(0,.78f),Rail(7,.78f),.058f,metal);
                 DetailModels.Tube("스테인리스 중간대",Rail(0,.42f),Rail(7,.42f),.035f,metal);
             }
-            Sign("놀이터",Point(5.62f,4.72f,1.38f),.17f,Color.white,new Color(.23f,.34f,.31f),.64f);
-            DetailModels.Tube("놀이터 표지 기둥",Point(5.62f,4.72f,0),Point(5.62f,4.72f,1.37f),.045f,metal);
+            Wayfinding.Alley();
+            DetailModels.Tube("놀이터 표지 기둥",Point(5.62f,4.72f,0),Point(5.62f,4.72f,1.566f),.062f,metal);
         }
 
         static void Playground()
         {
             PlaygroundFinish.BackWall();
             PlaygroundEquipment.Swing(7.1f,11.88f,-1.37f,1,rust);
-            SceneProps.Put("slatted-park-bench",Point(7.4f,14.5f,-1.367f),.865f,180,true);
+            SceneProps.Put("slatted-park-bench",Point(5.42f,15.84f,-1.349f),.865f,180,true);
         }
 
         internal static void Lamp(float x,float z,float y)
         {
+            var shaft=new GameObject("가로등 기둥 충돌면"){layer=ObstacleLayer};
+            shaft.transform.position=Point(x,z,y+1.55f);
+            var body=shaft.AddComponent<CapsuleCollider>();
+            body.height=3.1f;body.radius=.106f;
+            Box("가로등 앵커 플레이트",Point(x,z,y+.032f),Point(.284f,.284f,.076f),dark);
             DetailModels.Tube("가로등 기둥",Point(x,z,y),Point(x,z,y+3.1f),.095f,dark);
             Shape("가로등 하우징",PrimitiveType.Sphere,Point(x,z,y+3.14f),Point(.54f,.31f,.105f),dark);
             Shape("가로등 확산 유리",PrimitiveType.Sphere,Point(x,z,y+3.111f),Point(.44f,.245f,.063f),cream);
@@ -418,7 +434,7 @@ namespace Sightline
             Finish(baseWall,PhotoArt.Surface.Concrete,width/1.6f,1f,new Color(.58f,.60f,.58f));
             void Lobby(float cx,float cz,float w,bool reverse=false){
                 EntranceDetails.Recess(wall,cx,w,2.335f-ground,2.421f,reverse);
-                EntranceDetails.Recess(baseWall,cx,w,1,2.44f,reverse);
+                EntranceDetails.Recess(baseWall,cx,w+.042f,1,2.44f,reverse);
                 EntranceDetails.Foyer(name,new Vector3(cx,0,cz),w,reverse);
             }
             if(name=="수학 학원")Lobby(-9,-5.025f,1.57f);
@@ -505,13 +521,41 @@ namespace Sightline
             internal readonly Transform Root;
             readonly Renderer[] renderers;
             readonly FigureRig rig;
+            internal void Nightmare(int level)=>rig.Nightmare(level);
             internal void Consultation(bool value)=>rig.Consultation(value);
             float walkingCycle, walkingIntensity, motion;
             DialogueVoice.Face speech;
             int appliedMutation;
             readonly Transform footShadow;
             internal float BeamHeight=>appliedMutation>=4?2.4f:1.15f;
-            internal void Mutation(int stage){stage=Mathf.Clamp(stage,0,5);if(stage==appliedMutation)return;float radius=stage>=4?.81f:.27f*(1+stage/5f*.3f),height=stage>=4?4.86f:1.62f*(1+stage/5f*.2f);if(stage>appliedMutation&&Physics.CheckCapsule(Root.position+Vector3.up*(radius+.02f),Root.position+Vector3.up*(height-radius),radius,1<<ObstacleLayer,QueryTriggerInteraction.Ignore))return;appliedMutation=stage;rig.Mutation(stage);var body=Root.GetComponent<CapsuleCollider>();if(body!=null){body.radius=radius;body.height=height;body.center=Vector3.up*height*.5f;}}
+            internal int ActualStage=>appliedMutation;
+            internal void Spring(float weight,float bend,float up){
+                float lift=up*Chapter2.SpringRise;
+                rig.Spring(weight,bend,up,lift);
+                var capsule=Root.GetComponent<CapsuleCollider>();
+                if(capsule)capsule.center=Vector3.up*(capsule.height*.5f+lift);
+            }
+            bool growing;
+            internal void Mutation(int stage){
+                if(reservedLanding.HasValue)return;
+                stage=Mathf.Clamp(stage,0,5);
+                growing=stage>=4&&appliedMutation<4;
+                if(stage==appliedMutation)return;
+                float radius=stage>=4?.81f:.27f*(1+stage/5f*.3f);
+                float height=stage>=4?4.86f:1.62f*(1+stage/5f*.2f);
+                if(stage>appliedMutation&&appliedMutation<4){
+                    if(growing&&!CrowdClear(Root.position,radius+.008f))return;
+                    float margin=growing?.055f:0;
+                    if(Physics.CheckCapsule(Root.position+Vector3.up*(radius+margin+.02f),
+                        Root.position+Vector3.up*(height-radius-margin),radius+margin,1<<ObstacleLayer,QueryTriggerInteraction.Ignore))return;
+                }
+                growing=false;
+                appliedMutation=stage;
+                rig.Mutation(stage);
+                var body=Root.GetComponent<CapsuleCollider>();
+                if(body!=null){body.radius=radius;body.height=height;body.center=Vector3.up*height*.5f;}
+            }
+
             internal Actor(Transform root,FigureRig rig)
             {
                 Root=root;
@@ -521,12 +565,15 @@ namespace Sightline
                 renderers=root.GetComponentsInChildren<Renderer>();
             }
 
+            internal void Fly(float h,float spread,float clearance)=>rig.Fly(h,spread,clearance);
             internal void SchoolStride(float distance,float dt){
                 float speed=distance/Mathf.Max(dt,.0001f);
                 walkingCycle+=distance*(2*Mathf.PI/(1.23f+.275f*speed));
                 walkingIntensity=Mathf.Clamp01(speed/4.75f);
             }
 
+            internal void Dining(bool value)=>rig.Dining(value);
+            internal void SchoolLean(float pitch,float turn)=>rig.SchoolLean(pitch,turn);
             internal void Sit(bool seated)
             {
                 rig.SetSeated(seated);
@@ -555,7 +602,64 @@ namespace Sightline
 
             }
 
-            bool CrowdClear(Vector3 p,float radius){foreach(var a in crowd){if(a==this||a.Root==null||!a.Root.gameObject.activeInHierarchy)continue;var c=a.Root.GetComponent<CapsuleCollider>();if(c==null||!c.enabled||Mathf.Abs(p.y-a.Root.position.y)>1.2f)continue;if(FlatDistance(p,a.Root.position)<radius+c.radius+.04f)return false;}return true;}
+            internal Vector3? reservedLanding;
+            internal float escapeRetry,blockedFor;
+            Vector3 lastProgress;
+            internal void TrackProgress(float dt){
+                if(FlatDistance(lastProgress,Root.position)>.42f){lastProgress=Root.position;blockedFor=0;}
+                else blockedFor+=dt;
+            }
+            internal bool LandingClear(Vector3 p,float r)=>CrowdClear(p,r+.14f);
+            bool CrowdClear(Vector3 p,float radius,bool escaping=false){
+                foreach(var a in crowd){
+                    if(a==this||!a.Root||!a.Root.gameObject.activeInHierarchy)continue;
+                    Vector3 q=a.Root.position;
+                    if(a.reservedLanding.HasValue){
+                        Vector3 spot=a.reservedLanding.Value;
+                        float limit=radius+a.Root.GetComponent<CapsuleCollider>().radius+.16f;
+                        if(FlatDistance(p,spot)<limit&&FlatDistance(p,spot)<=FlatDistance(Root.position,spot))return false;
+                    }
+                    if(Mathf.Abs(p.y-q.y)>1.2f||Mathf.Abs(p.x-q.x)>3||Mathf.Abs(p.z-q.z)>3)continue;
+                    var c=a.Root.GetComponent<CapsuleCollider>();
+                    if(!c||!c.enabled)continue;
+                    float gap=FlatDistance(p,q);
+                    if(gap<radius+c.radius+(radius>.75f&&c.radius>.75f?.21f:.04f)&&(!escaping||gap<=FlatDistance(Root.position,q)+.00001f))return false;
+                }
+                return true;
+            }
+            // Separate first, then steer toward the waypoint. Test every candidate against
+            // the same capsule as the actor and reject wall, stair and ledge shortcuts.
+            Vector3 Disperse(){
+                Vector3 push=Vector3.zero;
+                foreach(var a in crowd){
+                    if(a==this||!a.Root||!a.Root.gameObject.activeInHierarchy)continue;
+                    Vector3 delta=Root.position-a.Root.position;
+                    if(Mathf.Abs(delta.y)>1.2f||delta.sqrMagnitude>6.25f)continue;
+                    var other=a.Root.GetComponent<CapsuleCollider>();
+                    if(!other||!other.enabled)continue;
+                    delta.y=0;
+                    float range=delta.magnitude;
+                    if(range<.0001f)delta=Root.GetInstanceID()>a.Root.GetInstanceID()?Vector3.right:Vector3.left;
+                    float space=(growing||a.growing)?2.3f:1.89f;
+                    push+=delta.normalized*Mathf.Clamp01((space-range)*1.75f);
+                }
+                return Vector3.ClampMagnitude(push,1);
+            }
+            static readonly float[] turns={0,34,-34,68,-68,92,-92,125,-125,180};
+            bool Veer(Vector3 intended,float distance,CapsuleCollider body,out Vector3 result){
+                result=Root.position;
+                Vector3 dir=intended.normalized;
+                if(growing||appliedMutation>=4)dir=(dir+Disperse()*(growing?1.72f:.58f)).normalized;
+                if(dir.sqrMagnitude<.01f)return false;
+                foreach(float angle in turns){
+                    Vector3 p=Root.position+Quaternion.Euler(0,angle,0)*dir*distance;
+                    if(!CrowdClear(p,body.radius,true))continue;
+                    if(!WalkGrid.Floor(p,out var safe,body.radius,body.height)||Mathf.Abs(safe.y-Root.position.y)>.31f)continue;
+                    if(!WalkGrid.Link(Root.position,safe,body.radius,body.height))continue;
+                    result=safe;return true;
+                }
+                return false;
+            }
             internal bool MoveToward(Vector3 target,float speed,float dt)
             {
                 Vector3 old = Point(Root.position.x,Root.position.z);
@@ -565,12 +669,19 @@ namespace Sightline
                 if (Physics.Raycast(next + Vector3.up*3,Vector3.down,out var floor,6,1<<GroundLayer))
                     next.y = floor.point.y;
                 var ownBody=Root.GetComponent<CapsuleCollider>();float ownRadius=ownBody!=null?ownBody.radius:.27f;
-                if(!CrowdClear(next,ownRadius)){Vector3 horizontal=next-Root.position;horizontal.y=0;Vector3 side=Vector3.Cross(Vector3.up,horizontal.normalized);bool detour=false;foreach(int sign in new[]{1,-1}){var p=Root.position+side*(sign*speed*dt);if(CrowdClear(p,ownRadius)&&WalkGrid.Floor(p,out var safe,ownRadius,ownBody!=null?ownBody.height:1.62f)&&WalkGrid.Link(Root.position,safe,ownRadius,ownBody!=null?ownBody.height:1.62f)){next=safe;detour=true;break;}}if(!detour){Pose(Root.position,heading,0);return false;}}
+                if(ownBody&&(growing||!CrowdClear(next,ownRadius,true))){
+                    if(!Veer(heading,speed*dt,ownBody,out next)){
+                        Pose(Root.position,heading,0);return false;
+                    }
+                    heading=next-Root.position;heading.y=0;
+                }
                 Vector3 travel=next-Root.position;
                 var capsule=Root.GetComponent<CapsuleCollider>();float radius=capsule!=null?capsule.radius:.27f,top=capsule!=null?capsule.height-radius:1.35f;
                 if(travel.sqrMagnitude>.000001f&&Physics.CapsuleCast(Root.position+Vector3.up*(radius+.02f),Root.position+Vector3.up*top,radius,travel.normalized,out _,travel.magnitude,1<<ObstacleLayer,QueryTriggerInteraction.Ignore)){
                     Pose(Root.position,heading,0);return false;
                 }
+                if(heading.sqrMagnitude>.000001f)
+                    heading=Quaternion.RotateTowards(Root.rotation,Quaternion.LookRotation(heading),dt*465f)*Vector3.forward;
                 Pose(next,heading, heading.sqrMagnitude > .00001f ? speed/4.4f : 0);
                 walkingCycle += heading.magnitude * (2*Mathf.PI/(1.23f+.275f*speed));
                 walkingIntensity = dt > .0001f ? Mathf.Clamp01(heading.magnitude/(dt*4.75f)) : 0f;

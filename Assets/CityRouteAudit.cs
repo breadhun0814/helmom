@@ -10,18 +10,23 @@ public sealed partial class Chapter2 {
         bool tour=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-tour")>=0;
         var frameTimes=new List<float>();int tourFrames=0;
         if(tour){
-            Application.targetFrameRate=50;
+            QualitySettings.vSyncCount=0;
+            Application.targetFrameRate=Application.isBatchMode?24:50;
+            if(Application.isBatchMode){
+                eyes.targetTexture=new RenderTexture(960,540,24);
+                eyes.enabled=true;
+            }
             foreach(var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))canvas.enabled=false;
         }
         void CaptureView(int idx){
             var rt=RenderTexture.GetTemporary(768,432,24);
-            var previous=RenderTexture.active;eyes.targetTexture=rt;
+            var previous=RenderTexture.active;var priorFrame=eyes.targetTexture;eyes.targetTexture=rt;
             eyes.Render();RenderTexture.active=rt;
             var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
             tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
             var path=System.IO.Path.Combine(Application.dataPath,"..","Preview","Walk"+idx+".png");
             System.IO.File.WriteAllBytes(path,tex.EncodeToPNG());
-            Destroy(tex);eyes.targetTexture=null;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(rt);
+            Destroy(tex);eyes.targetTexture=priorFrame;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(rt);
         }
         void Check(bool ok,string msg){
             tests++;if(!ok)failed++;
@@ -43,7 +48,7 @@ public sealed partial class Chapter2 {
                         pitch=Mathf.Lerp(pitch,zone==Zone.Street?4:9,.05f);
                         measuredVelocity=d.normalized*4.1f;gaitSpeed=4.1f;RenderView(.02f);
                         BlueHour.Tick(eyes,zone==Zone.Street,4,.02f);
-                        AimBeam(zone==Zone.Street,tourFrames%540<145,.02f);
+                        AimBeam(zone==Zone.Street,tourFrames%540<145);
                         if(tourFrames%400==80){
                             Debug.Log("TOUR VIEW "+(tourFrames/400)+" "+label+" "+player.transform.position);
                             CaptureView(tourFrames/400);

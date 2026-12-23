@@ -43,7 +43,9 @@ namespace Sightline
                     float sx=cx+side*.232f;
                     Shape("그네 베어링 하우징",PrimitiveType.Sphere,Point(sx,z,beam-.041f),
                         new Vector3(.088f,.103f,.101f),zinc);
-                    Chain(sx,z,beam-.082f,floor+.535f);
+                    Chain(sx,z,beam-.069f,floor+.51f);
+                    DetailModels.Tube("그네 하부 연결 고리",Point(sx,z,floor+.478f),Point(sx,z,floor+.561f),.027f,zinc);
+                    Shape("좌판 고정 와셔",PrimitiveType.Cylinder,Point(sx,z,floor+.499f),new Vector3(.061f,.005f,.061f),zinc);
                     Bolt(Point(sx,z,floor+.503f));
                 }
                 Shape("그네 압연 고무 좌석",PrimitiveType.Cube,Point(cx,z,floor+.482f),
@@ -60,7 +62,9 @@ namespace Sightline
 
         static void Chain(float x,float z,float top,float bottom)
         {
-            const int links=31,rings=12,sides=5;
+            const int links=32,rings=16,sides=8;
+            float pitch=(top-bottom)/links;
+            float half=pitch*.5f+.0067f;
             var vertices=new List<Vector3>(links*rings*sides);
             var triangles=new List<int>(links*rings*sides*6);
             for(int link=0;link<links;link++)
@@ -72,11 +76,11 @@ namespace Sightline
                 {
                     float t=i*2*Mathf.PI/rings;
                     Vector3 radial=side*Mathf.Cos(t)+Vector3.up*Mathf.Sin(t);
-                    Vector3 center=Point(x,z,y)+side*(.013f*Mathf.Cos(t))+Vector3.up*(.032f*Mathf.Sin(t));
+                    Vector3 center=Point(x,z,y)+side*(.016f*Mathf.Cos(t))+Vector3.up*(half*Mathf.Sin(t));
                     for(int j=0;j<sides;j++)
                     {
                         float a=j*2*Mathf.PI/sides;
-                        vertices.Add(center+.0043f*(radial*Mathf.Cos(a)+depth*Mathf.Sin(a)));
+                        vertices.Add(center+.0064f*(radial*Mathf.Cos(a)+depth*Mathf.Sin(a)));
                         int start=link*rings*sides;
                         int here=start+i*sides+j;
                         int along=start+((i+1)%rings)*sides+j;

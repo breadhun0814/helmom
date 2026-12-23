@@ -5,7 +5,7 @@ using static Sightline.Chapter2;
 
 namespace Sightline
 {
-    internal sealed class StorySet
+    internal sealed partial class StorySet
     {
         internal static readonly Vector3 SchoolSeat=new Vector3(1200.1f,0,-1.52f);
         internal static readonly Vector3 HomeStart=new Vector3(1250,0,-2);
@@ -16,6 +16,7 @@ namespace Sightline
         readonly Dictionary<string,GameObject> sets=new Dictionary<string,GameObject>();
         readonly List<Transform> students=new List<Transform>();
         readonly Actor uncle;
+        internal Transform UncleRoot=>uncle.Root;
         readonly Transform classroomChalk,gift,bow;
         float chalkStart=-100;
         readonly Color wood=new Color(.48f,.37f,.26f), wall=new Color(.84f,.83f,.77f), green=new Color(.25f,.36f,.31f);
@@ -38,7 +39,7 @@ namespace Sightline
             {
                 float x=1196.8f+col*1.65f,z=-1+row*1.8f;
                 // Leave the player's desk and the friend's place open.
-                if(row==0&&(col==2||col==3))continue;
+                if(row==0&&(col==2||col==3)||row==1&&col==3)continue;
                 Table(x,z,.73f,.8f,.54f);
                 Chair(x,z-.52f);
                 students.Add(SeatedStudent(new Vector3(x,0,z-.52f),row*4+col));
@@ -51,7 +52,10 @@ namespace Sightline
             Table(1201.75f,-1f,.73f,.8f,.54f);
             Chair(1201.75f,-1.52f);
             ClassFurniture.PencilCase(new Vector3(1202.048f,.753f,-1.023f),6);
-            Paper("진로 활동지",new Vector3(1200.1f,.77f,-1f),"내가 해 보고 싶은 일\n\n____________________");
+            Table(1201.75f,.8f,.73f,.8f,.54f);
+            Chair(1201.75f,.28f);
+            SchoolPieces();
+            Paper("진로 활동지",new Vector3(1200.1f,.757f,-1f),"내가 해 보고 싶은 일\n\n____________________");
             EndSet();
 
             StartSet("home");
@@ -60,19 +64,18 @@ namespace Sightline
             Paper("진학 상담 안내문",new Vector3(1247.72f,.778f,1.51f),"중3 의대 준비반\n학생 이도윤\n상담 예약 완료");
             gift=Box("포장할 선물",new Vector3(1252.6f,.832f,-.12f),new Vector3(.38f,.045f,.28f),new Color(.64f,.47f,.32f));
             bow=ParcelFinish.Tie(gift.position);
-            Paper("네 컷과 샤프",new Vector3(1252.1f,.811f,-.13f),"민재에게\n빌려준 거 부러뜨려서 미안.");
+            Paper("네 컷과 샤프",new Vector3(1252.1f,.811f,-.13f),"민재에게\n생일 축하해!   도윤이가");
             RefrigeratorSchedule();
             EndSet();
 
             StartSet("car");
-            CarCabin.Build();
+            CarCabin.Build();CarPieces();
             EndSet();
 
             Clerk=Person("건물 직원",DeskContact+Vector3.forward*1.1f,green,10);
             Clerk.Pose(Clerk.Root.position,Vector3.back,0);
             Table(DeskContact.x,DeskContact.z+.6f,.88f,1.4f,.55f);
-            Box("학원 유선 전화기",DeskContact+new Vector3(.25f,.94f,.55f),
-                new Vector3(.22f,.08f,.17f),new Color(.16f,.19f,.18f));
+            ReceptionPhone();SnackPieces();
             Paper("데스크 메모",DeskContact+new Vector3(-.24f,.92f,.53f),"이도윤\n수업 후 보호자 동행\n민재와 통화 원하지 않음");
             SetDesk(false);
             uncle=Person("외삼촌",new Vector3(145,0,-1),green,17);
@@ -162,7 +165,7 @@ namespace Sightline
             foreach(float x in new[]{1245.84f,1246.20f})Shape("일정표 고정 자석",PrimitiveType.Sphere,new Vector3(x,1.245f,3.481f),new Vector3(.026f,.026f,.012f),green);
             var print=new GameObject("주간 일정표 인쇄 글씨").AddComponent<TextMesh>();print.transform.SetParent(sheet,true);print.transform.position=new Vector3(1246.02f,.95f,3.485f);
             print.font=KoreanFont;print.fontSize=64;print.characterSize=.007f;print.anchor=TextAnchor.MiddleCenter;print.alignment=TextAlignment.Left;print.lineSpacing=1.15f;print.color=new Color(.12f,.17f,.16f);
-            print.text="주간 일정표\n\n월  수학 · 영어\n화  수학 · 영어\n수  영어\n목  수학 · 영어\n금  수학\n토  수학 / 민재 생일";
+            print.text="주간 일정표\n\n월  수학 · 영어\n화  17:30 민재 생일\n수  영어\n목  수학 · 영어\n금  수학\n토  수학\n다음 화  진학 상담";
             var renderer=print.GetComponent<MeshRenderer>();renderer.sharedMaterial=WorldText;
             var bounds=renderer.bounds;float scale=Mathf.Min(1,.405f/Mathf.Max(.001f,bounds.size.x),.56f/Mathf.Max(.001f,bounds.size.y));print.transform.localScale*=scale;
         }
@@ -181,17 +184,17 @@ namespace Sightline
             foreach(var pair in sets)pair.Value.SetActive(pair.Key==which);
             SetDesk(false);uncle.Show(false);
             Daylight.Set(which=="home"?new Color(.394f,.415f,.44f):which=="school"?new Color(.46f,.49f,.52f):new Color(.65f,.69f,.71f));
-            if(which=="school") chalkStart=Time.time;
+            chalkStart=-1;invitation.gameObject.SetActive(false);phoneGrip.localPosition=new Vector3(-.071f,.068f,0);phoneGrip.localRotation=Quaternion.identity;
         }
         internal void SetDesk(bool active)=>Clerk.Show(active);
         internal void SetUncle(bool active,Vector3 p)
         {
-            uncle.Pose(p,Vector3.left,0);uncle.Show(active);
+            uncle.Pose(p,Vector3.right,0);uncle.Show(active);
         }
         internal Vector3 ActionPoint(string room,int beat)
         {
             if(room=="shop")return new Vector3(1350,0,.35f);
-            if(beat==0)return new Vector3(1246.15f,0,2.85f);
+            if(beat==0)return new Vector3(1246.15f,0,2.33f);
             if(beat==1)return new Vector3(1252.6f,0,-1.44f);
             if(beat==2||beat==3)return new Vector3(1252f,0,3.05f);
             return new Vector3(1248,0,-2.3f);
@@ -202,6 +205,8 @@ namespace Sightline
         }
         internal void Beat(string stage,int step)
         {
+            beatTime=Time.time;
+            carPapers.gameObject.SetActive(stage=="CarRide");
             if(stage=="Home"){
                 bool wrapped=step>=1;
                 bow.gameObject.SetActive(wrapped);

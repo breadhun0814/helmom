@@ -30,7 +30,7 @@ internal static class Shopfront {
             Add(basalt,x,.152f,-15.899f,6.09f,.35f,.17f);
             for(int k=0;k<6;k++){
                 float px=x+(k-2.5f)*.89f;
-                if(i!=2||k<2||k>3)Pane(px,1.247f,-15.879f,.891f,1.84f,(i+2*k)%3);
+                if((i!=2||k<2||k>3)&&!(i==0&&(k==3||k==4)))Pane(px,1.247f,-15.879f,.891f,1.84f,(i+2*k)%3);
                 Pane(px,4.07f,-15.917f,.893f,1.39f,k+i);
             }
             Add(board[i],x,2.61f,-15.84f,5.82f,.81f,.27f);
@@ -73,10 +73,11 @@ internal static class Shopfront {
             for(int f=0;f<3;f++)for(int k=-2;k<=2;k++)Pane(x+k*1.61f,1.14f+f*2.64f,-15.46f,1.53f,1.74f,i+f);
         }
         // Render a recessed return on the otherwise blank west wall.
-        for(int j=0;j<5;j++){
+        for(int j=0;j<6;j++){
             float z=-6.96f+j*3.44f;
             for(int f=0;f<2;f++){
-                if(f==0&&j==2)continue;
+                // Both ground floor door bays must be left clear, including the projecting sill.
+                if(f==0&&(j==0||j==2))continue;
                 float y=1.33f+f*2.11f;
                 Add(basalt,-13.22f,y,z,.1f,1.29f,2.18f);
                 Add(glass[j%3],-13.152f,y,z,.035f,1.2f,2.09f);

@@ -39,7 +39,7 @@ public sealed partial class Chapter2 {
   var old=mother.Root.position;
   // Stop outside the entrance; hidden players remain invisible even at close range.
   if(FlatDistance(old,memoryTarget)<1.8f){mother.Pose(old,memoryTarget-old,0);return true;}
-  pathTime-=dt;if(pathTime<=0){motherStep=routes.Next(old,memoryTarget);pathTime=.25f;}
+  routes.Guide(old,memoryTarget,ref motherStep,ref pathTime,dt);
   mother.MoveToward(motherStep,2.65f,dt);
   if(FlatDistance(old,mother.Root.position)>.01f){memoryFootTime-=dt;if(memoryFootTime<=0){motherSteps.PlayOneShot(step,.95f);memoryFootTime=.48f;}}
   return true;

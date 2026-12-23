@@ -30,7 +30,19 @@ internal sealed class WindowDisplay {
         Solid(0,2.354f,.295f,w-.111f,.163f,.052f,trim);
         Solid(0,.729f,.186f,w-.089f,.068f,.436f,trim);
         Solid(0,.648f,-.089f,w+.053f,.086f,.186f,steel);
-        if(index==19){
+        if(index==18){
+            // Window models of the neighbourhood, with three layers of buildings.
+            Solid(0,.838f,.185f,w-.16f,.146f,.366f,tan);
+            for(int layer=0;layer<3;layer++)for(int i=0;i<8;i++){
+                int key=(i*37+layer*17+bay*11+53)%23;
+                float u=(i-3.5f)*(w-.32f)/8+(layer-1)*.048f;
+                float h=.22f+.299f*layer+.314f*key/22;
+                float d=.062f+.123f*layer;
+                Solid(u,.911f+h*.5f,d,(w-.54f)/8,h,.083f,layer==0?graphite:layer==1?tan:pale);
+                if(layer==0||key%3==1)
+                    Solid(u,.846f+h,d-.048f,.136f,.041f,.017f,layer==0?pale:graphite);
+            }
+        }else if(index==19){
             for(int row=0;row<2;row++){
                 float level=.845f+.462f*row;
                 Solid(0,level,.175f,w-.157f,.057f,.356f,tan);

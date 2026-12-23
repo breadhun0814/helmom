@@ -20,7 +20,10 @@ internal static class NeighborhoodFit {
         var mat=TexturedMaterial(null,Color.white);mat.EnableKeyword("_EMISSION");mat.SetColor("_EmissionColor",t.color*.62f);cover.GetComponent<Renderer>().sharedMaterial=mat;
     }
     static void Bench(float x,float z,float length,Color fabric){
-        Part("벤치 하부",x,z,.23f,length-.17f,.62f,.44f,wood,true);
+        var baseFrame=Part("벤치 하부",x,z,.311f,length-.17f,.62f,.188f,wood,true);
+        StreetFinish.Wrap(baseFrame,"oak_veneer_02",1.65f);
+        foreach(int sx in new[]{-1,1})foreach(int sz in new[]{-1,1})
+            Part("벤치 강재 다리",x+sx*(length*.5f-.21f),z+sz*.225f,.109f,.054f,.055f,.218f,ink);
         InteriorFinish.Round(Part("쿠션 좌판",x,z,.47f,length,.66f,.136f,fabric),.05f);
         InteriorFinish.Round(Part("쿠션 등받이",x,z+.27f,.77f,length,.15f,.65f,fabric),.06f);
         for(int i=-1;i<=1;i+=2)Part("원목 팔걸이",x+i*length*.48f,z,.51f,.082f,.61f,.39f,wood);
@@ -71,7 +74,7 @@ internal static class NeighborhoodFit {
     static void Apartment(float x,int site){
         for(int i=0;i<2;i++){
             float px=x+2.72f+i*2.57f;
-            Part("승강기 문틀",px,7.25f,1.225f,2.23f,.26f,2.45f,ink,true);
+            Part("승강기 문틀",px,7.238f,1.225f,2.23f,.236f,2.45f,ink,true);
             foreach(int s in new[]{-1,1}){
                 Part("승강기 스테인리스 문",px+s*.474f,7.069f,1.115f,.939f,.102f,2.23f,chrome);
                 Part("승강기 반사띠",px+s*.474f,7.011f,.91f,.939f,.021f,.034f,ink);
@@ -106,6 +109,10 @@ internal static class NeighborhoodFit {
                 for(int j=0;j<3;j++)for(int i=0;i<=j;i++){
                     float px=x+2.45f+1.43f*j;
                     Part("입고 상자",px,.57f,.326f+i*.652f,1.24f,1.11f,.649f,tan,true);
+                    Part("박스 상단 봉인",px,.57f,.651f+i*.652f,.13f,1.11f,.002f,wood);
+                    Part("검수 라벨",px+.316f,.012f,.389f+i*.652f,.285f,.009f,.167f,cream);
+                    for(int bar=0;bar<13;bar++)
+                        Part("입고 바코드",px+.216f+bar*.016f,.004f,.381f+i*.652f,.004f+bar%3*.003f,.009f,.081f,ink);
                     Part("박스 테이프",px,.006f,.326f+i*.652f,.13f,.021f,.646f,wood);
                 }
             }else for(int j=0;j<3;j++)InteriorDetails.StationeryShelf(x+4.7f,0,-2.8f+j*2.79f);
@@ -115,7 +122,21 @@ internal static class NeighborhoodFit {
                 Counter(x+4.43f,3.3f,3.77f,"운송장 작성   ·   택배 접수",ink);
                 for(int i=0;i<4;i++)Part("배송 대기 상자",x+3.38f+i*.79f,3.29f,1.227f,.713f,.59f,.397f,tan);
             }else Desk(x+4.27f,2.27f,3);
-            Bench(x+4.44f,-3.3f,3.2f,ink);Plant(x+6.89f,-3.27f,.01f,1.1f);
+            if(site.SiteIndex==14){
+                for(int i=-1;i<=1;i++){
+                    float px=x+4.54f+i*.823f;
+                    InteriorFinish.Round(Part("택배 대기석 좌판",px,-3.59f,.465f,.756f,.561f,.111f,moss,true),.043f);
+                    InteriorFinish.Round(Part("택배 대기석 등받이",px,-3.903f,.801f,.756f,.114f,.537f,moss),.049f);
+                    Part("대기석 등판 지지대",px,-3.934f,.464f,.067f,.064f,.414f,chrome);
+                }
+                Part("대기석 강재 프레임",x+4.54f,-3.61f,.372f,2.35f,.417f,.083f,ink);
+                for(int s=-1;s<=1;s+=2){
+                    float px=x+4.54f+s*.963f;
+                    Part("대기석 지주",px,-3.61f,.18f,.079f,.093f,.36f,chrome);
+                    Part("대기석 받침",px,-3.61f,.026f,.103f,.61f,.051f,ink);
+                }
+            }else Bench(x+4.44f,-3.3f,3.2f,ink);
+            Plant(x+6.89f,-3.27f,.01f,1.1f);
             break;
         case 2:
             if(site.Name.Contains("도서관")){
@@ -131,9 +152,7 @@ internal static class NeighborhoodFit {
             for(int i=0;i<4;i++){
                 float px=x+2.17f+i*1.355f;
                 Part("대형 건조기",px,5.79f,1.08f,1.32f,1.37f,2.16f,tile,true);
-                Shape("건조기 고무 패킹",PrimitiveType.Cylinder,new Vector3(px,1.15f,5.072f),new Vector3(.95f,.04f,.95f),chrome).rotation=Quaternion.Euler(90,0,0);
-                Shape("건조기 투시창",PrimitiveType.Sphere,new Vector3(px,1.15f,5.03f),new Vector3(.824f,.824f,.143f),ink);
-                Part("건조기 조작부",px,5.089f,1.91f,.604f,.05f,.178f,ink);
+                LaundryFinish.Front(px,0,5.105f,true,i);
             }
             InteriorDetails.LaundryRack(x+4.6f,0,-2.67f);Bench(x+4.63f,1.38f,3.7f,wood);break;
         case 4:

@@ -20,13 +20,23 @@ internal sealed partial class FollowupWorld {
         ColorPart("프로그램 창",screen.position+new Vector3(-.031f,0,-.006f),new Vector3(.332f,.218f,.005f),chalkWhite);
         for(int i=0;i<4;i++)ColorPart("학사 기록",screen.position+new Vector3(-.06f,.062f-.038f*i,-.01f),new Vector3(.206f,.011f,.003f),sea);
     }
-    ColorPart("키보드",p+new Vector3(-.024f,.792f,-.376f),new Vector3(.427f,.034f,.136f),navy);
+    ColorPart("키보드",p+new Vector3(-.024f,.784f,-.376f),new Vector3(.427f,.026f,.136f),navy);
+    var keys=new SchoolMillwork(p);
+    for(int row=0;row<5;row++)for(int col=0;col<15;col++){
+        if(row==0&&col>2&&col<9)continue;
+        bool space=row==0&&col==2;
+        keys.Piece(p,(col-7)*.027f-.024f+(space?.081f:0),.799f,-.427f+row*.0254f,space?.184f:.024f,.009f,.022f,col>11?steelBlue:grout,.002f);
+    }
+    keys.Piece(p,0,1.12f,.028f,.225f,.127f,.02f,grout,.007f);
+    for(int i=-6;i<=6;i++)keys.Piece(p,i*.024f,1.261f,.024f,.014f,.018f,.007f,grout);
+    keys.Piece(p,.221f,.966f,-.025f,.009f,.005f,.005f,sea);
+    keys.Done("모니터 통풍구와 키캡",School.transform);
     Shape("마우스",PrimitiveType.Sphere,p+new Vector3(.29f,.802f,-.366f),new Vector3(.062f,.044f,.088f),navy);
  }
  void WorkDesk(Vector3 p,int id){
     SchoolDesk(p,1.46f,.776f);
     Monitor(p+Vector3.forward*.161f,id);
-    var bin=p+new Vector3(-.676f,.362f,0);
+    var bin=p+new Vector3(-.469f,.362f,0);
     ColorPart("개인 서랍장",bin,new Vector3(.386f,.669f,.64f),chalkWhite,true);
     for(int i=0;i<3;i++){
         var q=bin+new Vector3(0,.21f*(i-1),-.326f);
@@ -34,7 +44,23 @@ internal sealed partial class FollowupWorld {
         ColorPart("서랍 당김 손잡이",q+new Vector3(0,.048f,-.015f),new Vector3(.146f,.021f,.027f),navy);
     }
     for(int n=0;n<4;n++)ColorPart("과목별 결재 서류",p+new Vector3(-.59f,.787f+n*.034f,-.121f),new Vector3(.239f,.033f,.32f),n==3?sea:chalkWhite).rotation=Quaternion.Euler(0,n*3,0);
-    ColorPart("낮은 파티션",p+new Vector3(0,.826f,.464f),new Vector3(1.78f,.91f,.049f),id%2==0?sea:navy);
+    var panel=p+new Vector3(0,.829f,.464f);
+    var cloth=ColorPart("낮은 패브릭 파티션",panel,new Vector3(1.59f,.558f,.049f),id%2==0?sea:steelBlue);
+    var fittings=new SchoolMillwork(p);
+    foreach(int e in new[]{-1,1}){
+        fittings.Piece(panel,e*.789f,0,0,.019f,.577f,.063f,satin,.005f);
+        fittings.Piece(panel,0,e*.277f,0,1.584f,.026f,.062f,satin,.006f);
+    }
+    fittings.Piece(p,0,.429f,.39f,1.49f,.572f,.045f,chalkWhite,.009f);
+    for(int j=0;j<2;j++){
+        var card=panel+new Vector3(-.522f+.245f*j,.074f,.031f);
+        fittings.Piece(card,0,0,0,.214f,.17f,.008f,j==0?warmWhite:new Color(.81f,.82f,.72f));
+        for(int k=0;k<4;k++)fittings.Piece(card,-.008f,.042f-k*.028f,.006f,.141f,.004f,.002f,grout);
+        fittings.Piece(card,0,.072f,.009f,.028f,.012f,.009f,berry);
+    }
+    fittings.Cup(p+new Vector3(.554f,.769f,.174f),.048f,.049f,.118f,steelBlue);
+    for(int k=0;k<4;k++)fittings.Cup(p+new Vector3(.539f+.011f*k,.883f,.166f+.004f*k),.004f,.004f,.054f+k*.009f,k==2?berry:honey,6);
+    fittings.Done("업무용 책상 부속품",School.transform);
     SceneProps.Put("office-desk-chair",p+new Vector3(.102f,0,-.872f),1.063f,id*8-12,true);
  }
  void Faculty(int floor,float x,string name){
@@ -66,7 +92,7 @@ internal sealed partial class FollowupWorld {
             SceneProps.Put("office-desk-chair",conference+new Vector3(i*1.16f,0,side*.971f),1.07f,side>0?180:0,true);
         SceneProps.Put("potted-pilea-plant",conference+Vector3.up*.783f,.366f);
     }
-    Notice("은하중학교   ·   "+name,P(x,floor,13.7f)+Vector3.up*2.023f,3.4f);
+
  }
  void Ward(int f,float x){
     for(int i=0;i<3;i++){
@@ -78,7 +104,7 @@ internal sealed partial class FollowupWorld {
     }
     WorkDesk(P(x+3.35f,f,7.1f),1);
     NeighborhoodBlocks.PharmacyShelf(P(x+4.62f,f,12.71f).x,12.71f*SchoolScale,f*FloorHeight);
-    Notice("보건실    ·    안정실",P(x,f,13.77f)+Vector3.up*1.86f,3);
+
  }
  void ClassroomKit(int f,float x,string name){
     if(name=="음악실"){
@@ -91,28 +117,38 @@ internal sealed partial class FollowupWorld {
             var p=P(x+4.32f+j*1.12f,f,12.77f);
             foreach(int side in new[]{-1,1})ColorPart("이젤",p+new Vector3(.19f*side,.891f,0),new Vector3(.046f,1.81f,.046f),honey,true).rotation=Quaternion.Euler(0,0,side*8);
             ColorPart("캔버스",p+new Vector3(0,1.21f,-.07f),new Vector3(.75f,.953f,.048f),chalkWhite);
-            ColorPart("풍경화 지평선",p+new Vector3(0,1.044f,-.106f),new Vector3(.692f,.339f,.012f),sea);
-            Shape("수채화 해",PrimitiveType.Sphere,p+new Vector3(-.166f+j*.11f,1.377f,-.108f),new Vector3(.159f,.159f,.014f),berry);
+            StillLife(p,j);
+
         }
     }
  }
  void Commons(int f,float x,string name){
     if(name=="도서실"){
         for(int side=-1;side<=1;side+=2)for(int j=0;j<3;j++)
-            NeighborhoodBlocks.Bookcase(P(x+side*4.17f,f,7.06f+j*2.41f).x,(7.06f+j*2.41f)*SchoolScale,f*FloorHeight);
-        Notice("도서 대출   ·   반납",P(x,f,13.74f)+Vector3.up*1.83f,2.89f);
+            {
+            var rack=P(x+side*4.17f,f,7.06f+j*2.41f);
+            NeighborhoodBlocks.Bookcase(rack.x,rack.z,rack.y);
+            var index=rack+new Vector3(0,1.56f,.234f);
+            ColorPart("서가 분류판",index,new Vector3(1.54f,.285f,.04f),navy);
+            ColorPart("주제 분류 띠",index+Vector3.down*.158f,new Vector3(1.54f,.029f,.036f),j==0?berry:j==1?honey:sea);
+            string subject=new[]{"100    철학","300    사회과학","400    자연과학","600    예술","800    문학","900    역사"}[(side<0?0:3)+j];
+            Words(subject,index+Vector3.forward*.027f,.019f,true,true);
+            for(int edge=-1;edge<=1;edge+=2)
+                FinishPart("서가 모서리 원목",rack+new Vector3(edge*1.16f,1.07f,.216f),new Vector3(.064f,2.14f,.038f),SchoolMaterials.Get(1));
+        }
+
     }
     if(name=="급식실"){
-        for(int i=-3;i<=3;i++){
-            Vector3 p=P(x+i*1.86f,f,12.4f);
-            ColorPart("스테인리스 배식대",p+Vector3.up*.487f,new Vector3(2.261f,.95f,.944f),new Color(.57f,.615f,.61f),true);
-            ColorPart("배식 용기 테두리",p+Vector3.up*.995f,new Vector3(1.489f,.059f,.71f),navy);
-            ColorPart("반찬",p+Vector3.up*1.027f,new Vector3(1.39f,.043f,.632f),i%3==0?creamFood:i%2==0?berry:sea);
-        }
-        Notice("식판     밥     국     반찬     후식",P(x,f,13.72f)+Vector3.up*2.12f,5.077f);
+        LunchLine(f,x);
         for(int z=0;z<3;z++)foreach(int side in new[]{-1,1}){
             Vector3 p=P(x+side*4,f,6+z*2.2f);
             SchoolDesk(p,2.3f,.9f);
+            var setting=new SchoolMillwork(p);
+            Tray(setting,p+new Vector3(.61f*side,.778f,-.171f),true);
+            if(z%2==1)Tray(setting,p+new Vector3(-.64f*side,.778f,.159f),true);
+            setting.Piece(p,0,.843f,0,.211f,.15f,.133f,sea,.013f);
+            setting.Piece(p,0,.927f,0,.126f,.054f,.024f,warmWhite,.009f);
+            setting.Done("급식실 식판과 수저",School.transform);
             foreach(int edge in new[]{-1,1}){
                 var seat=p+Vector3.forward*(edge*.866f);
                 B("급식실 긴 의자",seat+Vector3.up*.44f,new Vector3(2.21f,.071f,.322f),1);

@@ -24,8 +24,8 @@ internal static class EstateFinish {
    if(n.Contains("놀이집")&&(n.Contains("측벽")||n.Contains("뒤 벽")||n.Contains("받침"))||n.Contains("모래밭 나무 경계")||n=="쉼터 나무 벤치")Apply(r.transform,1);
    if(n.Contains("그네 사선")||n.Contains("그네 상부")||n.Contains("그네 보강")||n.Contains("미끄럼틀 난간")||n.Contains("계단 손잡이")||n.Contains("놀이집 지붕"))Apply(r.transform,2);
   }
-  Walk("놀이터 중앙 산책로",0,35.4f,2.2f,19.2f);
-  Walk("놀이터 동쪽 가장자리 길",8.65f,35.4f,.8f,19.2f);Walk("놀이터 서쪽 가장자리 길",-8.85f,35.4f,.8f,19.2f);
+  Walk("놀이터 중앙 산책로",0,35.35f,2.2f,18.9f);
+  Walk("놀이터 동쪽 가장자리 길",8.65f,35.35f,.8f,18.9f);Walk("놀이터 서쪽 가장자리 길",-8.85f,35.35f,.8f,18.9f);
   foreach(float z in new[]{25.5f,45.2f})Walk("놀이터 가로 연결길",-.1f,z,18.3f,.8f);
  }
  static void Walk(string n,float x,float z,float w,float d){var t=Box(n,new Vector3(x,-1.445f,z),new Vector3(w,.19f,d),Color.white,9);t.GetComponent<Renderer>().sharedMaterial=StreetRefinement.Surface(1);}

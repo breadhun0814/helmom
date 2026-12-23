@@ -3,6 +3,37 @@ using UnityEngine;
 using static Sightline.District;
 namespace Sightline {
 internal static class PlaygroundFinish {
+    internal static void UpperWalk(){
+        // Full-depth return from the end of the road to the brick wall.
+        // The left end butts against the stair curb, the right end against the shop.
+        const float x0=5.57f,x1=12.25f,z0=5f,z1=6.786f;
+        float x=(x0+x1)*.5f,z=(z0+z1)*.5f;
+        var slab=Box("계단 옆 콘크리트 옹벽",new Vector3(x,-.739f,z),
+            new Vector3(x1-x0,1.354f,z1-z0),Color.white,9);
+        StreetFinish.Wrap(slab,"concrete_tiles_02",2.561f);
+        var paving=Box("옹벽 상부 보도",new Vector3(x,-.02f,z),new Vector3(x1-x0,.084f,z1-z0),Color.white,9);
+        StreetFinish.Wrap(paving,"herringbone_pavement_02",3.55f);
+        var trim=new Color(.253f,.291f,.303f);
+        // A short return guard protects the drop where the masonry ends.
+        var curb=Box("옹벽 끝 연석",new Vector3(11.011f,.103f,6.704f),
+            new Vector3(2.454f,.17f,.157f),trim,8);
+        StreetFinish.Wrap(curb,"concrete_tiles_02",1.42f);
+        var guard=Box("추락 방지 난간 경계",new Vector3(11.011f,.605f,6.701f),
+            new Vector3(2.454f,.91f,.141f),trim,8);
+        guard.GetComponent<Renderer>().enabled=false;
+        var m=new SchoolMillwork(new Vector3(x,0,z));
+        for(int j=0;j<=14;j++){
+            float px=9.856f+.164f*j;
+            m.Rod(new Vector3(px,.183f,6.70f),new Vector3(px,.974f,6.70f),j%7==0?.033f:.014f,trim,10);
+        }
+        foreach(float h in new[]{.311f,.976f})
+            m.Rod(new Vector3(9.782f,h,6.70f),new Vector3(12.239f,h,6.70f),h>.5f?.042f:.021f,trim,12);
+        var g=new Vector3(x,0,6.291f);
+        m.Piece(g,0,.026f,0,6.396f,.009f,.156f,trim);
+        for(int i=-62;i<=62;i++)
+            m.Piece(g,.051f*i,.033f,0,.024f,.006f,.142f,new Color(.459f,.46f,.432f));
+        m.Done("놀이터 옹벽 난간과 우수 배수구",BuildParent);
+    }
     // Keep the existing collision plane. Four submeshes cover all 180 bevelled rubber tiles.
     internal static void Mat(Transform floor){
         var render=floor.GetComponent<MeshRenderer>();

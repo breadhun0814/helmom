@@ -124,7 +124,7 @@ internal static class SchoolInterior {
   Part("책상 하부 책받침 바닥",new Vector3(x,h-.127f,z+.112f),new Vector3(w-.15f,.018f,d-.31f),steel);
   Part("책상 책받침 앞판",new Vector3(x,h-.1f,z+d*.5f-.04f),new Vector3(w-.15f,.09f,.018f),steel);
   Pipe("책상 하부 가로 보강대",new Vector3(x-w*.5f+.09f,.29f,z+.12f),new Vector3(x+w*.5f-.09f,.29f,z+.12f),.028f);
-  if(z<3 && !(Mathf.Abs(x-1200.1f)<.02f&&z<-.9f)){
+  if(z<3 && !(Mathf.Abs(x-1201.75f)<.02f&&Mathf.Abs(z-.8f)<.01f) && !(Mathf.Abs(x-1200.1f)<.02f&&z<-.9f)){
    var book=Part("수업 중 펼쳐둔 교과서",new Vector3(x-.06f,h+.035f,z+.02f),new Vector3(.31f,.013f,.22f),new Color(.83f,.82f,.72f));
    book.rotation=Quaternion.Euler(0,Mathf.Sin(x*5+z)*7,0);
    Part("교과서 제본선",new Vector3(x-.06f,h+.043f,z+.02f),new Vector3(.002f,.002f,.21f),steel);

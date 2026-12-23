@@ -32,12 +32,12 @@ namespace Sightline {
             screen.SetColor("_EmissionColor",Color.white);
         }
     }
-    internal static void Exit(Vector3 source,Vector3 landing,Vector3 outward,float w,float h,bool reverse=false){
+    internal static void Exit(Vector3 source,Vector3 landing,Vector3 outward,float w,float h,bool reverse=false,Vector3? localOut=null){
         Init();
         var panel=new GameObject("전실 너머 거리",typeof(MeshFilter),typeof(MeshRenderer));
         panel.transform.SetParent(District.BuildParent,true);
         panel.transform.position=source+Vector3.up*(h*.5f);
-        panel.transform.rotation=Quaternion.Euler(0,reverse?0:180,0);
+        panel.transform.rotation=localOut.HasValue?Quaternion.LookRotation(localOut.Value):Quaternion.Euler(0,reverse?0:180,0);
         float x=w*.5f,y=h*.5f;
         var mesh=new Mesh{name="전실 개구부",
             vertices=new[]{new Vector3(-x,-y,0),new Vector3(-x,y,0),new Vector3(x,y,0),new Vector3(x,-y,0)},

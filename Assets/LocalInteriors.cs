@@ -44,7 +44,7 @@ internal static class LocalInteriors {
             Part("개인용 연습장",dx-.096f,.776f,dz,.278f,.017f,.334f,linen).rotation=Quaternion.Euler(0,3*row-col*8,0);
             Part("필기구",dx+.194f,.778f,dz,.018f,.018f,.165f,row%2==0?blue:frame).rotation=Quaternion.Euler(0,row*18,0);
         }
-        Sign("은하 수학    별관  /  개별 상담",new Vector3(x+2.849f,2.21f,7.31f),.195f,linen,blue,4.669f);
+        Sign("은하 수학    별관  /  개별 상담",new Vector3(x+4.852f,2.21f,7.31f),.195f,linen,blue,4.669f);
         SceneProps.Put("office-water-cooler",new Vector3(x+6.694f,0,6.197f),1.346f,210,true);
     }
     internal static void Clinic(float x){

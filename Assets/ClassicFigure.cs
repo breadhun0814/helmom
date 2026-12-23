@@ -173,7 +173,9 @@ namespace Sightline
             waist.localPosition=new Vector3(0,.548f,-.059f);waist.localScale=new Vector3(.35f,.19f,.281f);
             seatedLegs.gameObject.SetActive(false);
         }
+        internal float SchoolPitch,SchoolTurn;
         internal void SetSeated(bool value){
+            SchoolPitch=SchoolTurn=0;
             seated=value;
             if(seatedLegs==null)return;
             seatedLegs.gameObject.SetActive(value);
@@ -203,7 +205,10 @@ namespace Sightline
             }
             if(seated&&seatedLegs!=null){
                 visualRoot.localPosition=new Vector3(0,.546f-height*.475f,-.065f);
-                visualRoot.rotation=target*Quaternion.Euler(gesture.Nod*.22f,0,gesture.Tilt*.22f);
+                var lean=Quaternion.Euler(gesture.Nod*.22f+SchoolPitch,SchoolTurn,gesture.Tilt*.22f);
+                visualRoot.rotation=target*lean;
+                Vector3 pivot=Vector3.up*(height*.475f);
+                visualRoot.localPosition+=pivot-lean*pivot;
             }
             motion.SetFloat("_Walking",walk);
             motion.SetFloat("_Seated",seated&&!bakedSeated&&seatedLegs==null?1:0);

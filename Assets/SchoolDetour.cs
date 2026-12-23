@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Sightline {
 public sealed partial class Chapter2 {
-    float detourCooldown;
+
     // Resolve the short final leg around desks and stall partitions. Never jump
     // floors or cross walls. Long distances still use the school's stair graph.
     static bool ClearStep(Vector3 from,Vector3 to){

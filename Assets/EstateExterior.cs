@@ -18,7 +18,7 @@ namespace Sightline
             Ground("중앙 보행로 남쪽",0,23.9f,6.5f,3.8f,-1.37f,stone);
             Ground("중앙 보행로 북쪽",0,45.7f,6.5f,1.4f,-1.37f,stone);
             Ground("북쪽 보행로",0,42.7f,32f,4.5f,-1.38f,stone);
-            Ground("동 사이 보행로",0,23.6f,37f,2.45f,-1.37f,stone);
+            foreach(int way in new[]{-1,1})Ground("동 사이 보행로",way*10.875f,23.6f,15.25f,2.45f,-1.37f,stone);
 
             Block("101동",14.05f,27.4f,9.65f,9.4f,14.5f,0);
             Block("102동",-14.45f,27.0f,10.15f,9.0f,16.4f,1);
@@ -27,7 +27,7 @@ namespace Sightline
             SceneProps.Put("city-commuter-bicycle",Point(8.37f,29.996f,-1.372f),1.16f,8,true);
             CentralPlayground();
             PlaygroundExpansion();
-            caretaker = EstateCaretaker(Point(8.41f,23.38f,-1.37f));
+            caretaker = EstateCaretaker(Point(7.13f,23.38f,-1.37f));
             Parking();
             Border();
 
@@ -59,7 +59,7 @@ namespace Sightline
             var footing=Box(name+" 외벽 기단",Point(x,z,ground+.26f),Point(width+.06f,depth+.06f,.51f),gray);
             float center=name=="101동"?27.15f:z;
             EntranceDetails.SideCut(core,center,ground,1.821f,x>0?-1:1,true);
-            EntranceDetails.SideCut(footing,center,ground,1.821f,x>0?-1:1,true);
+            EntranceDetails.SideCut(footing,center,ground,1.883f,x>0?-1:1,true);
             bool east = x>0;
             float faceX = x + (east ? -1 : 1)*(width*.5f+.035f);
             float side = east ? -1f : 1f;
@@ -270,9 +270,19 @@ namespace Sightline
         {
             foreach(float x in new[]{ -25.0f,25.0f })
             {
-                var wall = Box("단지 경계 담장",Point(x,33.6f,-.67f),
-                    Point(.24f,27f,1.42f),stone,ObstacleLayer);
-                Finish(wall,PhotoArt.Surface.Brick,12,1,Color.white);
+                // The market and gallery each need a usable pedestrian gate through the estate wall.
+                foreach(var span in new[]{new Vector2(20.1f,26.9f),new Vector2(31.1f,47.1f)}){
+                    float length=span.y-span.x;
+                    var wall=Box("단지 경계 담장",Point(x,(span.x+span.y)*.5f,-.67f),
+                        Point(.24f,length,1.42f),stone,ObstacleLayer);
+                    Finish(wall,PhotoArt.Surface.Brick,length/2,1,Color.white);
+                    Box("화강석 두겁",Point(x,(span.x+span.y)*.5f,.072f),Point(.302f,length,.083f),gray);
+                    float z=span.x>30?span.x:span.y;
+                    var pier=Box("보행자 출입구 기둥",Point(x,z,-.398f),Point(.46f,.46f,2.014f),gray,ObstacleLayer);
+                    StreetFinish.Wrap(pier,"concrete_tiles_02",1.192f);
+                    Box("문주등",Point(x,z,.699f),Point(.324f,.324f,.196f),new Color(.95f,.867f,.709f));
+                    Box("문주등 지붕",Point(x,z,.81f),Point(.409f,.409f,.04f),gray);
+                }
             }
             foreach(float x in new[]{ -13.2f,13.2f })
             {
@@ -291,9 +301,12 @@ namespace Sightline
                 }
             }
             Box("단지 주출입구 상부보",Point(0,22.182f,1.925f),Point(5.46f,.352f,.526f),stone);
-            Box("단지 후문 상부보",Point(0,47.37f,1.351f),Point(4.784f,.51f,.496f),stone);
+            var panelPier=Box("북문 안내판 측주",Point(6.59f,47.367f,.727f),Point(.28f,.331f,1.274f),stone,ObstacleLayer);
+            StreetFinish.Wrap(panelPier,"concrete_tiles_02",1.192f);
+            Wayfinding.Gate("은하아파트   단지 후문","EUNHA   RESIDENCE     /     NORTH   GATE",Point(4.4f,47.37f,1.369f),4.784f,.51f,false);
+            Box("북문 서측 기둥 마감",Point(-2.21f,47.367f,1.389f),Point(.347f,.413f,.061f),gray);
             Sign("은하아파트",Point(0,21.952f,1.9f),.33f,Color.white,gray,5.35f);
-            Sign("단지 후문",Point(0,47.05f,1.35f),.25f,Color.white,gray,2.25f);
+
         }
 
         static void MakeBins(string name,float x,float z,float floor,int open)
@@ -311,7 +324,7 @@ namespace Sightline
                 Box("쓰레기통 손잡이",Point(x+open*.37f,z+side*.79f,floor+.91f),
                     Point(.076f,.33f,.063f),gray);
             }
-            RegisterCover(name,Point(x+open*.82f,z,floor+.035f),Point(x,z,floor+.025f),1.84f);
+            RegisterCover(name,Point(x+open*.82f,z,floor+.035f),Point(x,z,floor+.025f),1.84f,true);
         }
 
         static void ShrubHide(string name,float x,float z,float floor,int open)

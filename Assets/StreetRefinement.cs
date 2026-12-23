@@ -20,7 +20,7 @@ internal static class StreetRefinement {
   }
   Paving("학원 앞 연속 보도",-4.7f,-5.18f,17.8f,.96f,.055f,1);
   Paving("분식집 앞 보도",7.2f,-7.83f,6.2f,.95f,.055f,1);
-  Paving("분식집 서쪽 연결 보도",4.05f,-6.5f,.9f,3.6f,.055f,1);
+  Paving("분식집 서쪽 연결 보도",4.05f,-6.5075f,.9f,1.695f,.055f,1);
   Paving("문방구 서쪽 보행 연결",-3.63f,-.15f,1.14f,9.1f,.035f,1);
   Paving("문방구 동쪽 보행 연결",3.52f,-.15f,1.2f,9.1f,.035f,1);
   Paving("보행로와 골목 상단 연결",-3.63f,4.64f,1.14f,.48f,.035f,1);
@@ -39,7 +39,7 @@ internal static class StreetRefinement {
   for(int dash=0;dash<10;dash++){
    float x=-12.2f+dash*2.65f;if(x>-4.2f&&x<2.3f)continue;var t=Box("생활도로 중앙선",new Vector3(x,.005f,-8.95f),new Vector3(1.5f,.005f,.09f),new Color(.76f,.58f,.2f));Object.Destroy(t.GetComponent<Collider>());
   }
-  Paving("단지에서 상가로 이어지는 보행 연결",0,46.75f,6.5f,.7f,-1.37f,1);
+  Paving("단지에서 상가로 이어지는 보행 연결",0,46.7f,6.5f,.6f,-1.37f,1);
   for(int side=-1;side<=1;side+=2){
    for(int segment=0;segment<21;segment++){float z=23+segment*1.1f;if(z>26&&z<28.5f||z>33&&z<35.5f||z>41&&z<44)continue;Curb(side*(z>25.8f&&z<44.95f?1.15f:3.29f),z,.08f,1.04f,-1.33f);}
   }
