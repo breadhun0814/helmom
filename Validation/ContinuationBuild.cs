@@ -1,1 +1,0 @@
-using UnityEditor;public static class ContinuationBuild{public static void Run(){var r=BuildPipeline.BuildPlayer(new[]{"Assets/Scenes/Chapter2.unity"},"../HelmomContinuationQA/HelmomQA.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);if(r.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception(r.summary.result.ToString());}}

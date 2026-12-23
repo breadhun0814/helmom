@@ -25,3 +25,6 @@
 *.keystore
 __pycache__/
 *.pyc
+/docs/
+/Validation/
+/Helmom-Presentation.pdf

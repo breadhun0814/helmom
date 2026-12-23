@@ -1,95 +1,144 @@
-# 헬맘 — 내가 한 말
+# 헬맘
 
-[최신 인수인계](docs/UPDATE-20261223.md) · [플레이 안내](Validation/PlayerGuide.md)
+도윤은 엄마의 감시를 피해 처음으로 학원을 빠져나옵니다. 도시와 학교에서 다섯 개씩 열쇠를 모으고, 추격자의 시야를 피해 탈출하는 1인칭 심리 공포 게임입니다.
 
-[Windows 게임과 소개 영상, 발표자료 다운로드](https://github.com/breadhun0814/helmom/releases/tag/v2026.12.23)
+[Windows 게임 다운로드](https://github.com/breadhun0814/helmom/releases/latest/download/Helmom-Windows.zip) · [캐릭터 생성 프롬프트](PROMPT.md)
 
-**학교 추격전 처음부터.cmd**를 실행하고 Esc를 누르면 4층 교실에서 열쇠 0개로 시작합니다. **학교부터.cmd**는 이전 학교 진행을 불러옵니다.
+## 게임 시작
 
-도시에서는 초당 6m, 학교에서는 초당 6.5m로 20초 동안 달립니다. 걸으면 5초 만에 완전히 회복되며, 25%부터 다시 달릴 수 있습니다.
+ZIP을 모두 풀고 Helmom 폴더를 여세요. 실행 파일과 Sightline_Data 폴더를 함께 두어야 합니다.
 
-ZIP 전체를 새 폴더에 풀고 Sightline.exe를 실행합니다. 창과 게임의 제목은 헬맘입니다.
-Unity 프로젝트는 Unity 6000.0.58f2 / Unity Personal로 열 수 있습니다. Assets/Scenes/Chapter2.unity에서 Play를 누릅니다.
-기존 헬맘의 저장·설정 키는 유지합니다. 구 시야 밖 Windows 설정·저장은 처음 실행할 때 가져옵니다.
+- **Sightline.exe**에서 새로하기를 선택하면 첫 교실부터 시작합니다. 기존 진행은 이어하기로 불러오세요.
+- **미술관 앞에서 1차 추격 체험.cmd**는 달빛미술관 앞에서 시작합니다.
+- **학교 추격전 처음부터.cmd**를 열고 Esc를 누르면 4층 교실에서 열쇠 0개로 시작합니다. 일반 저장과 별도입니다.
+- **학교부터.cmd**는 학교 저장 지점을 불러옵니다. 엔딩을 저장했다면 엔딩에서 시작할 수 있습니다.
 
-## 이야기와 기본 조작
-학교 진로 활동지와 민재의 대화로 시작해 집·등원·학원 데스크를 거칩니다. 학원 수업에서 빠져나오는 것이 도윤의 첫 일탈입니다.
-추격 중 여러 지역과 건물에서 열쇠 다섯 개를 모은 뒤 은하분식으로 돌아갑니다. 마지막 선택은 1 귀가 / 2 외삼촌에게 전화입니다.
-WASD 이동, 마우스 시점, Shift 달리기, Space 점프, Ctrl 수업 중 앉기·일어서기, E 상호작용·숨기·대화입니다.
-J로 수첩을 열면 열쇠가 흩어진 장소와 우회 스케치를 볼 수 있습니다. 수첩을 열어도 추격은 계속됩니다.
-Tab은 휴대폰, Esc는 설정·저장·불러오기, R은 학교부터 다시 시작입니다.
-새로하기·이어하기·설정은 메인 화면에서 이용합니다. 해상도·품질·프레임·마우스 감도·음량 등을 설정할 수 있습니다.
+## 조작법
 
-## 넓어진 열쇠 배치
-전체 22개 건물 실내와 야외 10곳을 합친 32개 후보에서 다섯 곳을 추첨합니다. 실내 개수는 2~5개로 달라지며 특정 지역에 한 개씩 고정하지 않습니다. 전체 배치는 남북으로 40m 이상 퍼지게 고릅니다.
-건물 출입구/야외 위치를 기준으로 각 장소를 최소 22m 떨어뜨려 뽑습니다. 학원 출구 바로 앞에는 생성하지 않습니다.
-실내 위치는 출입구에서 연결된 보행 공간을 탐색해 고릅니다. 가까이 가면 자동 획득하며 벽 너머로는 획득되지 않습니다.
-다시 잡히면 0개가 되고 다섯 위치 모두 직전과 다르게 다시 뽑습니다. 대화와 이미 본 연출을 반복하지 않고 교실 탈출 직후 복도에서 자유 이동으로 재개합니다.
+| 조작 | 기능 |
+| --- | --- |
+| 마우스 왼쪽 버튼을 누른 채 드래그 또는 방향키 | 차 둘레를 돌거나 시점 높이 변경 |
+| 마우스 휠 | 확대와 축소 |
+| E | 운전석 문 열기와 닫기 |
+| T | 낮과 저녁 전환 |
+| Space | 자동 회전 시작과 정지 |
+| R | 처음 각도로 복귀 |
+| Esc | 타이틀 화면으로 이동 |
 
-## 엄마와 분신
-도시에서 엄마의 추격 속도는 열쇠 수에 따라 약 5.07~5.55m/s입니다. 시야를 놓쳐도 추격을 유지하고 최대 20초 동안 마지막 위치 주변을 수색합니다.
-열쇠 하나마다 한 명씩 추가되어 본체 포함 최대 여섯 명이 됩니다. 세 번째 열쇠에서 약 5m 근접 소환, 네 번째 열쇠에서 세 배 거대화가 일어납니다. 분신들은 각자 길을 찾으며, 즉시 붙잡히지 않도록 거리를 두고 나타납니다. 건물 안에 있을 때는 건물 바깥에서 출입구 주변을 확인합니다.
-열쇠 단계에 따라 몸집과 키가 점점 커지고, 색감과 기울기가 섬뜩하게 변합니다. 커진 몸의 충돌 크기도 함께 반영합니다. 벽에 붙어 있을 때는 여유 공간으로 나온 뒤 커집니다.
-정지하거나 앞뒤로 반복하면 현재 장애물 배치에 맞춘 격자 우회로를 다시 찾습니다. 순간이동으로 장애물을 통과하지 않습니다.
-숨으면 자동 발각되지 않습니다. 같은 은신처와 도주로를 반복 사용하면 입구나 길을 먼저 조사합니다.
-건물에서 밖으로 나올 때는 짧은 도주 여유를 줍니다.
+## 게임 시작
 
-## 소리 유인과 마지막 귀환
-7을 선택한 뒤 F로 빈 캔을 던집니다. 기본 3개, 재사용 대기 6초입니다. 은신처 안에서는 던질 수 없습니다.
-엄마에게 보이지 않고 소리가 24m 이내일 때 유인됩니다. 같은 방향은 첫 번째 8초, 두 번째 4초, 세 번째부터는 속지 않습니다.
-분신도 각각 소리를 들으며, 도윤을 보고 있는 엄마는 소리만으로 도윤을 잊지 않습니다.
-다섯 열쇠를 모으면 엄마가 자주 이용한 골목 또는 계단을 경계합니다. J의 반대 경로로 돌아가거나 소리로 유인해 지나갑니다.
+**Sightline.exe**로 실행합니다. 파일 이름은 기존 Unity 실행본과 같습니다. 실행 파일과 Sightline_Data 폴더를 함께 두세요. **새로하기는 기존 진행 기록을 지웁니다.** 기록을 유지하려면 이어하기를 선택하세요.
 
-## 건물 보급품
+학교 진로 활동지에서 이야기가 시작됩니다. 학원 교실에서 선생님이 분필을 내려놓으면 돌아보기 전에 Ctrl로 앉으세요. 뒷문을 빠져나와 접수대 옆을 지나 출입구에서 E를 누르면 학원 앞에 도착합니다.
 
-I로 가방을 열거나 닫습니다. 숫자 키나 휠로 도구를 선택하고 F로 사용합니다. 질주 음료, 점프 캡슐, 신호 방해기, 캔 꾸러미, 녹음 미끼와 길찾기 스캐너를 상황에 맞춰 사용하세요.
+| 조작 | 기능 |
+| --- | --- |
+| WASD, 마우스 | 이동, 시점 조절 |
+| Shift, Space | 달리기, 점프 |
+| Ctrl | 학원 수업 중 앉기와 일어서기 |
+| E | 대화, 문, 잠금장치, 은신처, 보급품 |
+| J | 수첩 열기와 닫기 |
+| I | 도주 가방 목록 열기와 닫기 |
+| 숫자 1~8 또는 휠 | 도구 선택 |
+| F | 선택한 도구 사용 |
+| 7 선택 후 F | 빈 캔 던지기 |
+| Tab | 휴대폰 확인 |
+| Esc | 설정, 저장, 불러오기, 다시 시작 |
 
-## 15초 위치추적
-추격 중 15초마다 휴대폰 위치가 전송됩니다. 전송 3초 전 경고와 남은 시간이 표시됩니다.
-엄마들과 분신들은 마지막으로 전송된 위치로 실제 이동합니다. 건물 안에서는 해당 건물 출입구, 숨어 있을 때는 은신 직전 바깥 위치를 확인합니다.
-이 기능만으로 숨은 도윤을 자동 발각하거나 즉시 붙잡지 않습니다. 신호 방해기로 전송을 막고, 캔 소리로 추적을 흐트러뜨릴 수 있습니다.
-이 설정에 맞춰 도윤은 민재에게 직접 연락하기 위해 휴대폰을 챙겨 나옵니다.
+도시에서는 초당 6m, 학교에서는 초당 6.5m로 20초 동안 달릴 수 있습니다. 스태미나를 모두 쓰면 걷는 동안 5초 만에 완전히 회복되며, 25%부터 다시 달릴 수 있습니다.
 
-## 건물과 대화
-약국은 식료품 대신 약품 상자·약병·구급용품 선반과 처방 접수 표지를 사용합니다.
-22개 건물마다 상황에 맞는 대사 세 개씩, 총 66개 대사를 순환합니다. 한국어 Microsoft Heami 합성 음성을 함께 제공합니다.
-인물은 기존 사진 기반 입체 모델입니다. 근접 선명도와 표정, 완전한 실사 표현에는 한계가 있습니다. 메뉴 배경은 생성한 일러스트입니다.
-기존 캐릭터·사진 자산의 출처와 이용 조건은 프로젝트에 포함된 기존 자료를 따릅니다.
+도시에서는 열쇠를 모으고 은하분식으로 돌아가세요. 학교에서는 개인 사물함이나 청소도구함에 숨어 15초마다 전송되는 위치 정보를 차단하세요. 열쇠 다섯 개를 모으면 1층 교무실 문을 열 수 있습니다.
 
-## 이번 실행 검사
-32개 열쇠 후보 모두 실제 캐릭터 컨트롤러로 접근·획득, 1,000회 거리 분산 배치, 분신 두 명/세 명 생성, 유인·저장·재시작을 검사했습니다.
-실행 후 추가한 장애물을 우회하는 복구, 앞뒤 반복 감지, 커진 엄마의 추적 이동과 벽 회피를 확인했습니다.
-약국 진열, 66개 대사, 네 아이템 효과, 실제 공중 두 번째 점프, 15초 추적과 신호 차단, 은신 유지, 22개 건물 보급품 배치를 확인했습니다.
-이는 검증용 Windows 실행 파일에서 실제 게임의 이동·충돌·아이템·추적 함수를 구동한 자동 검사입니다. 전체 추격을 실제 키보드로 완주한 결과는 아닙니다.
+## Unity 프로젝트
 
-## 편집 위치
-이야기: Assets/Resources/Story.txt, Assets/StoryFlow.cs
-건물 대사: Assets/Resources/BuildingDialogue.txt, Assets/BuildingConversations.cs
-열쇠: Assets/KeySites.cs, Assets/ChaseKeyRun.cs
-추격·복구: Assets/Chapter2.cs, Assets/PursuitRoutes.cs, Assets/WalkGrid.cs
-분신: Assets/EchoMothers.cs
-보급품·위치추적: Assets/EscapeSupplies.cs
-외형 단계: Assets/ClassicFigure.cs, Assets/District.cs, Assets/Resources/FigureSurface.shader
+Unity 6000.0.58f2에서 프로젝트를 열고 `Assets/Scenes/Chapter2.unity`를 실행하세요. Windows 빌드는 편집기의 헬맘 메뉴에서 만들 수 있습니다.
 
-## 저장소 구성
-Assets, Packages, ProjectSettings는 Unity 프로젝트 원본입니다. Unity 6000.0.58f2로 이 폴더를 엽니다.
-실행용 ZIP은 GitHub Releases에서 내려받아 전체 압축을 푼 뒤 Sightline.exe를 실행합니다.
-Library, Build, 사용자 설정과 임시 검증 장치는 저장소에서 제외합니다.
+## 외부 모델과 표면 재질
 
-## 개발 인수인계
-[플레이 피드백·추격 규칙 변경·삼촌 집 및 4층 학교 후속 스토리](docs/HANDOFF.md)를 참고하세요. 이 문서는 미구현 요청과 향후 검증 기준을 기록합니다.
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 공개 자료를 사용했다. 아래 목록은 이번 개편에서 추가한 파일에 한한다. 기존 게임의 캐릭터와 음원은 포함하지 않는다.
 
+### 이번 실내 개편에 추가한 자료
 
-## 2026-11-23 후속 이야기 빌드
+- [wooden-dining-chair](https://mint.gg/free-3d-models/wooden-dining-chair)
+- [oak-dining-table](https://mint.gg/free-3d-models/oak-dining-table)
+- [desk-lamp](https://mint.gg/free-3d-models/desk-lamp)
+- [school-backpack](https://mint.gg/free-3d-models/school-backpack)
+- [wall-air-conditioner](https://mint.gg/free-3d-models/wall-air-conditioner)
+- [kitchen-gas-stove](https://mint.gg/free-3d-models/kitchen-gas-stove)
+- [laminate_floor_03](https://polyhaven.com/a/laminate_floor_03)
+- [beige_wall_001](https://polyhaven.com/a/beige_wall_001)
+- [oak_veneer_02](https://polyhaven.com/a/oak_veneer_02)
+- [white_maple_veneer](https://polyhaven.com/a/white_maple_veneer)
+- [rough_linen](https://polyhaven.com/a/rough_linen)
 
-J 활동지 닫기 수정, F5 녹음 미끼 / F6 소음 완충 패드 / F7 길찾기 스캐너를 추가했습니다.
-분식집에서 선택 2(삼촌에게 전화)를 고르면 바로 끝나지 않고 삼촌 집과 다음 날 학교 이야기로 이어집니다. 집에서 새 폰을 받고 E로 침대에서 잠듭니다. 이후 학교 수업에서 휴대폰을 수거한 다음 두 번째 추격이 시작됩니다.
-학교는 4층이며 4층에 교실 10개, 전체 실내 열쇠 후보 25곳과 특별실·운동장·체육관이 있습니다. 동/서 계단으로 이동하고 E로 준비물장 뒤에 숨거나 Q로 캔을 던질 수 있습니다. 학교 열쇠 다섯 개를 모아 1층 교무실 보관함을 E로 열고 새 휴대폰을 회수하면 삼촌 통화와 경찰 장면으로 이어집니다. 학교에서는 새 폰의 위치추적이 없고 엄마 한 명이 수색합니다. 잡히면 대화를 반복하지 않고 학교 추격부터 다시 시작합니다.
+- [desk-globe](https://mint.gg/free-3d-models/desk-globe)
+- [stack-of-books](https://mint.gg/free-3d-models/stack-of-books)
+- [desktop-computer-monitor](https://mint.gg/free-3d-models/desktop-computer-monitor)
+- [open-laptop-computer](https://mint.gg/free-3d-models/open-laptop-computer)
+- [window-curtains](https://mint.gg/free-3d-models/window-curtains)
+- [apartment-tower-block](https://mint.gg/free-3d-models/apartment-tower-block)
+- [modern-apartment-building](https://mint.gg/free-3d-models/modern-apartment-building)
+- [flat-screen-tv](https://mint.gg/free-3d-models/flat-screen-tv)
 
-기능·자동 실행 검증·시각 품질의 남은 일은 [진행 보고서](docs/IMPLEMENTATION-2026-11-23.md)에 구분했습니다. 기존 건물 전체 실사 개선과 실제 키보드 완주 검증은 아직 완료되지 않았습니다.
+### Mint 입체 모델
 
-학교 시설 최신 변경: [보고서](docs/SCHOOL-RENOVATION-2026-11-23.md)
+[black-sedan-car](https://mint.gg/free-3d-models/black-sedan-car) 차체를 변환하고 운전석 문 분리와 내부 마감 작업을 했다.
 
-최신 학교 시각 개선: [보고서](docs/SCHOOL-VISUAL-2026-11-23.md)
+- [adjustable-hospital-bed](https://mint.gg/free-3d-models/adjustable-hospital-bed)
+- [bedside-table-lamp](https://mint.gg/free-3d-models/bedside-table-lamp)
+- [city-commuter-bicycle](https://mint.gg/free-3d-models/city-commuter-bicycle)
+- [crusty-bread-loaf](https://mint.gg/free-3d-models/crusty-bread-loaf)
+- [double-bed-with-headboard](https://mint.gg/free-3d-models/double-bed-with-headboard)
+- [driveway-basketball-hoop](https://mint.gg/free-3d-models/driveway-basketball-hoop)
+- [electric-coffee-grinder](https://mint.gg/free-3d-models/electric-coffee-grinder)
+- [elm-tree](https://mint.gg/free-3d-models/elm-tree)
+- [fire-extinguisher](https://mint.gg/free-3d-models/fire-extinguisher)
+- [folded-bath-towel](https://mint.gg/free-3d-models/folded-bath-towel)
+- [instant-noodle-cup](https://mint.gg/free-3d-models/instant-noodle-cup)
+- [laboratory-microscope](https://mint.gg/free-3d-models/laboratory-microscope)
+- [linden-tree](https://mint.gg/free-3d-models/linden-tree)
+- [metal-bus-stop-shelter](https://mint.gg/free-3d-models/metal-bus-stop-shelter)
+- [metal-medicine-cabinet](https://mint.gg/free-3d-models/metal-medicine-cabinet)
+- [metal-school-locker](https://mint.gg/free-3d-models/metal-school-locker)
+- [modern-commuter-scooter](https://mint.gg/free-3d-models/modern-commuter-scooter)
+- [modern-gray-sofa](https://mint.gg/free-3d-models/modern-gray-sofa)
+- [office-desk-chair](https://mint.gg/free-3d-models/office-desk-chair)
+- [office-photocopier](https://mint.gg/free-3d-models/office-photocopier)
+- [office-water-cooler](https://mint.gg/free-3d-models/office-water-cooler)
+- [outdoor-vending-machine](https://mint.gg/free-3d-models/outdoor-vending-machine)
+- [pedestrian-crossing-signal](https://mint.gg/free-3d-models/pedestrian-crossing-signal)
+- [playground-slide](https://mint.gg/free-3d-models/playground-slide)
+- [potted-pilea-plant](https://mint.gg/free-3d-models/potted-pilea-plant)
+- [school-desk-and-chair](https://mint.gg/free-3d-models/school-desk-and-chair)
+- [shopping-cart](https://mint.gg/free-3d-models/shopping-cart)
+- [slatted-park-bench](https://mint.gg/free-3d-models/slatted-park-bench)
+- [sliding-door-wardrobe](https://mint.gg/free-3d-models/sliding-door-wardrobe)
+- [soccer-goal-net](https://mint.gg/free-3d-models/soccer-goal-net)
+- [stadium-bleacher-stand](https://mint.gg/free-3d-models/stadium-bleacher-stand)
+- [stainless-steel-kitchen-sink](https://mint.gg/free-3d-models/stainless-steel-kitchen-sink)
+- [toaster-oven](https://mint.gg/free-3d-models/toaster-oven)
+- [tv-stand-cabinet](https://mint.gg/free-3d-models/tv-stand-cabinet)
+- [upright-piano](https://mint.gg/free-3d-models/upright-piano)
+- [wheeled-trash-bin](https://mint.gg/free-3d-models/wheeled-trash-bin)
+- [white-city-car](https://mint.gg/free-3d-models/white-city-car)
+- [white-suv](https://mint.gg/free-3d-models/white-suv)
+- [white-top-freezer-refrigerator](https://mint.gg/free-3d-models/white-top-freezer-refrigerator)
+- [wooden-shoe-cabinet](https://mint.gg/free-3d-models/wooden-shoe-cabinet)
+- [wooden-swing-set](https://mint.gg/free-3d-models/wooden-swing-set)
 
-학교 시각 재검증: [SCHOOL-AUDIT-2026-11-23.md](docs/SCHOOL-AUDIT-2026-11-23.md)
+- [wooden-picnic-table](https://mint.gg/free-3d-models/wooden-picnic-table)
+- [playground-climbing-dome](https://mint.gg/free-3d-models/playground-climbing-dome)
+- [playground-monkey-bars](https://mint.gg/free-3d-models/playground-monkey-bars)
+
+### Poly Haven 표면 재질
+
+색상과 표면 방향, 거칠기 이미지를 사용했다.
+
+- [asphalt_01](https://polyhaven.com/a/asphalt_01)
+- [concrete_tiles_02](https://polyhaven.com/a/concrete_tiles_02)
+- [grass_path_2](https://polyhaven.com/a/grass_path_2)
+- [herringbone_pavement_02](https://polyhaven.com/a/herringbone_pavement_02)
+- [red_bricks_02](https://polyhaven.com/a/red_bricks_02)
+- [terrazzo_tiles](https://polyhaven.com/a/terrazzo_tiles)
+- [white_plaster_02](https://polyhaven.com/a/white_plaster_02)
+- [Leather White](https://polyhaven.com/a/leather_white) · 차량 가죽, 1K 색상과 노멀 및 거칠기
