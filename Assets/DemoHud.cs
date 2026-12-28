@@ -141,6 +141,7 @@ namespace Sightline
             storyCartoon=illustration.gameObject.AddComponent<RawImage>();
             storyCartoon.texture=StoryDrawing.Cartoon;
             storyCartoon.gameObject.SetActive(false);
+            storyPaperText.GetComponent<Outline>().enabled=false;
             storyPaper.gameObject.SetActive(false);
             transition = FullImage("출입구 전환",Texture2D.whiteTexture);
             transition.color = Color.clear;
@@ -327,6 +328,11 @@ namespace Sightline
             storyPaper.sizeDelta=cartoon?new Vector2(454,483):new Vector2(362,368);
             storyPaper.anchoredPosition=cartoon?new Vector2(-251,27):new Vector2(-209,0);
             storyPaperText.rectTransform.sizeDelta=cartoon?new Vector2(420,458):new Vector2(318,324);
+            if(!cartoon && text!=null && text.Length>125){
+                storyPaper.sizeDelta=new Vector2(494,484);
+                storyPaper.anchoredPosition=new Vector2(-267,0);
+                storyPaperText.rectTransform.sizeDelta=new Vector2(450,440);
+            }
             if(cartoon){
                 storyPaperText.text="활동지 뒷면    /    마지막 칸에서만 자는 아이";
                 var frame=storyCartoon.rectTransform;
@@ -448,8 +454,8 @@ namespace Sightline
             int fontSize,Color color,TextAnchor align=TextAnchor.MiddleCenter,bool bold=false)
         {
             var rect = Rect(parent,name,anchor,pos,size);
-            var label = rect.gameObject.AddComponent<Text>();
-            label.font = District.KoreanFont;
+            var label = rect.gameObject.AddComponent<LocalLabel>();
+            label.font = Words.Face;
             label.fontSize = fontSize;
             label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             label.color = color;

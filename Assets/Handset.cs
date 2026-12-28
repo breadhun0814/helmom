@@ -78,7 +78,7 @@ internal sealed partial class DemoHud {
         phoneTitle.text=call?"휴대전화":from=="보호자 설정"||from=="위치 공유"?"시스템 알림":"메시지";
         monogram.text=from.Length>0?from.Substring(0,1):"";
         phoneStatus.text=text;
-        phoneClock.text=text=="수신 전화"||from=="위치 공유"?"17:18":area.text.Contains("4:43")?"16:43":area.text.Contains("4:50")?"16:50":area.text.Contains("5:18")?"17:18":area.text.Contains("4:10")?"16:10":area.text.Contains("저녁")?"19:04":"17:22";
+        phoneClock.text=text=="수신 전화"||from=="위치 공유"?"17:18":area.text.Contains("4:43")?"16:43":area.text.Contains("4:50")?"16:50":area.text.Contains("5:18")?"17:18":area.text.Contains("4:10")?"16:10":(area.text.Contains("저녁")||area.text.Contains("evening")||area.text.Contains("夕方")||area.text.Contains("傍晚"))?"19:04":"17:22";
         messagePage.gameObject.SetActive(!call);callPage.gameObject.SetActive(call);
         sender.text=from;message.text=text;
         float h=Mathf.Clamp(31+Mathf.Ceil(text.Length/9f)*18,55,119);

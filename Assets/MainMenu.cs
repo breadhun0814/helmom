@@ -18,13 +18,13 @@ internal sealed partial class MainMenu {
   var shade=Rect(root.transform,"가독성 그라데이션",Vector2.zero,Vector2.zero);Stretch(shade);
   var gradient=new Texture2D(64,1);for(int x=0;x<64;x++)gradient.SetPixel(x,0,new Color(.012f,.026f,.028f,Mathf.Lerp(.78f,0,Mathf.SmoothStep(0,1,x/42f))));gradient.Apply();var raw=shade.gameObject.AddComponent<UnityEngine.UI.RawImage>();raw.texture=gradient;raw.raycastTarget=false;
   var content=Rect(root.transform,"메뉴",new Vector2(96,0),new Vector2(440,720));content.anchorMin=content.anchorMax=new Vector2(0,.5f);content.pivot=new Vector2(0,.5f);
-  Label(content,"2.0     /     감시     ·     WATCH",new Vector2(0,229),new Vector2(440,28),17,new Color(.7f,.78f,.73f));
+  Label(content,"2.1     /     감시     ·     WATCH",new Vector2(0,229),new Vector2(440,28),17,new Color(.7f,.78f,.73f));
   Label(content,"헬맘",new Vector2(0,160),new Vector2(440,100),76,new Color(.95f,.94f,.87f));
   Label(content,"내가 고른 길에도, 내 이름이 있을까.",new Vector2(3,87),new Vector2(440,36),18,new Color(.77f,.8f,.75f));
   newButton=Button(content,"새로하기",new Vector2(0,-15),()=>{if(hasSave){confirmation.SetActive(true);if(EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(confirmation.GetComponentsInChildren<UnityEngine.UI.Button>()[0].gameObject);}else newGame();});
   continueButton=Button(content,"이어하기",new Vector2(0,-91),resume);continueButton.interactable=hasSave;
   if(!hasSave)continueButton.GetComponentInChildren<UnityEngine.UI.Text>().color=new Color(.43f,.49f,.46f);
-  Button(content,"설정",new Vector2(0,-167),settings);
+  Button(content,"설정   /   Language",new Vector2(0,-167),settings);
   message=Label(content,hasSave?"저장한 지점에서 이야기를 이어갈 수 있습니다.":"저장된 이야기가 없습니다. 새로 시작해 주세요.",new Vector2(2,-230),new Vector2(440,42),15,new Color(.7f,.75f,.72f));
   Label(content,"WASD 이동  ·  E 상호작용  ·  Esc 설정",new Vector2(2,-303),new Vector2(440,28),13,new Color(.59f,.66f,.62f));
   confirmation=Rect(root.transform,"새 이야기 확인",Vector2.zero,Vector2.zero).gameObject;Stretch((RectTransform)confirmation.transform);confirmation.AddComponent<UnityEngine.UI.Image>().color=new Color(0,0,0,.83f);
@@ -41,7 +41,7 @@ internal sealed partial class MainMenu {
  void Focus(){if(EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(newButton.gameObject);}
  static RectTransform Rect(Transform parent,string name,Vector2 position,Vector2 size){var t=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();t.SetParent(parent,false);if(parent.name=="메뉴")t.anchorMin=t.anchorMax=new Vector2(0,.5f);t.anchoredPosition=position;t.sizeDelta=size;return t;}
  static void Stretch(RectTransform t){t.anchorMin=Vector2.zero;t.anchorMax=Vector2.one;t.offsetMin=t.offsetMax=Vector2.zero;}
- static UnityEngine.UI.Text Label(Transform parent,string value,Vector2 pos,Vector2 size,int fontSize,Color color){var t=Rect(parent,value,pos,size);t.pivot=new Vector2(0,.5f);var label=t.gameObject.AddComponent<UnityEngine.UI.Text>();label.font=District.KoreanFont;label.fontSize=fontSize;label.text=value;label.color=color;label.alignment=TextAnchor.MiddleLeft;label.raycastTarget=false;return label;}
+ static UnityEngine.UI.Text Label(Transform parent,string value,Vector2 pos,Vector2 size,int fontSize,Color color){var t=Rect(parent,value,pos,size);t.pivot=new Vector2(0,.5f);var label=t.gameObject.AddComponent<LocalLabel>();label.font=Words.Face;label.fontSize=fontSize;label.text=value;label.color=color;label.alignment=TextAnchor.MiddleLeft;label.raycastTarget=false;return label;}
  static UnityEngine.UI.Button Button(Transform parent,string value,Vector2 pos,Action action,float width=350){var rect=Rect(parent,value,pos,new Vector2(width,58));rect.pivot=new Vector2(0,.5f);var image=rect.gameObject.AddComponent<UnityEngine.UI.Image>();image.color=Color.white;var button=rect.gameObject.AddComponent<UnityEngine.UI.Button>();button.targetGraphic=image;var colors=button.colors;colors.normalColor=new Color(.09f,.15f,.145f,.92f);colors.highlightedColor=new Color(.21f,.32f,.28f,.98f);colors.selectedColor=colors.highlightedColor;colors.pressedColor=new Color(.32f,.44f,.36f);colors.disabledColor=new Color(.08f,.1f,.1f,.4f);button.colors=colors;button.onClick.AddListener(()=>action());var label=Label(rect,value,new Vector2(-width*.5f+25,0),new Vector2(width-45,54),23,new Color(.94f,.94f,.87f));return button;}
 }
 }

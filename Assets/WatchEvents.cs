@@ -59,9 +59,9 @@ public sealed partial class Chapter2 {
         var fr=photoFrame.rectTransform;fr.anchorMin=fr.anchorMax=new Vector2(0,.5f);fr.sizeDelta=new Vector2(306,176);fr.anchoredPosition=new Vector2(181,21);
         snapshot=Panel<RawImage>("발신자 사진");snapshot.enabled=false;
         var pic=snapshot.rectTransform;pic.anchorMin=pic.anchorMax=new Vector2(0,.5f);pic.sizeDelta=new Vector2(296,166);pic.anchoredPosition=new Vector2(181,21);
-        watchLine=Panel<Text>("수신 안내");var rt=watchLine.rectTransform;
+        watchLine=Panel<LocalLabel>("수신 안내");var rt=watchLine.rectTransform;
         rt.anchorMin=rt.anchorMax=new Vector2(.5f,.5f);rt.anchoredPosition=new Vector2(0,176);rt.sizeDelta=new Vector2(680,54);
-        watchLine.font=District.KoreanFont;watchLine.fontSize=19;watchLine.alignment=TextAnchor.MiddleCenter;
+        watchLine.font=Words.Face;watchLine.fontSize=19;watchLine.alignment=TextAnchor.MiddleCenter;
         watchLine.gameObject.AddComponent<Outline>().effectColor=new Color(0,0,0,.95f);
         flashFill=Panel<Image>("사용 확인");rt=flashFill.rectTransform;
         rt.anchorMin=rt.anchorMax=new Vector2(.5f,0);rt.anchoredPosition=new Vector2(0,105);

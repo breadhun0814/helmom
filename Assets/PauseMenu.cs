@@ -79,6 +79,13 @@ namespace Sightline
                 ()=>SetStatus(this.load()?"저장한 게임을 불러왔습니다.":"저장된 게임이 없습니다."));
             foreach(string name in new[]{"다시 시작","저장하기","불러오기"})gameplayButtons.Add(body.Find(name).gameObject);
 
+            Label(body,"Language",new Vector2(-326,-89),new Vector2(220,30),16);
+            var languages=new[]{"한국어","English","日本語","简体中文"};
+            for(int n=0;n<4;n++){
+                int index=n;
+                var pos=new Vector2(-387+119*(n%2),-131-43*(n/2));
+                Button(body,languages[n],pos,new Vector2(112,38),()=>Words.Set(index));
+            }
             resolutions=new[] { Size(960,540),Size(1280,720),Size(1600,900),
                 Size(1920,1080),Size(2560,1440),Size(Screen.currentResolution.width,Screen.currentResolution.height) };
             int resolutionIndex=Array.FindIndex(resolutions,r=>r.width==width && r.height==height);
@@ -104,7 +111,7 @@ namespace Sightline
             ValueSlider(body,"효과음 음량",-250,0f,1f,settings.effects,
                 v=>{ settings.effects=v; ApplyLive(); });
             Button(body,"화면 설정 적용",new Vector2(146,-300),new Vector2(230,45),ApplyVideo);
-            status=Label(body,"",new Vector2(-301,-170),new Vector2(263,100),16);
+            status=Label(body,"",new Vector2(-321,-245),new Vector2(263,100),16);
             ApplyLive();
             if(PlayerPrefs.HasKey(Preferences)) Screen.SetResolution(settings.width,settings.height,
                 settings.fullscreen?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed);
@@ -183,8 +190,8 @@ namespace Sightline
         static Text Label(Transform parent,string value,Vector2 pos,Vector2 size,int fontSize)
         {
             var rect=Rect(parent,"글자",pos,size);
-            var label=rect.gameObject.AddComponent<Text>();
-            label.font=District.KoreanFont; label.fontSize=fontSize;
+            var label=rect.gameObject.AddComponent<LocalLabel>();
+            label.font=Words.Face; label.fontSize=fontSize;
             label.alignment=TextAnchor.MiddleCenter;
             label.color=new Color(.92f,.94f,.87f); label.text=value;
             label.raycastTarget=false;
