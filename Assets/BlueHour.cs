@@ -69,8 +69,8 @@ internal static class BlueHour {
                 captureStage=stage;streetProbe.RenderProbe();
             }
             sun.intensity=Mathf.Lerp(power,.22f,amount);
-            sun.color=Color.Lerp(sunColor,new Color(.97f,.633f,.461f),amount);
-            RenderSettings.fogColor=Color.Lerp(mist,new Color(.27f,.31f,.386f),amount);
+            sun.color=Color.Lerp(sunColor,new Color(1f,.427f,.295f),amount);
+            RenderSettings.fogColor=Color.Lerp(mist,new Color(.34f,.245f,.293f),amount);
             RenderSettings.fogEndDistance=Mathf.Lerp(61,48,amount);
             Daylight.Gradient(Color.Lerp(Daylight.Fill,new Color(.307f,.373f,.491f),amount));
             if(horizon!=null){

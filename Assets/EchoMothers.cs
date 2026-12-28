@@ -13,7 +13,7 @@ public sealed partial class Chapter2 {
   if(zone==Zone.Street&&Vector3.Dot((point-anchor).normalized,player.transform.forward)>.35f)continue;
   if(WalkGrid.Floor(point,out var safe,(keyRun?.Count??0)>=4?.88f:.34f,(keyRun?.Count??0)>=4?4.86f:1.95f)&&SpawnClear(safe))return safe;
  }for(int j=0;j<5;j++){var p=KeySites.Position(20+(index+j)%5);if(WalkGrid.Floor(p,out var safe,.88f,4.86f)&&SpawnClear(safe))return safe;}return Vector3.positiveInfinity;}
- bool EchoSees(Echo e)=>(zone==Zone.Street&&e.insideBuilding<0||zone==Zone.CityInterior&&e.insideBuilding==currentBuilding)&&cover==null&&CanSee(e.actor.Root.position,player.transform.position,quietBuff>0&&e.unseen>0?6:zone==Zone.CityInterior?20f:e.unseen>0?SearchSight:PursuitSight);
+ bool EchoSees(Echo e)=>fogTime<=0&&(zone==Zone.Street&&e.insideBuilding<0||zone==Zone.CityInterior&&e.insideBuilding==currentBuilding)&&cover==null&&CanSee(e.actor.Root.position,player.transform.position,quietBuff>0&&e.unseen>0?6:zone==Zone.CityInterior?20f:e.unseen>0?SearchSight:PursuitSight);
  bool EchoHears(Echo e,Vector3 at)=>e!=null&&e.active&&!EchoSees(e)&&FlatDistance(e.actor.Root.position,at)<=24;
  bool AnyEchoHears(Vector3 at){foreach(var e in echoes)if(EchoHears(e,at))return true;return false;}
  void EchoSound(Vector3 at,float duration){foreach(var e in echoes)if(EchoHears(e,at)){e.sound=at;e.lure=duration;e.path=0;}}
@@ -26,7 +26,7 @@ public sealed partial class Chapter2 {
    if(!e.active){var spawn=EchoSpawn(i);if(float.IsInfinity(spawn.x)){e.actor.Show(false);continue;}e.actor.Pose(spawn,Vector3.forward,0);e.insideBuilding=i==2&&(keyRun?.Count??0)==3&&zone==Zone.CityInterior&&Mathf.Abs(spawn.x-player.transform.position.x)<16?currentBuilding:-1;e.active=true;e.seen=PursuitAnchor();e.unseen=e.search=0;e.path=0;graceTime=Mathf.Max(graceTime,3);}
    e.actor.Show(true);e.actor.Mutation(keyRun?.Count??0);e.routes.BodySize(e.actor.ActualStage);Vector3 goal=e.seen;bool sees=EchoSees(e);
    if(IsBin(cover)){e.seen=goal=SearchElsewhere(e.actor.Root.position,i+1,dt);e.lure=0;}
-   else if(sees){e.seen=player.transform.position;goal=e.seen;e.unseen=e.search=0;e.lure=0;}
+   else if(sees){e.seen=player.transform.position;goal=CutOff(i,e.actor.Root.position,e.seen);e.unseen=e.search=0;e.lure=0;}
    else if(e.lure>0){e.lure=Mathf.Max(0,e.lure-dt);goal=e.sound;}
    else if(trackingTime>0){goal=trackingTarget;e.seen=goal;}
    else{e.unseen+=dt;e.search+=dt;if(e.search>4){int candidate=(i*6+Mathf.FloorToInt(e.search/4))%ChaseKeyRun.Candidates.Length;var p=ChaseKeyRun.SafeFloor(candidate);if(FlatDistance(p,e.seen)<18)goal=p;}if(zone!=Zone.Street)goal=e.insideBuilding>=0?player.transform.position:PursuitAnchor();}

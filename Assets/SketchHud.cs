@@ -2,6 +2,11 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace Sightline {
 internal sealed partial class DemoHud {
+    readonly System.Collections.Generic.HashSet<int> visited=new System.Collections.Generic.HashSet<int>();
+    readonly System.Collections.Generic.Dictionary<int,Image> stamps=new System.Collections.Generic.Dictionary<int,Image>();
+    internal void Visit(int i){
+        if(visited.Add(i)&&stamps.TryGetValue(i,out var mark))mark.color=new Color(.96f,.52f,.12f);
+    }
     RectTransform sketchPanel,sketchDot,closeDot,guardMark;
     Text sketchHint,keyNoteText,here;
     string keyNoteContent;
@@ -62,6 +67,7 @@ internal sealed partial class DemoHud {
             void Mark(Vector2 a){
                 Box(a,9,9,ink);Box(a,6,6,exit!=null?rear:front);
                 if(exit==null)return;
+                if(a.x<0)stamps[exit.id]=Box(a,5,5,visited.Contains(exit.id)?amber:rear).GetComponent<Image>();
                 Vector2 dir=new Vector2(exit.outward.x,exit.outward.z);
                 Vector2 across=new Vector2(-dir.y,dir.x);
                 for(int step=0;step<3;step++){
@@ -125,9 +131,9 @@ internal sealed partial class DemoHud {
         void Consider(string name,Vector3 p){float gap=WalkGrid.Flat(position,p);if(gap<dist){dist=gap;nearest=name;}}
         Consider("은하분식",Interiors.SnackEntrance);Consider("생활로 후문",Chapter2.Gate);
         foreach(var b in CityDistrict.Buildings)if(!b.FromHall)Consider(b.Name,b.Entrance);
-        here.text="가까운 입구   "+nearest+"   "+Mathf.RoundToInt(dist)+"m";
+        here.text="방문 "+visited.Count+"곳    ·   "+nearest+"   "+Mathf.RoundToInt(dist)+"m";
         guardMark.gameObject.SetActive(sketchGuard>=0);
-        sketchHint.text="학원 안에 2강의실과 자습실이 있다. 건물 안에서는 정문 위치를 표시한다.\n"+
+        sketchHint.text="방문한 건물의 후문은 주황색으로 표시된다. 실내에서는 정문 위치를 표시한다.\n"+
             (uses!=null&&uses.Length>1&&uses[0]>uses[1]?"골목을 자주 지났다. 동쪽 계단으로 돌아가자.":"서쪽 골목과 동쪽 계단이 학원 앞으로 이어진다.");
         if(sketchGuard>=0){
             guardMark.anchoredPosition=CloseAt(new Vector3(sketchGuard==0?-4.8f:4,0,12));

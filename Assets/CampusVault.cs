@@ -14,7 +14,7 @@ public sealed partial class Chapter2 {
         Vector3 origin=a.Root.position;
         float outside=OpenSky(origin);
         float distance=Vector3.Distance(origin,target);
-        bool sight=InHunterView(a,b.lift,target);
+        bool sight=fogTime<=0&&InHunterView(a,b.lift,target);
         // Ground coordinates are the navigation footprint. Flight height drives both body and capture.
         float level=SchoolCount/5f;
         float bob=Mathf.Sin(Time.time*3.2f+a.Root.GetInstanceID()*.17f);
@@ -53,7 +53,7 @@ public sealed partial class Chapter2 {
         var center=now+Vector3.up*b.lift;
         var chest=target+Vector3.up*1.14f;
         if(!schoolHidden&&schoolGrace<=0&&(center-chest).sqrMagnitude<1.21f&&
-           !Physics.Linecast(center,chest,AirMask,QueryTriggerInteraction.Ignore))RetrySchool();
+           !Physics.Linecast(center,chest,AirMask,QueryTriggerInteraction.Ignore)){RecordCapture();RetrySchool();}
     }
 }
 }

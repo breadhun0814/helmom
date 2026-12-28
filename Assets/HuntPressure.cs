@@ -23,9 +23,10 @@ public sealed partial class Chapter2 {
         SelectNext(1);
     }
     void SelectNext(int step){
-        int n=8, start=selectedSupply<0?(step>0?-1:0):selectedSupply;
+        int n=9, start=selectedSupply<0?(step>0?-1:0):selectedSupply;
         for(int j=1;j<=n;j++){
             int k=(start+n+j*step)%n;
+            if(k==8){if(smoke>0){selectedSupply=k;return;}continue;}
             if(k==7||(k==6?cans>0:supplies[k]>0)){selectedSupply=k;return;}
         }
         selectedSupply=-1;
@@ -44,7 +45,7 @@ public sealed partial class Chapter2 {
            (kind==5&&revealBuff>0)){Tip("이미 사용 중입니다");return;}
         bool perfect=kind==2&&trackingClock<=3&&trackingClock>0;
         if(!UseSupply(kind)){Tip("야외의 빈 바닥을 향해 사용하세요");return;}
-        selectedSupply=kind;
+        selectedSupply=kind;usedFlash=.5f;
 
         if(perfect){
             quietBuff=Mathf.Max(quietBuff,8);
@@ -53,18 +54,19 @@ public sealed partial class Chapter2 {
     }
     void PackInput(){
         if(journalOpen||!InRun)return;
-        bool toggle=Input.GetKeyDown(KeyCode.I);
+        bool toggle=WatchPrefs.Down(4);
         int direct=-1;
-        for(int i=0;i<8;i++)
+        for(int i=0;i<9;i++)
             if(Input.GetKeyDown(KeyCode.Alpha1+i)||Input.GetKeyDown(KeyCode.Keypad1+i)){direct=i;break;}
-        PackCommand(toggle,Input.mouseScrollDelta.y,direct,Input.GetKeyDown(KeyCode.F));
+        PackCommand(toggle,Input.mouseScrollDelta.y,direct,WatchPrefs.Down(2));
     }
     void PackCommand(bool toggle,float wheel,int direct,bool use){
         if(toggle)bagOpen=!bagOpen;
         if(selectedSupply<0)SelectNext(1);
         if(wheel!=0)SelectNext(wheel<0?1:-1);
-        if(direct>=0&&direct<8)selectedSupply=direct;
+        if(direct>=0&&direct<9)selectedSupply=direct;
         if(!use)return;
+        if(selectedSupply==8){Smoke();return;}
         if(selectedSupply==7){
             if(cover==null&&!schoolHidden){beamLatch=!beamLatch;AimBeam(true,beamLatch);}
             else Tip("숨은 곳에서 나와 사용하세요");
@@ -86,6 +88,7 @@ public sealed partial class Chapter2 {
     }
     void LateUpdate(){
         PlayPointerRefresh();
+        TickWatch();
         if(!castPreview&&!viewingCar&&eyes!=null)BlueHour.Tick(eyes,!titleOpen&&followup==0&&storyStage==StoryStage.Pursuit&&zone==Zone.Street,keyRun?.Count??0,Time.deltaTime);
         if(hud==null||castPreview||titleOpen)return;
         bool active=InRun&&!pause.Open&&!journalOpen;
@@ -102,9 +105,14 @@ public sealed partial class Chapter2 {
             Vector3 d=e.actor.Root.position-p;
             if(d.magnitude<dist){delta=d;dist=d.magnitude;}
         }
+        if(SchoolRun)for(int i=0;i<visibleShadows;i++){
+            var d=shadows[i].actor.Root.position-p;
+            if(d.sqrMagnitude<dist*dist){dist=d.magnitude;delta=d;}
+        }
         bool hidden=SchoolRun?schoolHidden:cover!=null;
         bool blocked=dist<14&&Physics.Linecast(p+Vector3.up*1.2f,p+delta+Vector3.up*1.2f,1<<8);
         bool danger=dist<14&&!hidden;
+        WatchDanger(hidden?1000:dist,blocked,dt);
         if(danger&&pulseLeft<=0){
             if(pulseClip==null)pulseClip=Heartbeat();
             float k=Mathf.InverseLerp(14,2,dist);
@@ -115,7 +123,7 @@ public sealed partial class Chapter2 {
         else if(closeWindow>0){
             closeWindow-=dt;
             if(hidden||dist>=7||blocked&&dist>4){
-                closeWindow=0;escapeCooldown=24;
+                WatchPrefs.Earn(8);closeWindow=0;escapeCooldown=24;
                 speedBoost=Mathf.Max(speedBoost,3.5f);
                 quietBuff=Mathf.Max(quietBuff,5);
                 Tip("아슬아슬한 탈출   ·   순간 질주와 소음 완충",3);
@@ -146,7 +154,7 @@ public sealed partial class Chapter2 {
             }
             if(marker!=null)hud.IndoorHint(eyes,marker,target+Vector3.up*1.45f);
         }
-        hud.DrawPack(bagOpen,SchoolRun,SupplyNames,supplies,selectedSupply,cans,can,trackingClock,signalBlock,timers,info,danger,held,lit);
+        hud.pulse=usedFlash;hud.smokeCount=smoke;hud.DrawPack(bagOpen,SchoolRun,SupplyNames,supplies,selectedSupply,cans,can,trackingClock,signalBlock,timers,info,danger,held,lit);
     }
     void SchoolScan(Vector3 p){
         if(revealBuff<=0||SchoolCount>=5)return;

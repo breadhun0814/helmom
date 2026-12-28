@@ -86,6 +86,7 @@ namespace Sightline
         sealed class SavePoint
         {
             public bool HasWind,Winded;
+            public int SmokePlusOne,SmokeKeys;
             public float Wind,Rest;
             public Zone Zone;
             public int Building=-1;
@@ -128,7 +129,7 @@ namespace Sightline
 
         bool SaveGame()
         {
-            if(mode==Mode.Ending||runAudit) return false;
+            if(rehearsal||mode==Mode.Ending||runAudit) return false;
             var snapshot=new SavePoint {
                 Zone=zone,Building=currentBuilding,Location=cover==null?player.transform.position:hiddenExit,
                 Mother=followingExit?emerge:motherInside?FrontAt(PursuitSite):mother.Root.position,LastSeen=lastSeen,Yaw=yaw,Pitch=pitch,
@@ -138,6 +139,9 @@ namespace Sightline
                 Injured=storyInjured,Escorted=storyEscorted,Gift=storyGift,Phone=storyPhone,
                 KeySpawns=keyRun?.Spawns,KeyMask=keyRun?.Mask??0,AmbushStage=ambushStage,KeyLayout=3
             };
+            if(InRun && watchZone==(SchoolRun?2:1) && watchAttempt==(SchoolRun?schoolAttempt:keyAttempt)){
+                snapshot.SmokePlusOne=smoke+1;snapshot.SmokeKeys=watchKeys;
+            }
             StoreWind(snapshot);
             SaveMotherMemory(snapshot);
             SaveReturnRun(snapshot);
@@ -151,7 +155,7 @@ namespace Sightline
 
         bool LoadGame()
         {
-            if(!PlayerPrefs.HasKey(SaveKey)) return false;
+            if(rehearsal||!PlayerPrefs.HasKey(SaveKey)) return false;
             var snapshot=JsonUtility.FromJson<SavePoint>(PlayerPrefs.GetString(SaveKey));
             if(snapshot==null || snapshot.StoryVersion>1 || snapshot.StoryStage<0 || snapshot.StoryStage>(int)StoryStage.Finished || snapshot.Zone==Zone.CityInterior &&
                 (snapshot.Building<0 || snapshot.Building>=CityDistrict.Buildings.Length)) return false;
@@ -210,6 +214,7 @@ namespace Sightline
             else ChangeStory(StoryStage.School);
             RestoreFollowup(snapshot);
             RestoreWind(snapshot);
+            watchZone=0;resumeStock=InRun?snapshot.SmokePlusOne:0;resumeKeys=snapshot.SmokeKeys;
             aimPitch=pitch=snapshot.Pitch;
             return true;
         }
@@ -400,7 +405,7 @@ namespace Sightline
 
         void Start()
         {
-            Application.targetFrameRate = 60;
+            WatchPrefs.Load();Application.targetFrameRate = 60;
             if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-helimom")>=0){
                 enabled=false;gameObject.AddComponent<FlightStudio>();return;
             }
@@ -519,16 +524,19 @@ namespace Sightline
                 if(answer!=0)AnswerBadEnding(answer==1);
                 return;
             }
-            if(titleOpen){if(Input.GetKeyDown(KeyCode.Escape)&&pause.Open)SetPause(false);return;}
+            if(titleOpen){if(!pause.Open&&mainMenu!=null&&mainMenu.BookFrame())return;if(Input.GetKeyDown(KeyCode.Escape)&&pause.Open)SetPause(false);return;}
             if(Input.GetKeyDown(KeyCode.Escape)) { SetPause(!pause.Open); return; }
+            if(pause.Open && rehearsal && Input.GetKeyDown(KeyCode.Home)){
+                SetPause(false);beginAfterReload=false;returnToTitle=true;SceneManager.LoadScene("Chapter2");return;
+            }
             if(pause.Open) return;
-            if(Input.GetKeyDown(KeyCode.J)) ToggleJournal();
+            if(WatchPrefs.Down(3)) ToggleJournal();
             BeamControls();
             if(FollowupFrame(Time.deltaTime))return;
             TickKeyHunt(Time.deltaTime);
             if (Input.GetKeyDown(KeyCode.R))
             {
-                beginAfterReload=true; SceneManager.LoadScene("Chapter2");
+                returnToTitle=rehearsal;beginAfterReload=!rehearsal; SceneManager.LoadScene("Chapter2");
                 return;
             }
             if (mode == Mode.Ending)
@@ -563,7 +571,7 @@ namespace Sightline
                 MovePlayer(dt,run);
             else if(InRun)WindStep(dt,false,0);
             Vector3 location = player.transform.position;
-            bool interact = Input.GetKeyDown(KeyCode.E);
+            bool interact = WatchPrefs.Down(0);
             if (zone != Zone.Street)
             {
                 int priorAttempt=keyAttempt;
@@ -904,7 +912,7 @@ namespace Sightline
 
         const float SearchSight=24f,PursuitSight=32f;
         bool SeesPlayer(Vector3 position) =>
-            zone == Zone.Street && cover == null && exitCutscene <= 0f && CanSee(mother.Root.position,position,mode == Mode.Chase ? PursuitSight : quietBuff>0?6f:SearchSight);
+            fogTime<=0 && zone == Zone.Street && cover == null && exitCutscene <= 0f && CanSee(mother.Root.position,position,mode == Mode.Chase ? PursuitSight : quietBuff>0?6f:SearchSight);
 
         bool NearCatch(Vector3 position) =>
             zone == Zone.Street && cover == null && CanReachDuringJump(mother) && CanSee(mother.Root.position,position,1.28f);
@@ -922,11 +930,11 @@ namespace Sightline
             Vector3 input = Point((right ? 1 : 0) - (left ? 1 : 0),(forward ? 1 : 0) - (back ? 1 : 0));
             input = Quaternion.Euler(0,yaw,0) * Vector3.ClampMagnitude(input,1f);
 #if HELMOM_QA
-            if(jumpWatchAuto){DrivePlayer(dt,true,Vector3.forward,Input.GetKeyDown(KeyCode.Space));return;}
+            if(jumpWatchAuto){DrivePlayer(dt,true,Vector3.forward,WatchPrefs.Down(1));return;}
             if(keyboardTrial){DrivePlayer(dt,true,trialHeld?new Vector3(delta.x,0,delta.y):Vector3.zero,false);return;}
             if(shootPace){DrivePlayer(dt,paceSprint,paceInput,false);return;}
 #endif
-            DrivePlayer(dt,run,input,Input.GetKeyDown(KeyCode.Space));
+            DrivePlayer(dt,run,input,WatchPrefs.Down(1));
         }
 
         void DrivePlayer(float dt,bool run,Vector3 input,bool jump)
@@ -1060,6 +1068,7 @@ namespace Sightline
         void End(Result result)
         {
             ResetStreetJump();
+            if(result==Result.Caught&&storyStage==StoryStage.Pursuit)RecordCapture();
             if(storyReady)
             {
                 if(result==Result.Caught&&storyStage==StoryStage.Pursuit)RestartAfterClassroomCapture();
@@ -1165,7 +1174,7 @@ namespace Sightline
             PlayCursor.Guard(locked);
         }
 
-        void OnDestroy() { Time.timeScale=1; AudioListener.pause=false; LockMouse(false); }
+        void OnDestroy() { StopWatchEffects(); Time.timeScale=1; AudioListener.pause=false; LockMouse(false); }
 
         internal static Vector3 Point(float x,float z,float height=0) => new Vector3(x,height,z);
         internal static float FlatDistance(Vector3 a,Vector3 b) =>

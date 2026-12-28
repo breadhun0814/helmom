@@ -11,13 +11,13 @@ internal sealed partial class DemoHud {
         var center=new Vector2(.5f,.5f);
         // Keep the subtitle strip (77..209) clear at all supported resolutions.
         bag=Plate(root,"도주 가방",Vector2.zero,new Vector2(150,383),new Vector2(274,264),ink);
-        Label(bag,"가방 제목","도주 가방     [ I ] 닫기",center,new Vector2(0,111),new Vector2(244,26),16,amber,TextAnchor.MiddleLeft,true);
+        Label(bag,"가방 제목","도주 가방     [ "+WatchPrefs.Key(4)+" ] 닫기",center,new Vector2(0,111),new Vector2(244,26),16,amber,TextAnchor.MiddleLeft,true);
         for(int i=0;i<6;i++){
             var row=Plate(bag,"보급품 "+(i+1),center,new Vector2(0,80-28*i),new Vector2(256,26),Color.clear);
             highlights[i]=row.GetComponent<Image>();
             supplyRows[i]=Label(row,"수량","",center,Vector2.zero,new Vector2(242,26),15,paper,TextAnchor.MiddleLeft);
         }
-        Label(bag,"사용 안내","1~8 / 휠  선택      F  사용",center,new Vector2(0,-113),new Vector2(262,25),13,pale);
+        Label(bag,"사용 안내","1~9 / 휠  선택      "+WatchPrefs.Key(2)+"  사용",center,new Vector2(0,-113),new Vector2(262,25),13,pale);
         quick=Plate(root,"빠른 사용",Vector2.zero,new Vector2(150,36),new Vector2(268,60),ink);
         shortcut=Label(quick,"선택한 도구","",center,Vector2.zero,new Vector2(252,54),14,paper,TextAnchor.MiddleLeft);
         tracking=Plate(root,"전송 시간",new Vector2(.5f,1),new Vector2(0,-82),new Vector2(350,28),ink);
@@ -42,7 +42,7 @@ internal sealed partial class DemoHud {
             supplyRows[i].color=sel?Color.white:counts[i]>0?paper:pale;
             supplyRows[i].text=(i+1)+"     "+names[i]+"   × "+counts[i]+(timers[i]>0?"    "+Mathf.CeilToInt(timers[i])+"초":"");
         }
-        shortcut.text="I 가방   1~8 / 휠 선택   "+(held>0?"정지 "+held:"")+"\n"+(selected<0?"보급품 없음":"F  "+(selected==7?(lit?"손전등 끄기":"손전등 켜기"):selected==6?"캔 던지기 × "+ammo:names[selected]+" × "+counts[selected]));
+        shortcut.text=WatchPrefs.Key(4)+" 가방   1~9 / 휠 선택   "+(held>0?"정지 "+held:"")+"\n"+(selected<0?"보급품 없음":WatchPrefs.Key(2)+"  "+(selected==8?"연막 × "+smokeCount:selected==7?(lit?"손전등 끄기":"손전등 켜기"):selected==6?"캔 던지기 × "+ammo:names[selected]+" × "+counts[selected]));
         tracking.gameObject.SetActive(!school);
         signal.text=school?"":
             block>0?"위치 전송 차단   "+Mathf.CeilToInt(block)+"초":"위치 전송   "+Mathf.CeilToInt(clock)+"초"+(clock<=3&&counts[2]>0?"    [3]  지금 차단":"");

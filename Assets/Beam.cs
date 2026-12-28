@@ -3,7 +3,7 @@ namespace Sightline {
 public sealed partial class Chapter2 {
     Light beam;
     bool lit,beamLatch;
-    bool TossKey=>!journalOpen&&selectedSupply==6&&Input.GetKeyDown(KeyCode.F);
+    bool TossKey=>!journalOpen&&selectedSupply==6&&WatchPrefs.Down(2);
     void BeamControls(){
         bool available=InRun&&!journalOpen&&(SchoolRun?!schoolHidden:cover==null);
         if(!available)beamLatch=false;

@@ -156,8 +156,8 @@ namespace Sightline
         internal void UpdateHud(string objective,string action,Threat current,string line,float pitch,float speed,float stride,float dt)
         {
             AdvanceTransition(dt);
-            goal.text = objective;
-            prompt.text = action;
+            goal.text = WatchPrefs.Hint(objective);
+            prompt.text = WatchPrefs.Hint(action);
             Color accent;
             switch (current)
             {
@@ -248,10 +248,10 @@ namespace Sightline
             float pitch,float speed,float stride,float dt)
         {
             area.text = room;
-            controls.text = room.StartsWith("은하중학교")?"WASD 이동    Shift 달리기    Space 점프    E 조작    J 수첩    Esc 설정":room.StartsWith("3강의실") ? "WASD 이동    마우스 시점    Ctrl 앉기 / 일어서기    E 문 열기" :
-                "WASD 이동    마우스 시점    E 상호작용    Tab 휴대폰    R 다시 시작";
+            controls.text = WatchPrefs.Hint(room.StartsWith("은하중학교")?"WASD 이동    Shift 달리기    Space 점프    E 조작    J 수첩    Esc 설정":room.StartsWith("3강의실") ? "WASD 이동    마우스 시점    Ctrl 앉기 / 일어서기    E 문 열기" :
+                "WASD 이동    마우스 시점    E 상호작용    Tab 휴대폰    R 다시 시작");
             UpdateHud(objective,action,Threat.Quiet,line,pitch,speed,stride,dt);
-            state.text = watch.Length > 0 ? watch : room;
+            state.text = watch.Length > 0 ? WatchPrefs.Hint(watch) : room;
             state.color = watch.Contains("분필") ? amber : watch.Contains("보고 있다") ? red : pale;
         }
 

@@ -81,7 +81,7 @@ public sealed partial class Chapter2 {
         float t=Mathf.Clamp01((jumpElapsed-Windup)/Flight);
         float air=4*t*(1-t);
         float bend=jumpElapsed<Windup?Mathf.Sin(Mathf.PI*jumpElapsed/Windup):
-            Mathf.Sin(Mathf.PI*Mathf.Clamp01((jumpElapsed-Windup-Flight)/Recover));
+            Mathf.Sin(Mathf.PI*Mathf.Sqrt(Mathf.Clamp01((jumpElapsed-Windup-Flight)/Recover)));
         float weight=Mathf.SmoothStep(0,1,Mathf.Min(jumpElapsed,Windup+Flight+Recover-jumpElapsed)/.13f);
         if(jumpElapsed>=Windup+Flight&&jumpElapsed-dt<Windup+Flight){
             if(jumper==mother)pathTime=0;

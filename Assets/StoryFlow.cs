@@ -201,7 +201,7 @@ namespace Sightline
             storyInputDelay=Mathf.Max(0,storyInputDelay-dt);
             UpdateLook(dt);
             
-            bool interact=Input.GetKeyDown(KeyCode.E)&&storyInputDelay<=0;
+            bool interact=WatchPrefs.Down(0)&&storyInputDelay<=0;
             if(journalOpen)
             {
                 hud.StoryDocument(StoryJournal());
@@ -409,7 +409,7 @@ namespace Sightline
         {
             storyStage=StoryStage.Finished;
             mode=Mode.Ending;voice.Stop();hud.StoryDocument(null);LockMouse(false);
-            badEnding=result==1;
+            badEnding=result==1;if(badEnding)WatchPrefs.Earn(16);
             string title=result==1?"지워진 꿈":result==2?"마지막 갱신":"유리문 앞에서";
             string text=result==1?"목요일 오후 4시 10분. 엄마 차는 또 교문 앞에 있었다.\n활동지엔 엄마가 불러 준 대로 ‘의사’라고 썼다.\n뒷면엔 지운 그림의 자국만 남았다.\n서진  오늘 학교에서 별일 없었어?\n도윤  응, 아무 일 없었어.":
                 result==2?"목요일. 직업 이름은 아직 비워 뒀다.\n‘다음 칸이 궁금해지는 그림을 그리고 싶습니다.’\n\n담임  쉬는 시간에 이야기해 줄래?\n도윤  두 번째 쉬는 시간에 올게요.":

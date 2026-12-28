@@ -3,6 +3,8 @@ using UnityEngine.Rendering;
 namespace Sightline {
     // One off-axis view spans the three panels. Its near plane is the wall surface.
     internal sealed class WashroomGlass:MonoBehaviour {
+        internal static bool Haunt;
+        static District.Actor watcher;
         Camera reflection;
         RenderTexture image;
         Material coating;
@@ -27,6 +29,10 @@ namespace Sightline {
             model.Root.SetParent(school,true);
             foreach(var col in model.Root.GetComponentsInChildren<Collider>(true))col.enabled=false;
             model.Root.gameObject.SetActive(false);
+            watcher=District.Mother(mirrors[0].transform.position);
+            watcher.Root.SetParent(school,true);
+            foreach(var col in watcher.Root.GetComponentsInChildren<Collider>(true))col.enabled=false;
+            watcher.Root.gameObject.SetActive(false);
             foreach(var mirror in mirrors)mirror.pupil=model;
         }
         readonly Plane[] panes=new Plane[6];
@@ -88,8 +94,11 @@ namespace Sightline {
                 float k=near/rel.x;
                 reflection.projectionMatrix=Matrix4x4.Frustum((rel.z-extent)*k,(rel.z+extent)*k,
                     (rel.y-halfH)*k,(rel.y+halfH)*k,near,near+19);
+                if(Haunt&&watcher!=null){
+                    watcher.Root.gameObject.SetActive(true);watcher.Pose(feet-Vector3.right*.85f+Vector3.forward*.42f,Vector3.right,0);watcher.Animate();
+                }
                 reflection.Render();
-            }finally{pupil.Root.gameObject.SetActive(false);if(visible)body.gameObject.SetActive(true);}
+            }finally{if(watcher!=null)watcher.Root.gameObject.SetActive(false);pupil.Root.gameObject.SetActive(false);if(visible)body.gameObject.SetActive(true);}
         }
         void OnDestroy(){
             if(image!=null){image.Release();Destroy(image);}

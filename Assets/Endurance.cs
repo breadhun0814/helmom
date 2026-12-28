@@ -5,7 +5,7 @@ public sealed partial class Chapter2 {
     internal const float WalkPace=3.35f, RunPace=6f, SchoolRunPace=6.5f;
     float ActiveRunPace => followup==5 ? SchoolRunPace : RunPace;
     // Direct pursuit only. Searching, lures, tracking pulses and the observer keep their own timings.
-    const float PursuitMultiplier=1.08f;
+    static float PursuitMultiplier=>WatchPrefs.level==0?.91f:WatchPrefs.level==2?1.17f:1.08f;
     static float CityChasePace(int keys)=>(4.69f+.09f*Mathf.Clamp(keys,0,5))*PursuitMultiplier;
     const float WindLimit=20f, RestDelay=.45f;
     const float WalkRecovery=5f-RestDelay;
@@ -13,7 +13,7 @@ public sealed partial class Chapter2 {
     internal const float ResumeWind=ResumePercent/100f;
     float wind=1, rest;
     bool winded;
-    static bool SprintKey=>Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift);
+    static bool SprintKey=>Input.GetKey(WatchPrefs.keys[6])||(WatchPrefs.keys[6]==KeyCode.LeftShift&&Input.GetKey(KeyCode.RightShift));
     void CatchBreath(float amount){
         wind=Mathf.Clamp01(wind+amount);
         if(wind>.99999f)wind=1f;
