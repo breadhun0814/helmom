@@ -21,7 +21,10 @@ public sealed partial class Chapter2 {
  void SendTracking(){
   trackingClock=15;trackingWarned=false;if(newPhone||cover!=null){trackingTime=0;return;}
   if(signalBlock>0){Announce("신호 방해기가 위치 전송을 막았다.",2);return;}
-  trackingTarget=PursuitAnchor();trackingTime=10;lastSeen=trackingTarget;memoryInvestigating=false;mode=Mode.Search;searchTime=0;pathTime=0;Phone("엄마",NextTrackingText());Announce("휴대폰 위치가 전송됐다. 엄마들이 마지막 위치로 온다. 다른 길로 옮기자.",4);graceTime=Mathf.Max(graceTime,2);
+  trackingTarget=PursuitAnchor();trackingTime=10;lastSeen=trackingTarget;memoryInvestigating=false;mode=Mode.Search;searchTime=0;pathTime=0;var message=NextTrackingText();
+  Phone("엄마",message);
+  voice.TrackingMessage(message);
+  Announce("휴대폰 위치가 전송됐다. 엄마들이 마지막 위치로 온다. 다른 길로 옮기자.",4);graceTime=Mathf.Max(graceTime,2);
  }
  void TickSupplies(float dt,bool active){
   if(!active){mother.Mutation(0);mutationStage=-1;return;}

@@ -7,8 +7,8 @@ internal static class ScenarioMedia {
         var p=FileAt("Story.txt");
         return File.Exists(p)?File.ReadAllText(p):Resources.Load<TextAsset>("Story").text;
     }
-    internal static string[] Lines(){
-        var p=FileAt("Lines.tsv");
+    internal static string[] Lines(string file="Lines.tsv"){
+        var p=FileAt(file);
         return File.Exists(p)?File.ReadAllLines(p):System.Array.Empty<string>();
     }
     internal static AudioClip Voice(string id){
