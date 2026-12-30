@@ -24,6 +24,8 @@ namespace Sightline
         sealed class Line
         {
             internal string Id;
+            internal int Language=-1;
+            internal bool Dubbed,Owned;
             internal AudioClip Clip;
             internal float[] Energy, SpokenProgress;
             internal SpeechTiming Timing;
@@ -66,11 +68,19 @@ namespace Sightline
         {
             if(!Split(caption,out string name,out string words) ||
                 !catalog.TryGetValue(Key(name,words),out Line line)) return 0f;
-            if(line.Clip==null)
+            int language=DubLanguage.Current;
+            if(line.Language!=language||line.Clip==null)
             {
+                Stop();
+                source.clip=null;
+                if(line.Owned&&line.Clip!=null)Object.Destroy(line.Clip);
+                line.Clip=null;line.Language=language;
+                if(language!=0)line.Clip=ScenarioMedia.Voice(DubLanguage.Folder(language)+"/"+line.Id);
+                line.Dubbed=line.Clip!=null;
                 bool streamed=(line.Id.Length==4 && line.Id[0]=='r' && char.IsDigit(line.Id[1]))
                     || (line.Id.Length==3 && line.Id[0]=='t' && char.IsDigit(line.Id[1]));
-                line.Clip=streamed ? ScenarioMedia.Voice(line.Id) : Resources.Load<AudioClip>("Voices/"+line.Id);
+                line.Owned=line.Dubbed||streamed;
+                if(!line.Dubbed)line.Clip=streamed ? ScenarioMedia.Voice(line.Id) : Resources.Load<AudioClip>("Voices/"+line.Id);
                 if(line.Clip==null) return 0f;
                 Analyze(line);
             }
@@ -114,7 +124,7 @@ namespace Sightline
             int sample=Mathf.Clamp((int)frame,0,current.Energy.Length-1);
             float energy=Mathf.Lerp(current.Energy[sample],
                 current.Energy[Mathf.Min(sample+1,current.Energy.Length-1)],frame-sample);
-            var mouth=current.Timing!=null?current.Timing.At(time):Fallback(current,sample,energy);
+            var mouth=current.Dubbed?new SpeechTiming.Mouth(energy*.78f):current.Timing!=null?current.Timing.At(time):Fallback(current,sample,energy);
             return new Face(mouth,energy,character,current.Emotion,listener.position,SpeechGesture.At(current.Id,time));
         }
 

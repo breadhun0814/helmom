@@ -8,7 +8,7 @@ Doyun walks out of his after-school academy for the first time. In this first-pe
 
 ## Language
 
-Open **Settings / Language** on the title screen or press **Esc** during play. Select Korean, English, Japanese or Simplified Chinese. The game remembers your choice. Menus, subtitles and objectives change immediately. Voices and signs in the Korean neighborhood remain in Korean.
+In **Settings** or **Esc**, choose text and voices separately. Menus, objectives and subtitles update immediately. The next line uses the new voice setting. Both choices are saved. Of 129 story lines and tracking messages, 79 have English audio, 74 Japanese and 63 Mandarin. Other lines and street signs remain in Korean.
 
 ## In the game
 
@@ -20,7 +20,7 @@ Open **Settings / Language** on the title screen or press **Esc** during play. S
 | ![Mom jumps across the road](images/city-jump.jpg) | ![Air patrol](images/school-watch.jpg) |
 | ![Giant pursuers](images/giants.jpg) | ![Inside the locker](images/locker.jpg) |
 
-## 2.1 · Watch
+## 2.2 · Watch
 
 Silence Mom's call with **V** within 4.2 seconds, or she may hear your phone. At school, classrooms empty and lights change as you collect keys. Hide in a locker or broom closet before the observer's 15-second location report.
 
